@@ -40,6 +40,11 @@ Tests run in pull requests. Every merge to `main` that changes a game becomes a 
 
 Unpack all of it, with the `assets` folder, into the folder of the website.
 
+A browser that still keeps the old page finds out by itself: the game reads `version.json` when it starts and when it returns to the front, and opens the new version from the menu. It helps if the host also says what may be kept. For nginx:
+
+    location / { add_header Cache-Control "no-cache"; }
+    location /assets/ { add_header Cache-Control "public, max-age=31536000, immutable"; }
+
 ## Adding a game
 
 Create `games/<name>` and, for its tests, `tests/<name>`. The game exports one object of the type `Game` from `packages/shared/src/page/game.ts`: its tickets for the menu, how it starts and stops, and what a key does. Add it to `site/src/games.ts`. Code that a second game needs moves from the first one to `packages/shared`.
