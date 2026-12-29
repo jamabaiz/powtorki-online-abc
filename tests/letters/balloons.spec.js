@@ -32,8 +32,8 @@ test('every theme has its own letters and its own way of leaving', async ({ page
     await pop(page, 1);
     expect(await page.evaluate(() => prototype.lastExit()), name).toBe(exit);
   }
-  // Two lights, the sky, the scraps, the scenery and five balloons: nothing stays behind.
-  await expect.poll(() => page.evaluate(() => prototype.stage().objects)).toBe(10);
+  // Two lights, the sky, two kinds of scraps, the scenery and five balloons: nothing stays behind.
+  await expect.poll(() => page.evaluate(() => prototype.stage().objects)).toBe(11);
 });
 test('ten hits bring the next theme, without any finished picture', async ({ page }) => {
   await open(page);

@@ -98,8 +98,8 @@ function underwater(add: Add, s: Scene, _x: number, drifting: THREE.Object3D[]):
 interface Look {
   /** Adds what lives in the scene. Returns what changes with time. */
   decorate: (add: Add, scene: Scene, sunX: number, drifting: THREE.Object3D[]) => Lights;
-  /** How scraps fly and which colours join those of the letter. */
-  scraps: { gravity: number; colors: string[] };
+  /** How scraps fly and which colours join those of the letter. Bubbles replace them underwater, in these colours only. */
+  scraps: { gravity: number; colors: string[]; bubbles?: boolean };
   /** The balloon mode: the font, the material and the exit of its letters, how fast and how far they sway, and what carries them. */
   balloons: { font: FontName; finish: Finish; exit: Exit; pace: number; sway: number; bubble?: boolean };
   /** The move of the awaited letter: how long it stands still, how often it moves and how, `t` seconds after it began. */
@@ -129,7 +129,7 @@ export const LOOKS: Record<Theme, Look> = {
     idle: { still: 1.2, every: 4, move: (t) => { const k = t / 2.8; return { y: pow(sin(k * PI), 2) * 0.16, lean: sin(k * PI * 2) * 0.07 }; } },
   },
   underwater: {
-    decorate: underwater, scraps: { gravity: -1.6, colors: ['#d8f6ff', '#ffffff'] },
+    decorate: underwater, scraps: { gravity: -5, colors: ['#ffffff', '#d8f6ff', '#ffffff'], bubbles: true },
     balloons: { font: 'plump', finish: 'jelly', exit: 'leap', pace: 0.8, sway: 1.4, bubble: true },
     /** Sways like seaweed. */
     idle: { still: 1, every: 4, move: (t) => { const k = t / 3; return { lean: sin(k * PI * 4) * 0.08 * sin(k * PI), sq: -sin(k * PI * 2) * 0.02 }; } },
