@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { PACKS, deck, tasks, type Lang, type Mode, type Task } from './content';
 import { SCENES, cut, polygon, sceneSvg } from './paper';
 import { letterWidth } from '../letters/letter';
-import { Actor, CLEARS, EXITS, EXIT_NAMES, GROUND, addToStage, after, burst, celebrate, colorsOf, ease, nudge, paperBalloon, removeFromStage, showScene, start, sticker, tween, view, whenResized, type Exit } from './stage';
+import { Actor, CLEARS, EXITS, EXIT_NAMES, GROUND, addToStage, after, burst, celebrate, colorsOf, ease, paperBalloon, removeFromStage, screenX, showScene, start, sticker, tween, view, whenResized, type Exit } from './stage';
 import { ui } from './ui';
 import { play, sound } from './sound';
 
@@ -95,7 +95,6 @@ function next() {
   if (round.picture) { const p = round.picture; p.scale.setScalar(0.001); tween(0.45, (k) => p.scale.setScalar(Math.max(0.001, ease.back(k))), undefined, 0.1); }
   if (!hidden) actors.forEach((a, i) => a.enter(i * 0.07, i ? 'resting' : 'waiting'));
   play.rise();
-  nudge();
   keyboard();
 }
 function finish() {
@@ -242,4 +241,5 @@ start((dt) => {
 });
 /** Hooks for tests and screenshots. */
 declare global { interface Window { prototype: unknown } }
-window.prototype = { type, demos, play: play_, menu, setLang: (l: Lang) => { lang = l; menu(); }, wanted: () => round?.actors[round.at]?.ch ?? floating[0]?.actor.ch };
+const edge = (a: Actor, side: number) => screenX(a.home.x + (side * letterWidth(a.ch) * a.size) / 2);
+window.prototype = { edges: () => round && { left: edge(round.actors[0]!, -1), right: edge(round.actors.at(-1)!, 1) }, type, demos, play: play_, menu, setLang: (l: Lang) => { lang = l; menu(); }, wanted: () => round?.actors[round.at]?.ch ?? floating[0]?.actor.ch };

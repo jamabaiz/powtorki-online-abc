@@ -37,3 +37,19 @@ test('two mistakes bring up the keyboard with the right key marked', async ({ pa
   await expect(page.locator('#keys')).toHaveClass('on');
   await expect(page.locator('#keys button.next')).toHaveText(key);
 });
+
+test('every new word stands in the middle of the screen', async ({ page }) => {
+  await page.goto('/prototype.html');
+  await page.locator('#tickets [data-mode=words]').click();
+  for (let word = 0; word < 2; word++) {
+    await page.waitForFunction(() => prototype.wanted());
+    const { left, right } = await page.evaluate(() => prototype.edges());
+    expect(Math.abs(left + right)).toBeLessThan(0.02);
+    const solved = await page.locator('#progress li.on').count();
+    await expect(async () => {
+      const key = await page.evaluate(() => prototype.wanted());
+      if (key) await page.keyboard.press(key);
+      expect(await page.locator('#progress li.on').count()).toBe(solved + 1);
+    }).toPass({ timeout: 40_000, intervals: [100] });
+  }
+});

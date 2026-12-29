@@ -383,9 +383,8 @@ export function celebrate() {
 }
 
 // ---------- loop ----------
-export let nudgeX = 0;
-/** The camera only slides a little when a task changes; it never sways on its own. */
-export function nudge() { nudgeX = calm ? 0 : (nudgeX > 0 ? -1 : 1) * Math.min(0.35, view.w * 0.02); }
+/** Where a point of the stage lands on screen: -1 is the left edge, 1 the right. */
+export const screenX = (x: number) => new THREE.Vector3(x, 0, 0).project(camera).x;
 export function start(update: (dt: number) => void) {
   resize();
   let last = performance.now();
@@ -405,8 +404,6 @@ export function start(update: (dt: number) => void) {
     updateScraps(dt);
     sky.material.color.lerp(skyColor, 1 - Math.exp(-dt * 6));
     if (!calm) decor?.drifting.forEach((c, i) => { c.position.x += dt * (0.12 + i * 0.04); if (c.position.x > 13) c.position.x = -13; });
-    camera.position.x += (nudgeX - camera.position.x) * (1 - Math.exp(-dt * 2.5));
-    camera.lookAt(camera.position.x * 0.6, 0, 0);
     renderer.render(scene, camera);
   });
 }
