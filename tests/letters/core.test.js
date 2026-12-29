@@ -2,12 +2,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { PICTURE_SIZES, TASKS_PER_CELEBRATION, createAlbum, readAlbums, writeAlbums } from '../../games/letters/src/core/album.ts';
+import { MAX_OWN_WORD, readChoices, readWord, writeChoices } from '../../games/letters/src/core/choices.ts';
 import { CONCEPTS, MAX_WORD_LENGTH } from '../../games/letters/src/core/concepts.ts';
 import { deck } from '../../games/letters/src/core/deck.ts';
 import { letterOf, matches } from '../../games/letters/src/core/input.ts';
 import { LANGUAGES, PACKS } from '../../games/letters/src/core/languages.ts';
-import { BALLOONS, HINT, createSession } from '../../games/letters/src/core/session.ts';
-import { tasks } from '../../games/letters/src/core/tasks.ts';
+import { BALLOONS, HINT, OWN_WORD_EVERY, createSession } from '../../games/letters/src/core/session.ts';
+import { MIN_SYLLABLES, tasks } from '../../games/letters/src/core/tasks.ts';
 import { nextTheme, unlockedThemes } from '../../games/letters/src/core/themes.ts';
 
 /** Repeatable random numbers. */
@@ -64,6 +65,7 @@ test('keys are read as letters, other keys are not', () => {
 test('diacritics are forgiven', () => {
   assert.ok(matches('L', 'Ł') && matches('Ą', 'A') && matches('A', 'Ą') && matches('Ä', 'A'));
   assert.ok(!matches('A', 'E'));
+  assert.ok(matches('Ż', 'z') && matches('Ż', 'ż') && !matches('Ż', 'ź'), 'another mark is another letter');
 });
 
 test('a word is typed letter by letter', () => {
@@ -126,6 +128,47 @@ test('balloons survive all being popped at once', () => {
   assert.equal(session.press('A').type, 'ignored');
   for (let i = 0; i < BALLOONS; i++) session.next(i);
   assert.ok(session.wanted && unique(session.tasks.map((t) => t.text)));
+});
+
+const texts = (mode, language, choice) => tasks(mode, language, choice).map((task) => task.text);
+test('the parent chooses the letters', () => {
+  const choice = { letters: ['A', 'Ą', 'M', 'T', 'O', 'E'], words: [] };
+  for (const mode of ['letters', 'balloons']) assert.deepEqual(texts(mode, 'pl', choice), choice.letters);
+  assert.deepEqual(texts('syllables', 'pl', choice), ['MA', 'ME', 'MO', 'TA', 'TE', 'TO']);
+  assert.deepEqual(texts('syllables', 'pl', { letters: ['A', 'M'], words: [] }), texts('syllables', 'pl'), `fewer than ${MIN_SYLLABLES} syllables are too few`);
+  assert.deepEqual(texts('words', 'pl', choice), texts('words', 'pl'));
+});
+test('a few letters bring only as many balloons', () => {
+  for (const letters of [['A'], ['A', 'Ą', 'B']]) {
+    const session = createSession('balloons', 'pl', seeded(17), { letters, words: [] });
+    assert.equal(session.tasks.length, letters.length);
+    for (let i = 0; i < 20; i++) { const index = i % letters.length; assert.equal(session.press(session.tasks[index].text).index, index); session.next(index); }
+  }
+});
+test('own words come first and often', () => {
+  const session = createSession('words', 'pl', seeded(19), { letters: [], words: ['ZOŚKA', 'KOT'] });
+  const seen = [session.tasks[0]];
+  for (let i = 1; i < 30; i++) { solve(session); seen.push(session.next()); }
+  seen.forEach((task, i) => assert.equal(!!task.own, i % OWN_WORD_EVERY === 0, `${i}: ${task.text}`));
+  const word = (text) => tasks('words', 'pl', { letters: [], words: ['ZOŚKA', 'KOT'] }).filter((task) => task.text === text);
+  assert.deepEqual([word('KOT').length, word('KOT')[0].picture, word('ZOŚKA')[0].picture], [1, '🐱', undefined]);
+  assert.ok(!texts('pictures', 'pl', { letters: [], words: ['ZOŚKA'] }).includes('ZOŚKA'));
+});
+test('own words are cleaned, and what cannot be typed is refused', () => {
+  assert.deepEqual([' zośka ', 'Max', 'Michał'.normalize('NFD')].map(readWord), ['ZOŚKA', 'MAX', 'MICHAŁ']);
+  for (const text of ['', 'A', 'ANNA MARIA', 'ALA-2', 'JÜRGEN', 'A'.repeat(MAX_OWN_WORD + 1)]) assert.equal(readWord(text), null, text);
+});
+test('choices survive a reload, and damaged ones never break the game', () => {
+  const choices = { pl: { letters: ['A', 'Ą'], words: ['ZOŚKA'] }, en: { letters: [], words: [] } };
+  assert.deepEqual(readChoices(writeChoices(choices)), choices);
+  for (const text of [null, '{', '7', '{"version":99}']) assert.deepEqual(readChoices(text), {});
+  assert.deepEqual(readChoices('{"version":1,"choices":{"pl":{"letters":["A",7,"?"],"words":["ALA","x y","ALA"]},"en":7}}'), { pl: { letters: ['A'], words: ['ALA'] }, en: { letters: [], words: [] } });
+});
+test('with A and Ą in the air each key pops its own balloon', () => {
+  const session = createSession('balloons', 'pl', seeded(23), { letters: ['Ą', 'A'], words: [] });
+  const plain = session.tasks.findIndex((task) => task.text === 'A');
+  assert.equal(session.press('a').index, plain);
+  assert.equal(session.press('a').index, 1 - plain, 'then A counts for Ą');
 });
 
 /** Finishes tasks until a picture is done. Returns how many it took and the tiles in order. */

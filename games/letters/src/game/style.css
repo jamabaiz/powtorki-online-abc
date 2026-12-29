@@ -27,12 +27,19 @@ body:not(.in-menu) #menu { transform: translateY(110%); visibility: hidden; tran
 
 #langs, #tools { position: fixed; top: 16px; display: flex; gap: 10px; }
 #langs { left: 16px; } #tools { right: 16px; }
-body:not(.in-menu) #langs, .in-menu #home, .in-menu #progress, [hidden] { display: none !important; }
+body:not(.in-menu) #langs, body:not(.in-menu) #open-parent, .in-menu #home, .in-menu #progress, [hidden] { display: none !important; }
 #langs button, #tools button { width: 56px; height: 56px; border-radius: 10px; background: #fff; display: grid; place-content: center; box-shadow: 0 5px 10px -3px #14203f70; }
 #langs button { width: 72px; opacity: .55; transition: opacity .2s; }
 #langs svg { width: 52px; display: block; border-radius: 4px; box-shadow: 0 0 0 1px #2b1a5a30; }
 #langs [aria-pressed=true] { opacity: 1; box-shadow: 0 0 0 4px var(--ink), 0 5px 10px -3px #14203f70; }
 #tools svg { width: 30px; fill: currentColor; display: block; }
+/* For the parent: quieter than the other buttons, and it opens only after a long press. */
+#open-parent { position: relative; touch-action: none; -webkit-touch-callout: none; }
+#tools #open-parent { background: #ffffff80; }
+#open-parent .ring { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #ff9a2e; stroke-width: 5; stroke-dasharray: 1; stroke-dashoffset: 1; visibility: hidden; }
+#open-parent.holding .ring { visibility: visible; stroke-dashoffset: 0; transition: stroke-dashoffset 2s linear; }
+#open-parent span { position: absolute; top: calc(100% + 10px); right: 0; width: max-content; max-width: 60vw; padding: 10px 14px; border-radius: 10px; background: #fff; box-shadow: 0 5px 10px -3px #14203f70; font: 600 16px/1.3 system-ui, sans-serif; visibility: hidden; }
+#open-parent.hint span { visibility: visible; }
 #sound[aria-pressed=false] .waves { display: none; }
 
 #progress { position: fixed; top: 0; left: 50%; translate: -50%; display: flex; gap: 5px; margin: 0; padding: 0; list-style: none; }
@@ -46,6 +53,11 @@ body:not(.in-menu) #langs, .in-menu #home, .in-menu #progress, [hidden] { displa
 #keys div { display: flex; gap: min(.8vh, .8vw); }
 #keys button { width: min(9.1vw, 9vh); height: 6.4vh; min-height: 34px; border-radius: 8px; background: #fff; box-shadow: 0 3px 0 #00000038; font-size: min(4.6vw, 3.6vh); }
 #keys button:active { transform: translateY(3px); box-shadow: none; }
+/* Letters with marks: small in the corner of their key, large above it when the finger stays on the key. */
+#keys div button { position: relative; } #keys small { position: absolute; right: 5%; top: 4%; display: flex; gap: 1px; opacity: .6; pointer-events: none; } #keys small svg { height: 1.05em; } #keys small { font-size: .42em; }
+.flat { display: block; height: 1em; }
+#keys .marks { position: absolute; z-index: 1; transform: translate(-50%, calc(-100% - 8px)); display: flex; gap: 8px; padding: 8px; border-radius: 14px; background: #ffc94d; box-shadow: 0 8px 18px -4px #14203f90; }
+#keys .marks button { width: 72px; height: 76px; display: grid; place-content: center; font-size: 60px; }
 #keys button.next { background: #ffc94d; animation: call 1.1s infinite; }
 @keyframes call { 50% { transform: translateY(-12%) scale(1.12); } }
 
@@ -72,12 +84,25 @@ body:not(.in-menu) #review { top: 200px; }
 #goal.present .dots, #goal.stow .dots { visibility: hidden; }
 #goal.stow { transform: translate(calc(100vw - 200px), 14px) scale(.12); }
 
-#album { width: min(1040px, 94vw); max-height: 90vh; padding: 26px clamp(16px, 3vw, 36px) 32px; border: 0; border-radius: 10px; background: #ece7fb; color: inherit; box-shadow: 0 24px 60px -12px #14203fb0; }
-#album::backdrop { background: #2b1a5a99; }
-#album h2 { padding-right: 60px; }
-#album > button { position: sticky; margin: 0 0 -52px auto; top: 0; z-index: 1; width: 52px; height: 52px; display: grid; place-content: center; border-radius: 10px; background: #fff; }
-#album > button svg { width: 26px; }
-#album h2 { margin: 0 0 12px; font-size: 24px; }
+#album, #parent { width: min(1040px, 94vw); max-height: 90vh; padding: 26px clamp(16px, 3vw, 36px) 32px; border: 0; border-radius: 10px; background: #ece7fb; color: inherit; box-shadow: 0 24px 60px -12px #14203fb0; }
+#album::backdrop, #parent::backdrop { background: #2b1a5a99; }
+#album h2, #parent h2 { padding-right: 60px; }
+#album > button, #parent > button { position: sticky; margin: 0 0 -52px auto; top: 0; z-index: 1; width: 52px; height: 52px; display: grid; place-content: center; border-radius: 10px; background: #fff; }
+#album > button svg, #parent > button svg { width: 26px; }
+#album h2, #parent h2 { margin: 0 0 12px; font-size: 24px; }
+/* The parent screen has much text to read, and Fredoka lacks most Polish letters with marks. */
+#parent { width: min(720px, 94vw); font: 500 17px/1.5 system-ui, sans-serif; user-select: text; -webkit-user-select: text; }
+#parent section { margin-top: 26px; } #parent h3 { margin: 0 0 10px; font-size: 19px; } #parent p { margin: 10px 0; max-width: 60ch; } #parent .note { margin: 26px 0 0; opacity: .8; }
+#parent .row { display: flex; flex-wrap: wrap; gap: 10px; }
+#parent div button, #parent form button { min-height: 48px; padding: 0 18px; border-radius: 10px; background: #fff; font-weight: 600; }
+#parent [data-language][aria-pressed=true] { box-shadow: 0 0 0 4px var(--ink); }
+#parent .letters { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px; margin-bottom: 14px; }
+#parent .letters button { height: 60px; padding: 0; display: grid; place-content: center; font-size: 46px; background: #ffffff70; color: #2b1a5a66; }
+#parent .letters [aria-pressed=true] { background: var(--ink); color: #fff; }
+#parent form { display: flex; gap: 10px; } #parent input { flex: 1; min-width: 0; height: 48px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 18px; text-transform: uppercase; } #parent input::placeholder { text-transform: none; }
+#parent form button { background: var(--ink); color: #fff; }
+#parent #word-error { color: #b00032; font-weight: 600; } #parent #word-error:empty { display: none; }
+#parent ul { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; } #parent li { display: flex; align-items: center; padding-left: 16px; border-radius: 10px; background: #fff; font-weight: 600; } #parent li button { min-width: 48px; font-size: 24px; background: none; }
 #album section + section { margin-top: 28px; }
 .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 42%), 1fr)); gap: 16px; }
 .themes { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }

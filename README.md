@@ -63,6 +63,8 @@ Everything in the repository is in English: files, code, branches, commits, issu
 |---|---|
 | **game** | One playable title in `games/`, such as `letters`, called "Literki" on screen |
 | **mode** | A way to play: `letters`, `syllables`, `words`, `pictures`, `balloons` |
+| **choice** | What a parent set for one learning language: the letters in play and own words |
+| **mark** | The part that makes Ą out of A. A plain letter also counts for one with a mark |
 | **task** | One thing to answer: a letter, a syllable or a word |
 | **learning language**, **interface language** | The language of the tasks (`pl` or `en`), and of the buttons (`pl`) |
 | **language pack** | Data for one learning language: alphabet, modes, syllables |

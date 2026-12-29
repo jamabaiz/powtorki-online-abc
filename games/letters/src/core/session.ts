@@ -1,9 +1,12 @@
+import { NO_CHOICE, type Choice } from './choices.ts';
 import { deck, type Random } from './deck.ts';
 import { letterOf, matches } from './input.ts';
 import type { Language, Mode } from './languages.ts';
 import { tasks, type Task } from './tasks.ts';
 
 export const BALLOONS = 5;
+/** One word in this many is one that the parent added. */
+export const OWN_WORD_EVERY = 3;
 export const HINT = { afterSeconds: 6, afterMisses: 2 } as const;
 
 /** What a key did. The scene turns this into motion and sound. */
@@ -31,8 +34,11 @@ export interface Session {
   next(index?: number): Task;
 }
 
-export function createSession(mode: Mode, language: Language, random?: Random): Session {
-  const draw = deck(tasks(mode, language), random);
+export function createSession(mode: Mode, language: Language, random?: Random, choice: Choice = NO_CHOICE): Session {
+  const all = tasks(mode, language, choice), own = all.filter((task) => task.own);
+  const drawAny = deck(own.length ? all.filter((task) => !task.own) : all, random), drawOwn = own.length ? deck(own, random) : drawAny;
+  let drawn = 0;
+  const draw = () => (drawn++ % OWN_WORD_EVERY ? drawAny : drawOwn)();
   const balloons = mode === 'balloons';
   const current: Task[] = [];
   /** Balloons that were popped and not replaced yet. */
@@ -52,7 +58,7 @@ export function createSession(mode: Mode, language: Language, random?: Random): 
     return { type: 'hit', index, finished };
   };
 
-  if (balloons) for (let i = 0; i < BALLOONS; i++) current.push(drawBalloon());
+  if (balloons) for (let i = 0; i < Math.min(BALLOONS, all.length); i++) current.push(drawBalloon());
   else current.push(draw());
 
   return {
@@ -68,7 +74,9 @@ export function createSession(mode: Mode, language: Language, random?: Random): 
       const typed = letterOf(key);
       if (!typed || !active()) return { type: 'ignored' };
       if (balloons) {
-        const index = current.findIndex((task, i) => !popped.has(i) && matches(task.text, typed));
+        // With both A and Ą in the air, A pops A.
+        const find = (fits: (text: string) => boolean) => current.findIndex((task, i) => !popped.has(i) && fits(task.text));
+        const exact = find((text) => text === typed), index = exact >= 0 ? exact : find((text) => matches(text, typed));
         if (index >= 0) { popped.add(index); return hit(index, current[index]); }
       } else if (matches(current[0]!.text[position]!, typed)) {
         position++;

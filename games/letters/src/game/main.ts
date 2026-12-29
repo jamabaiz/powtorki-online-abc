@@ -6,7 +6,8 @@ import { sound } from '../theatre/index.ts';
 import { chooseTheme, openDialog } from './album.ts';
 import { createKeys } from './keys.ts';
 import { showMenu } from './menu.ts';
-import { currentMode, press, startStage, useTheme } from './play.ts';
+import './parent.ts';
+import { currentMode, press, startStage, targets, useTheme } from './play.ts';
 import { saveSettings, settings } from './storage.ts';
 import { ui } from './text.ts';
 
@@ -21,10 +22,10 @@ const album = $<HTMLDialogElement>('#album');
 addEventListener('keydown', (e) => {
   // Polish letters are typed with AltGr, which some systems report as Ctrl and Alt together.
   const shortcut = (e.ctrlKey || e.altKey || e.metaKey) && !e.getModifierState('AltGraph');
-  if (shortcut || e.repeat || album.open) return;
+  if (shortcut || e.repeat || document.querySelector('dialog[open]')) return;
   if (e.key === 'Escape') { if (currentMode()) showMenu(); } else if (letterOf(e.key)) press(e.key);
 });
-createKeys(press);
+createKeys(press, targets);
 $('#home').addEventListener('click', showMenu);
 $('#open-album').addEventListener('click', () => openDialog(currentMode()));
 album.addEventListener('click', (e) => {

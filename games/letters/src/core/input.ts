@@ -7,5 +7,8 @@ export function letterOf(key: string): string | null {
   return /^\p{L}$/u.test(letter) ? letter.toLocaleUpperCase('en') : null;
 }
 
-/** Diacritics are forgiven both ways, because not every keyboard can type them. */
-export const matches = (expected: string, typed: string) => baseLetter(expected) === baseLetter(typed);
+/** The plain letter also counts for Ą, and Ą for A, because not every child can type a diacritic. Ź for Ż is still a miss. */
+export function matches(expected: string, typed: string) {
+  const [a, b] = [expected.toUpperCase(), typed.toUpperCase()], plain = baseLetter(a);
+  return a === b || (plain === baseLetter(b) && (a === plain || b === plain));
+}
