@@ -3,7 +3,7 @@ import type { Theme } from '@abc/shared/core/themes.ts';
 import { createKeys } from '@abc/shared/page/keys.ts';
 import { saveSettings, settings } from '@abc/shared/page/storage.ts';
 import { common } from '@abc/shared/page/text.ts';
-import { sound, start } from '@abc/shared/theatre/index.ts';
+import { mix, play, sound, start } from '@abc/shared/theatre/index.ts';
 import { game } from './games.ts';
 import { leaveGame, showMenu, startGame } from './menu.ts';
 import './parent.ts';
@@ -22,6 +22,8 @@ addEventListener('keydown', (e) => {
   if (shortcut || e.repeat || document.querySelector('dialog[open]')) return;
   if (e.key === 'Escape') { if (game.mode) leaveGame(); } else game.press(e.key);
 });
+// Browsers allow sound only after a key or a touch. The first one starts the music.
+for (const type of ['keydown', 'click']) addEventListener(type, () => play.unlock());
 createKeys((ch) => game.press(ch), () => game.targets());
 $('#stage').addEventListener('pointerdown', (e) => { if (game.mode) game.tap?.(e.clientX, e.clientY); });
 // A button that was clicked would otherwise take the space bar and Enter from the game.
@@ -38,7 +40,7 @@ album.addEventListener('click', (e) => {
 });
 // The whole enlarged picture is a button, so any touch puts it back.
 zoom.addEventListener('click', () => zoom.close());
-function showSound() { sound.on = settings.sound; $('#sound').setAttribute('aria-pressed', String(sound.on)); }
+function showSound() { sound.on = settings.sound; sound.volumes = settings.volumes; mix(); $('#sound').setAttribute('aria-pressed', String(sound.on)); }
 $('#sound').addEventListener('click', () => { settings.sound = !settings.sound; saveSettings(); showSound(); });
 showSound();
 

@@ -23,7 +23,7 @@ test('a chosen set of letters and an added word appear in the game and survive a
   await expect(chosen).toHaveCount(0);
   await page.locator('[data-letter=Ż]').click();
   await expect(chosen).toHaveCount(1);
-  const input = page.locator('#parent input');
+  const input = page.locator('#parent input[name=word]');
   await input.fill('dwa słowa');
   await input.press('Enter');
   await expect(page.locator('#word-error')).not.toBeEmpty();
