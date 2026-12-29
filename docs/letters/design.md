@@ -92,12 +92,15 @@ In play the hidden picture sits in the top left corner, with a dot for each task
 
 A finished picture also changes how its mode looks, moves and sounds. The picture shows what is coming: a disco picture brings disco. The theme stays until a later picture brings another one.
 
-| | Pastoral, from the start | Disco |
-|---|---|---|
-| Scenery | the paper scene of the mode by day | the same landscape after dark, with neon edges, a mirror ball and drifting spots of light |
-| Awaited letter | one small hop | two dance steps to the side |
-| Scraps | colours of the letter | neon colours join in |
-| Sound | short soft notes | the same tune on a synthesiser with a soft beat |
+Every theme keeps the landscape of the mode and changes the rest:
+
+| | Pastoral | Disco | Space | Underwater |
+|---|---|---|---|---|
+| Comes with | the start | 1st picture | 2nd picture | 3rd picture |
+| Scenery | paper scene by day | after dark, neon edges, mirror ball, drifting lights | stars, ringed planet, moon, a passing rocket | light from the surface, bubbles, fish, seaweed, sand |
+| Awaited letter | one small hop | two dance steps | floats up slowly | sways like seaweed |
+| Scraps | fall | fall, neon colours join in | drift down slowly | rise like bubbles |
+| Sound | short soft notes | synthesiser with a soft beat | long notes with an echo | bubbling notes |
 
 - **A theme is not a mode.** It changes no rules and closes nothing.
 - **The child can go back.** The album lists the unlocked themes of each mode.
@@ -105,7 +108,7 @@ A finished picture also changes how its mode looks, moves and sounds. The pictur
 - **The letter stays the star.** Letters keep their colours, light and outline in every theme.
 - **Light.** A theme is colours, a few shapes, small changes of motion and synthesised sounds. It adds no files.
 
-The prototype has pastoral and disco. The first picture of every album brings disco, the others have no theme yet.
+The prototype has all four. Pictures from the fourth on have no theme of their own yet, so the last one stays.
 
 ## Languages
 

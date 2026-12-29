@@ -10,7 +10,7 @@ const TEXTS = {
     home: 'Wróć do menu', sound: 'Dźwięk', keyboard: 'Klawiatura', progress: 'Do fety',
     album: 'Album z obrazkami', close: 'Zamknij', tiles: (n: number, all: number) => `Odkryte kafelki: ${n} z ${all}`,
     review: 'Pokaż ruch', miss: 'Pomyłka', celebration: 'Feta', tile: 'Kafelek', picture: 'Cały obrazek', forget: 'Wyczyść album',
-    themes: { pastoral: 'Sielanka', disco: 'Disco' } satisfies Record<Theme, string>, chooseTheme: (name: string) => `Włącz motyw: ${name}`,
+    themes: { pastoral: 'Sielanka', disco: 'Disco', space: 'Kosmos', underwater: 'Podwodny świat' } satisfies Record<Theme, string>, chooseTheme: (name: string) => `Włącz motyw: ${name}`,
     exits: { leap: 'Skok', puzzle: 'Puzzle', confetti: 'Konfetti', balloon: 'Balonik', flip: 'Fikołek' },
   },
 };
