@@ -9,7 +9,7 @@ for (const [lang, modes] of Object.entries(MODES)) for (const mode of modes) {
   test(`${lang}: ${mode} can be played with the keyboard`, async ({ page }) => {
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
-    await page.goto('/prototype.html');
+    await page.goto('/');
     await page.locator(`#langs [data-lang=${lang}]`).click();
     await expect(page.locator('#tickets button')).toHaveCount(modes.length);
     await page.locator(`#tickets [data-mode=${mode}]`).click();
@@ -27,7 +27,7 @@ for (const [lang, modes] of Object.entries(MODES)) for (const mode of modes) {
 }
 
 test('two mistakes bring up the keyboard with the right key marked', async ({ page }) => {
-  await page.goto('/prototype.html');
+  await page.goto('/');
   await page.locator('#tickets [data-mode=letters]').click();
   await page.waitForFunction(() => prototype.wanted());
   const key = await page.evaluate(() => prototype.wanted());
@@ -39,7 +39,7 @@ test('two mistakes bring up the keyboard with the right key marked', async ({ pa
 });
 
 test('every new word stands in the middle of the screen', async ({ page }) => {
-  await page.goto('/prototype.html');
+  await page.goto('/');
   await page.locator('#tickets [data-mode=words]').click();
   for (let word = 0; word < 2; word++) {
     await page.waitForFunction(() => prototype.wanted());
@@ -55,7 +55,7 @@ test('every new word stands in the middle of the screen', async ({ page }) => {
 });
 
 test('every task fills a dot and every fifth one drops a tile', async ({ page }) => {
-  await page.goto('/prototype.html');
+  await page.goto('/');
   await page.locator('#tickets [data-mode=letters]').click();
   await expect(page.locator('#goal .tiles i')).toHaveCount(4);
   await page.waitForFunction(() => prototype.wanted());
@@ -66,7 +66,7 @@ test('every task fills a dot and every fifth one drops a tile', async ({ page })
 });
 
 test('a finished picture moves to the album, brings its theme and survives a reload', async ({ page }) => {
-  await page.goto('/prototype.html');
+  await page.goto('/');
   await page.locator('#tickets [data-mode=letters]').click();
   await page.waitForFunction(() => prototype.wanted());
   await page.evaluate(() => prototype.demos['Cały obrazek']());
@@ -88,7 +88,7 @@ test('a finished picture moves to the album, brings its theme and survives a rel
   await expect(page.locator('#album')).not.toBeVisible();
 });
 test('balloons are free play without a picture', async ({ page }) => {
-  await page.goto('/prototype.html');
+  await page.goto('/');
   await page.locator('#tickets [data-mode=balloons]').click();
   await expect(page.locator('#progress')).toBeVisible();
   await expect(page.locator('#goal')).toBeHidden();
@@ -97,7 +97,7 @@ test('balloons are free play without a picture', async ({ page }) => {
 test('every theme can be played', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  await page.goto('/prototype.html');
+  await page.goto('/');
   await page.locator('#tickets [data-mode=letters]').click();
   for (const theme of ['Disco', 'Kosmos', 'Podwodny świat', 'Sielanka']) {
     await page.waitForFunction(() => prototype.wanted());

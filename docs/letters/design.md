@@ -2,7 +2,7 @@
 
 A game for Polish children who are learning letters and their first Polish and English words. A letter, syllable or word appears, the child types it, and it leaves with a small show. On screen the game is called "Literki".
 
-Play the design: `npm run dev`, then open `/prototype.html`. The panel "Pokaż ruch" replays each motion.
+Play the design: `npm run dev`. The panel "Pokaż ruch" replays each motion.
 
 ## Principles
 

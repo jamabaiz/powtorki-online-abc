@@ -1,5 +1,7 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  build: { rolldownOptions: { input: ['index.html', 'prototype.html'] }, chunkSizeWarningLimit: 900 },
+  // Relative addresses, so the built game works in any folder of a website.
+  base: './',
+  build: { rolldownOptions: { input: ['index.html', 'gallery.html'] }, chunkSizeWarningLimit: 900 },
 });
