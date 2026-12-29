@@ -58,8 +58,10 @@ for (const ch of LETTERS) {
   const outers = body.map((p) => p.outer);
   const positive = (h) => (Clipper.Orientation(h) ? h : [...h].reverse());
   const holes = body.flatMap((p) => p.holes).map(positive);
-  // In G and S the outline itself would close the bay, so the closed-off part is opened again.
-  const bays = union(grow(outers, WHITE)).flatMap((p) => p.holes).map(positive);
+  // In G the outline itself would close the wide bay, so it is opened again. The narrow bays of S
+  // stay outlined: they are too small for both plates, and a cut there would leave a stray notch.
+  const closedBy = (r) => union(grow(outers, r)).flatMap((p) => p.holes).map(positive);
+  const bays = closedBy(NAVY).length ? closedBy(WHITE) : [];
   const plate = (r, gap) => {
     const c = new Clipper(), tree = new PolyTree();
     c.AddPaths(grow(outers, r), PolyType.ptSubject, true);
