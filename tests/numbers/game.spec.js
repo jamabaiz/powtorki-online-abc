@@ -52,7 +52,7 @@ test('the menu shows both games and opens with the last one', async ({ page }) =
   await page.goto('/?review');
   await expect(page.locator('#tickets button')).toHaveCount(9);
   await page.locator('#tabs [data-game=letters]').click();
-  await expect(page.locator('#tickets button')).toHaveCount(5);
+  await expect(page.locator('#tickets button')).toHaveCount(6);
   await page.locator('#tickets [data-mode=words]').click();
   await page.goBack();
   await page.locator('#tabs [data-game=numbers]').click();
@@ -74,11 +74,14 @@ test('the game counts and says numbers in the language that is learned', async (
     window.said = [];
     const start = AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start = function (...when) { if (this.buffer.duration > 0.3) said.push(this.buffer.duration); return start.apply(this, when); };
+    // Counts the recordings that were asked for and are not decoded yet.
+    window.asked = 0; window.decoded = 0;
+    const get = window.fetch, decode = OfflineAudioContext.prototype.decodeAudioData;
+    window.fetch = (url, ...more) => { if (/\.mp3$/.test(url)) asked++; return get(url, ...more); };
+    OfflineAudioContext.prototype.decodeAudioData = async function (...data) { const voice = await decode.apply(this, data); setTimeout(() => decoded++); return voice; };
   });
-  const loaded = page.waitForResponse((r) => /\.mp3$/.test(r.url()));
   await open(page, 'count');
-  await loaded;
-  await page.waitForLoadState('networkidle');
+  await page.waitForFunction(() => asked > 0 && decoded === asked);
   const { n } = await task(page);
   await type(page);
   await skip(page, 12);
@@ -140,10 +143,16 @@ test('soft music starts with the first touch and stops with the sound', async ({
 });
 test('a long game leaves nothing behind in memory', async ({ page }) => {
   await open(page, 'find');
-  const play = async (times) => { for (let i = 0; i < times; i++) { await task(page); await type(page); } await task(page); await skip(page, 3); await page.waitForTimeout(400); return page.evaluate(() => numbers.stage()); };
+  // The labels 1, 2, 3... on counted things are made once and kept, so the largest number so far says how many there are.
+  let labels = 0;
+  const play = async (times) => {
+    for (let i = 0; i < times; i++) { labels = Math.max(labels, (await task(page)).n); await type(page); }
+    await task(page); await skip(page, 3); await page.waitForTimeout(400);
+    return { ...await page.evaluate(() => numbers.stage()), labels };
+  };
   const before = await play(2), after = await play(5);
   expect(after.objects - before.objects).toBeLessThan(12);
-  expect(after.textures - before.textures).toBeLessThan(8);
+  expect(after.textures - after.labels - (before.textures - before.labels)).toBeLessThan(8);
   expect(after.geometries - before.geometries).toBeLessThan(60);
 });
 

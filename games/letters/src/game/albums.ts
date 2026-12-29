@@ -1,7 +1,11 @@
 import { createAlbums } from '@abc/shared/page/albums.ts';
 import type { AlbumPicture } from '@abc/shared/page/pictures.ts';
+import type { SceneName } from '@abc/shared/theatre/index.ts';
 import type { Mode } from '../core/languages.ts';
 import { ui } from './text.ts';
+
+/** The landscape of a mode. */
+export const sceneFor = (mode: Mode): SceneName => (mode === 'train' ? 'orchard' : mode);
 
 /** The first three pictures of each album bring disco, space and the underwater world. The fourth has no theme yet. */
 const PICTURES: Record<Exclude<Mode, 'balloons'>, AlbumPicture[]> = {
@@ -29,7 +33,13 @@ const PICTURES: Record<Exclude<Mode, 'balloons'>, AlbumPicture[]> = {
     { scene: 'pictures', theme: 'underwater', items: [['🦈', -1.3, -0.1, 2.7], ['🐡', 1.9, 0.6, 1.8], ['🐠', 0.3, 1.8, 1.3], ['🦀', -2.6, 2.1, 1.3]] },
     { scene: 'pictures', items: [['🦄', -1.6, 1, 2.6], ['🌈', 1.4, -0.7, 2.8], ['🧚', 2.4, 1.3, 1.8], ['🍄', 0.4, 2.1, 1.1], ['🌟', -2.8, -1.8, 1]] },
   ],
+  train: [
+    { scene: 'orchard', theme: 'disco', items: [['🐘', -1.2, 0.8, 3], ['🎹', 1.9, 1.5, 1.9], ['🎵', 2.5, -0.6, 1.2]] },
+    { scene: 'orchard', theme: 'space', items: [['🚀', -1.4, 0.2, 2.9], ['🐭', 1.5, 1.4, 2], ['🌍', 2.6, -1, 1.5]] },
+    { scene: 'orchard', theme: 'underwater', items: [['🐢', -1.2, 0.9, 2.7], ['🐡', 1.9, -0.2, 1.9], ['🦀', 1.6, 2, 1.4]] },
+    { scene: 'dunes', items: [['🦁', -1.7, 0.9, 2.6], ['🦓', 1.3, 0.9, 2.6], ['🌵', 3.2, 1.6, 1.5]] },
+  ],
 };
-const shelf = (mode: keyof typeof PICTURES) => ({ title: ui.modes[mode], cover: mode, pictures: PICTURES[mode] });
+const shelf = (mode: keyof typeof PICTURES) => ({ title: ui.modes[mode], cover: sceneFor(mode), pictures: PICTURES[mode] });
 /** One album for each mode. Balloons are free play without pictures. */
-export const albums = createAlbums('letters', { letters: shelf('letters'), syllables: shelf('syllables'), words: shelf('words'), pictures: shelf('pictures') });
+export const albums = createAlbums('letters', { letters: shelf('letters'), syllables: shelf('syllables'), words: shelf('words'), pictures: shelf('pictures'), train: shelf('train') });

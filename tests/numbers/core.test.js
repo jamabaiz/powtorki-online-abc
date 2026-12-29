@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { LANGUAGES } from '@abc/shared/core/languages.ts';
+import { HARDER_AFTER } from '@abc/shared/core/level.ts';
 import { USUAL, OPERATIONS, RANGES, readChoice, writeChoice } from '../../games/numbers/src/core/choices.ts';
 import { NUMBERS } from '../../games/numbers/src/core/numbers.ts';
 import { LARGEST, places, seeded } from '../../games/numbers/src/core/places.ts';
 import { HINT, MOST_FOOD, createSession } from '../../games/numbers/src/core/session.ts';
-import { HARDER_AFTER, MODES, MOST_THINGS, sums } from '../../games/numbers/src/core/tasks.ts';
+import { MODES, MOST_THINGS, sums } from '../../games/numbers/src/core/tasks.ts';
 import { THINGS, MEALS } from '../../games/numbers/src/core/things.ts';
 
 const open = (mode, { language = 'pl', choice = USUAL, seed = 1 } = {}) => createSession(mode, language, choice, seeded(seed));
