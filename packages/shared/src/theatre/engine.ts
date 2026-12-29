@@ -58,6 +58,8 @@ export function frame(letters?: number) { distance = calm || !letters ? DISTANCE
 export const screenX = (x: number) => new THREE.Vector3(x, 0, 0).project(camera).x;
 export const screenY = (y: number) => new THREE.Vector3(0, y, 0).project(camera).y;
 let pass: (dt: number, time: number) => void = () => {};
+/** For tests: stops the clock of the game, while drawing goes on. Only `skip` lets time pass then. */
+export const clock = { stopped: false };
 /** For tests: lets seconds pass at once, without drawing. */
 export function skip(seconds: number) {
   for (let t = 0; t < seconds; t += 1 / 30) pass(1 / 30, performance.now() / 1000 + t);
@@ -80,7 +82,7 @@ export function start(update: (dt: number) => void) {
     last = now;
     quality.frame(time);
     // A slow machine draws fewer pictures, but the game keeps its pace. After a longer break it does not jump ahead.
-    for (let left = Math.min(0.25, time / 1000); left > 0; left -= 0.05) pass(Math.min(0.05, left), now / 1000 - left);
+    for (let left = clock.stopped ? 0 : Math.min(0.25, time / 1000); left > 0; left -= 0.05) pass(Math.min(0.05, left), now / 1000 - left);
     renderer.render(scene, camera);
   });
 }

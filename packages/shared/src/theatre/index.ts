@@ -1,7 +1,7 @@
 // The paper theatre: scenery, letters, scraps and motion. It knows no rules of the game.
 export { Actor, colorsOf } from './actor.ts';
 export { celebrate } from './celebration.ts';
-export { addToStage, frame, lift, removeFromStage, screenX, screenY, skip, stageInfo, start, under, view, whenResized } from './engine.ts';
+export { addToStage, clock, frame, lift, removeFromStage, screenX, screenY, skip, stageInfo, start, under, view, whenResized } from './engine.ts';
 export { CLEARS, EXITS, EXIT_NAMES, paperBalloon, paperBubble, pieces, type Exit } from './exits.ts';
 export { lineUp, lying, onPhone, standing } from './layout.ts';
 export { after, calm, ease, tween } from './motion.ts';

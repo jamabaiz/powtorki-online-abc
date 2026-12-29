@@ -129,6 +129,8 @@ for (const [name, viewport] of Object.entries(PHONES)) test.describe(`on a phone
   test.use({ viewport, hasTouch: true, isMobile: true });
   test('things can be touched, never overlap and stay clear of buttons and keys', async ({ page }) => {
     await open(page, 'find');
+    // Help comes after six quiet seconds and then touches count no more. A slow machine needs longer to measure all things.
+    await page.evaluate(() => { numbers.clock.stopped = true; });
     for (let round = 0; round < 3; round++) {
       const { wanted: right, n } = await task(page);
       await skip(page, 2);
