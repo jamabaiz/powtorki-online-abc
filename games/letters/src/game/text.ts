@@ -16,6 +16,7 @@ const TEXTS = {
     marksInfo: 'Ą można wpisać też zwykłym A. Na telefonie wystarczy dłużej przytrzymać A.',
     ownWords: 'Własne słowa', ownWord: 'Nowe słowo', ownWordsInfo: 'Na przykład imię dziecka. W zabawie Słowa co trzecie słowo będzie z tej listy.', add: 'Dodaj', remove: (word: string) => `Usuń słowo ${word}`,
     wordError: (max: number) => `Wpisz jedno słowo z samych liter, od 2 do ${max}.`, wordTwice: 'To słowo już jest na liście.',
+    voices: (source: string, licence: string) => `Litery i słowa czyta głos z komputera, nie żywa osoba. Nagrania powstały w programie ${source}, na licencji ${licence}.`,
     onDevice: 'Ustawienia zostają tylko na tym urządzeniu.', languages: { pl: 'Polski', en: 'Angielski' } satisfies Record<Language, string>,
     review: 'Pokaż ruch', miss: 'Pomyłka', celebration: 'Feta', tile: 'Kafelek', picture: 'Cały obrazek', forget: 'Wyczyść album',
     themes: { pastoral: 'Sielanka', disco: 'Disco', space: 'Kosmos', underwater: 'Podwodny świat' } satisfies Record<Theme, string>, chooseTheme: (name: string) => `Włącz motyw: ${name}`,

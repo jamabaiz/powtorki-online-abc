@@ -8,5 +8,5 @@ export { cut, polygon } from './paper.ts';
 export { look, showScene } from './scenery.ts';
 export { GROUND, NEON, SCENES, sceneOf, sceneSvg, skyline } from './scenes.ts';
 export { burst } from './scraps.ts';
-export { play, sound } from './sound.ts';
+export { play, sound, speak } from './sound.ts';
 export { sticker } from './sticker.ts';

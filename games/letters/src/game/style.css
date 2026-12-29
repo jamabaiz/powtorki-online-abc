@@ -92,7 +92,7 @@ body:not(.in-menu) #review { top: 200px; }
 #album h2, #parent h2 { margin: 0 0 12px; font-size: 24px; }
 /* The parent screen has much text to read, and Fredoka lacks most Polish letters with marks. */
 #parent { width: min(720px, 94vw); font: 500 17px/1.5 system-ui, sans-serif; user-select: text; -webkit-user-select: text; }
-#parent section { margin-top: 26px; } #parent h3 { margin: 0 0 10px; font-size: 19px; } #parent p { margin: 10px 0; max-width: 60ch; } #parent .note { margin: 26px 0 0; opacity: .8; }
+#parent section { margin-top: 26px; } #parent h3 { margin: 0 0 10px; font-size: 19px; } #parent p { margin: 10px 0; max-width: 60ch; } #parent .note { margin: 26px 0 0; opacity: .8; } #parent a { color: inherit; }
 #parent .row { display: flex; flex-wrap: wrap; gap: 10px; }
 #parent div button, #parent form button { min-height: 48px; padding: 0 18px; border-radius: 10px; background: #fff; font-weight: 600; }
 #parent [data-language][aria-pressed=true] { box-shadow: 0 0 0 4px var(--ink); }

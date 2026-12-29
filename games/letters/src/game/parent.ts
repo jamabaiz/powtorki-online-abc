@@ -42,9 +42,10 @@ function draw() {
     <section><h3>${ui.ownWords}</h3><p>${ui.ownWordsInfo}</p>
       <form novalidate><input name="word" aria-label="${ui.ownWord}" placeholder="${ui.ownWord}" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" /><button>${ui.add}</button></form>
       <p id="word-error" role="alert"></p><ul></ul></section>
-    <p class="note">${ui.onDevice}</p>`;
+    <p class="note">${ui.onDevice} ${ui.voices(link('Wilga 1.5 (lion-ai)', 'https://huggingface.co/lion-ai/wilga-1.5'), link('CC BY-NC 4.0', 'https://creativecommons.org/licenses/by-nc/4.0/deed.pl'))}</p>`;
   refresh();
 }
+const link = (text: string, address: string) => `<a href="${address}" target="_blank" rel="noopener">${text}</a>`;
 /** Whether the language has letters beyond those a child starts with. */
 const marked = () => PACKS[language].letters.length > PACKS[language].alphabet.length;
 /** Shows the choice without drawing the page again, so the focus stays where it is. */

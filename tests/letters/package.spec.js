@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
 import { test, expect } from '@playwright/test';
 
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json' };
 const FOLDER = '/games/abc/';
 
 test('the built game works in a subfolder of an ordinary website', async ({ page }) => {
@@ -24,6 +24,7 @@ test('the built game works in a subfolder of an ordinary website', async ({ page
     await page.waitForFunction(() => game.wanted());
     // All pictures of words load in the background, each from its own file.
     await expect.poll(() => page.evaluate(() => performance.getEntriesByType('resource').filter((r) => r.name.endsWith('.svg')).length)).toBeGreaterThan(50);
+    await expect.poll(() => page.evaluate(() => performance.getEntriesByType('resource').filter((r) => r.name.endsWith('.mp3')).length)).toBeGreaterThan(0);
     await page.evaluate(() => document.fonts.ready);
     // Browsers fetch icons on their own, so the test asks for each of them.
     const icons = await page.evaluate(async () => {
