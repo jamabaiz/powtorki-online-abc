@@ -2,16 +2,20 @@
 import type { Language } from '@abc/shared/core/languages.ts';
 import { saveSettings, settings } from '@abc/shared/page/storage.ts';
 import { SCENES, play, sceneSvg } from '@abc/shared/theatre/index.ts';
-import { game } from './games.ts';
+import { GAMES, choose, game } from './games.ts';
 import { hideTitle, showTitle } from './title.ts';
 
+const tabs = document.querySelector<HTMLElement>('#tabs')!;
+tabs.innerHTML = GAMES.map(({ name, title, label }) => `<button data-game="${name}" aria-label="${label}">${title}</button>`).join('');
 const tickets = document.querySelector<HTMLElement>('#tickets')!, langs = document.querySelector<HTMLElement>('#langs')!;
 export function showMenu() {
   const all = game.tickets();
   game.stop();
   document.body.classList.add('in-menu');
   tickets.style.setProperty('--n', String(all.length));
+  tickets.classList.toggle('many', all.length > 6);
   tickets.innerHTML = all.map(({ mode, scene, art, label }) => `<button data-mode="${mode}">${sceneSvg(SCENES[scene])}<span class="art">${art}</span><span class="label">${label}</span></button>`).join('');
+  tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.game === game.name)));
   langs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === settings.language)));
   showTitle(game);
 }
@@ -22,7 +26,7 @@ function enter(mode: string) {
 }
 // A mode is one step in the history of the browser, so its back button, or the back gesture of a phone, returns to the menu.
 export function startGame(mode: string) {
-  if (game.mode) history.replaceState({ mode }, ''); else history.pushState({ mode }, '');
+  if (game.mode) history.replaceState({ game: game.name, mode }, ''); else history.pushState({ game: game.name, mode }, '');
   enter(mode);
 }
 let leaving = false;
@@ -35,6 +39,8 @@ export function leaveGame() {
 addEventListener('popstate', () => {
   leaving = false;
   document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((d) => d.close());
+  // Forward from the menu goes to a mode of either game.
+  if (history.state?.game) { game.stop(); choose(history.state.game); }
   const mode = game.tickets().find((t) => t.mode === history.state?.mode)?.mode;
   if (mode) enter(mode); else showMenu();
 });
@@ -43,6 +49,10 @@ if (history.state?.mode) leaveGame();
 tickets.addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest('button');
   if (b) { play.unlock(); b.blur(); startGame(b.dataset.mode!); }
+});
+tabs.addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest('button');
+  if (b && b.dataset.game !== game.name) { choose(b.dataset.game!); showMenu(); }
 });
 langs.addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest('button');

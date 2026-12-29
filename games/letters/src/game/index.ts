@@ -18,7 +18,7 @@ const ART: Record<Mode, (l: Language) => string> = {
   balloons: () => picture('🎈', true),
 };
 export const letters = {
-  name: 'letters', title: 'ABC', scene: 'letters', albums, parent, press, targets, update, useTheme,
+  name: 'letters', title: 'ABC', label: ui.game, scene: 'letters', albums, parent, press, targets, update, useTheme,
   tickets: () => PACKS[settings.language].modes.map((mode) => ({ mode, scene: mode, art: ART[mode](settings.language), label: ui.modes[mode] })),
   get mode() { return currentMode(); },
   start: (mode) => startMode(mode as Mode),

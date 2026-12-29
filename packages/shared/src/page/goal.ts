@@ -63,6 +63,15 @@ export function createGoal({ albums, later, useTheme, next }: Parts) {
       showGarland();
       return step;
     },
+    /** Goes on after a finished task: its letters stay until `beat` and have left at `gone`. */
+    goOn(step: Step, beat: number, gone: number) {
+      if (step.picture !== undefined) later(gone, () => this.finishPicture(step.tile!, step.picture!));
+      else if (step.tile !== undefined) { later(beat, () => this.uncover(step.tile!)); later(Math.max(gone, beat + 1.3), next); }
+      else {
+        if (step.celebration) later(beat + 0.2, party);
+        later(step.celebration ? beat + 1.8 : gone, next);
+      }
+    },
     save() { albums.save(name!, album!); },
     uncover(tile: number) { dropTile(tile); play.tile(); later(1.1, show); },
     finishPicture(tile: number, picture: number) {

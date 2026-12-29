@@ -22,6 +22,14 @@ const PLACES = {
     layers: three(['peaks', 'pines', 'hills'], ['#4a63ad', '#30508f', '#223a70'], [-0.8, -1.6, -2.2], [2, 1.2, 0.45]) },
   balloons: { sky: '#a5d9f5', sun: '#ffd35c', sunX: 5.2, sunY: 3, strip: '#2f78b0',
     layers: three(['peaks', 'clouds', 'clouds'], ['#86c0e6', '#d6eefb', '#ffffff'], [-1.1, -1.9, -2.7], [2, 0.8, 0.8]) },
+  dunes: { sky: '#ffe7b8', sun: '#ff9f5a', sunX: 5, sunY: 2.9, strip: '#7a4a1e', clouds: true,
+    layers: three(['hills', 'hills', 'pines'], ['#f3cf8d', '#e0ae62', '#b97a3a'], [-0.2, -1.2, -2.2], [0.8, 0.7, 0.9]) },
+  reef: { sky: '#8fdcec', sun: '#fff3c4', sunX: -5, sunY: 2.8, strip: '#8a5a2b',
+    layers: three(['waves', 'waves', 'hills'], ['#5fc0dc', '#36a0c6', '#e9c27c'], [-0.6, -1.4, -2.1], [0.3, 0.36, 0.3]) },
+  orchard: { sky: '#e6f3c8', sun: '#ffb84d', sunX: -4.9, sunY: 2.9, strip: '#4b6b1f', clouds: true,
+    layers: three(['hills', 'clouds', 'hills'], ['#c5e08f', '#93c35a', '#6c9f3a'], [-0.3, -1.5, -2.2], [0.8, 0.8, 0.5]) },
+  candy: { sky: '#fbd9ea', sun: '#ffd35c', sunX: 5.1, sunY: 2.9, strip: '#8a2f63', clouds: true,
+    layers: three(['clouds', 'hills', 'waves'], ['#f3b3d2', '#e58bb8', '#c25c92'], [-0.8, -1.3, -2.1], [0.9, 0.7, 0.36]) },
 } satisfies Record<string, Scene>;
 /** The landscapes. Games choose one for each of their modes. */
 export type SceneName = keyof typeof PLACES;

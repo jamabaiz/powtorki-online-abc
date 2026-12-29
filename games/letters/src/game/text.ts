@@ -4,6 +4,7 @@ import type { Mode } from '../core/languages.ts';
 /** The texts of this game. Those of all games are in the text.ts of the shared package. */
 const TEXTS = {
   pl: {
+    game: 'Litery',
     modes: { letters: 'Litery', syllables: 'Sylaby', words: 'Słowa', pictures: 'Obrazki', balloons: 'Balony' } satisfies Record<Mode, string>,
     letters: 'Litery w zabawie', letterSets: { start: 'Podstawowe', all: 'Wszystkie', none: 'Odznacz wszystkie' },
     lettersNone: 'Nic nie zaznaczono, więc w zabawie są podstawowe litery.',

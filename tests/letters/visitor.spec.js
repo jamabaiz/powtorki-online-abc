@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 
 test('the review panel opens only at its own address', async ({ page }) => {
   await page.goto('/');
-  await expect(page).toHaveTitle('Literki: nauka liter, sylab i słów');
+  await expect(page).toHaveTitle('Literki i cyferki: nauka liter, słów i liczenia');
   await expect(page.locator('#tickets button').first()).toBeVisible();
   await expect(page.locator('#review')).toBeHidden();
   expect(await page.evaluate(() => typeof game)).toBe('undefined');
@@ -64,7 +64,7 @@ test.describe('a phone', () => {
     await page.waitForFunction(() => game.wanted());
     await expect(page.locator('#keys')).toHaveClass('on');
     await page.locator('#keys').evaluate((keys) => Promise.all(keys.getAnimations().map((a) => a.finished)));
-    const boxes = await page.locator('#keys button').evaluateAll((keys) => keys.map((k) => ({ ch: k.dataset.ch, ...k.getBoundingClientRect().toJSON() })));
+    const boxes = await page.locator('#keys button').evaluateAll((keys) => keys.filter((k) => k.offsetWidth).map((k) => ({ ch: k.dataset.ch, ...k.getBoundingClientRect().toJSON() })));
     expect(boxes).toHaveLength(26);
     // QWERTY needs ten keys in a row, like the keyboard of the phone itself.
     expect(Math.min(...boxes.map((b) => b.width))).toBeGreaterThan(mode === 'words' ? 30 : 36);

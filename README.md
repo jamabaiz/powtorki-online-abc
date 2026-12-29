@@ -2,7 +2,7 @@
 
 # Powtórki Online: ABC
 
-A collection of browser games that teach the youngest children letters, syllables and words in Polish and English. Play at [abc.powtorkionline.pl](https://abc.powtorkionline.pl/).
+A collection of browser games that teach the youngest children letters, syllables, words, digits and counting in Polish and English. Play at [abc.powtorkionline.pl](https://abc.powtorkionline.pl/).
 
 Planned work is in the [issues](https://github.com/jamabaiz/powtorki-online-abc/issues).
 
@@ -10,8 +10,9 @@ Planned work is in the [issues](https://github.com/jamabaiz/powtorki-online-abc/
 |---|---|
 | `site` | The website: one page and one menu for all games, and a 3D letter gallery. Its build is what goes to the hosting |
 | `games/letters` | The first game (TypeScript, Three.js). `src/core` holds the rules, `src/game` what happens on the stage, `src/voice` the recordings |
+| `games/numbers` | The second game: digits, counting, sums. The same folders as in the first one |
 | `packages/shared` | What all games use: `src/letters` the shapes of letters and digits, `src/theatre` the stage, `src/pictures` the pictures, `src/core` the deck, albums and themes, `src/page` the keys, the goal and what the browser remembers |
-| `tests/letters` | Browser tests (Playwright), kept as a separate project |
+| `tests/letters`, `tests/numbers` | The tests of each game (Playwright), kept as separate projects |
 
 ## Run
 
@@ -64,19 +65,21 @@ Everything in the repository is in English: files, code, branches, commits, issu
 
 | Term | Meaning |
 |---|---|
-| **game** | One playable title in `games/`, such as `letters`, called "Literki" on screen |
-| **mode** | A way to play: `letters`, `syllables`, `words`, `pictures`, `balloons` |
-| **choice** | What a parent set for one learning language: the letters in play and own words |
+| **game** | One playable title in `games/`, such as `letters` and `numbers`. Each has a tab in the menu, ABC and 123 |
+| **mode** | A way to play. In `letters`: `letters`, `syllables`, `words`, `pictures`, `balloons`. In `numbers`: `digits`, `words`, `numerals`, `count`, `find`, `sums`, `feed`, `train`, `ten` |
+| **thing** | A picture to count |
+| **board** | A task of the numbers game on the stage, with its help and what follows the answer |
+| **choice** | What a parent set: for each learning language the letters in play and own words, for numbers the range and the sums |
 | **mark** | The part that makes Ą out of A. A plain letter also counts for one with a mark |
-| **task** | One thing to answer: a letter, a syllable or a word |
+| **task** | One thing to answer: a letter, a syllable, a word or a number |
 | **learning language**, **interface language** | The language of the tasks (`pl` or `en`), and of the buttons (`pl`) |
 | **language pack** | Data for one learning language: alphabet, modes, syllables |
 | **concept** | One picture with a word per language: 🐱 is KOT and CAT |
 | **deck** | A shuffled set that repeats nothing until it runs out |
 | **scene**, **stage strip** | The scenery of a mode, and its front sheet that letters rise from |
 | **entrance**, **idle**, **hit**, **miss**, **exit** | The five moments of a letter |
-| **hint** | Help after a pause or repeated misses |
-| **album**, **tile** | The finished pictures of a mode, and a piece of paper that hides a part of one |
+| **hint** | Help after a pause or repeated misses. In `numbers` it first shows how to count, then the key |
+| **album**, **tile** | The finished pictures of a mode, or of the whole numbers game, and a piece of paper that hides a part of one |
 | **celebration** | The show after a finished picture. In free play, after every tenth task |
 | **theme** | How a mode looks, moves and sounds: `pastoral`, `disco`, `space`, `underwater` |
 | **voice beat** | The pause after a finished word, where its recording plays |

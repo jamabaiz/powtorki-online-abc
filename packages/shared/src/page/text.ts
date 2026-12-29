@@ -5,8 +5,8 @@ import type { Theme } from '../core/themes.ts';
 /** The texts that all games share. A new interface language is one more entry here and in the text.ts of each game. */
 const TEXTS = {
   pl: {
-    title: 'Literki',
-    chooseMode: 'Wybierz zabawę', learn: 'Czego się uczymy', learnPl: 'Polskie słowa', learnEn: 'Angielskie słowa',
+    title: 'Literki i cyferki',
+    chooseMode: 'Wybierz zabawę', games: 'Litery albo cyfry', learn: 'Czego się uczymy', learnPl: 'Polskie słowa', learnEn: 'Angielskie słowa',
     home: 'Wróć do menu', sound: 'Dźwięk', keyboard: 'Klawiatura', progress: 'Do fety',
     album: 'Album z obrazkami', close: 'Zamknij', tiles: (n: number, all: number) => `Odkryte kafelki: ${n} z ${all}`,
     parent: 'Ustawienia dla rodzica. Przytrzymaj przez 2 sekundy.', parentHint: 'Dla rodzica: przytrzymaj 2 sekundy', parentTitle: 'Dla rodzica',

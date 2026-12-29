@@ -23,6 +23,9 @@ addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { if (game.mode) leaveGame(); } else game.press(e.key);
 });
 createKeys((ch) => game.press(ch), () => game.targets());
+$('#stage').addEventListener('pointerdown', (e) => { if (game.mode) game.tap?.(e.clientX, e.clientY); });
+// A button that was clicked would otherwise take the space bar and Enter from the game.
+$('#tools').addEventListener('click', (e) => { if (e.detail) (e.target as HTMLElement).closest('button')?.blur(); });
 $('#home').addEventListener('click', leaveGame);
 
 const album = $<HTMLDialogElement>('#album');
@@ -36,6 +39,9 @@ function showSound() { sound.on = settings.sound; $('#sound').setAttribute('aria
 $('#sound').addEventListener('click', () => { settings.sound = !settings.sound; saveSettings(); showSound(); });
 showSound();
 
-if (new URLSearchParams(location.search).has('review')) (await import('@abc/letters/game/review.ts')).openReview(startGame, leaveGame);
+if (new URLSearchParams(location.search).has('review')) {
+  const [{ openReview }] = await Promise.all([import('@abc/letters/game/review.ts'), import('@abc/numbers/game/review.ts')]);
+  openReview(startGame, leaveGame);
+}
 showMenu();
 start((dt) => { game.update(dt); updateTitle(dt); });

@@ -1,0 +1,344 @@
+// How each mode looks: what stands on the stage, how it helps to count, and what happens after the answer.
+import * as THREE from 'three';
+import { EXIT_NAMES, GROUND, addToStage, createTrain, cut, lying, play, polygon, removeFromStage, sheet, view, type Exit } from '@abc/shared/theatre/index.ts';
+import { deck } from '@abc/shared/core/deck.ts';
+import { numbers } from '../core/numbers.ts';
+import { LARGEST, gridFor, places } from '../core/places.ts';
+import { WAGONS, type Task, type TaskOf } from '../core/tasks.ts';
+import { Paper, Row, Thing, cells, freeArea, heightOf, inRows, middle, widthOf, type Area } from './parts.ts';
+
+const { min, max, ceil } = Math;
+const exits = deck(EXIT_NAMES);
+export interface Stage {
+  /** Happens only if the child is still in the same mode. */
+  later: (wait: number, f: () => void) => void;
+  hue: number;
+}
+/** Seconds between two numbers while the game counts aloud. */
+const beatOf = (count: number) => (count > 10 ? 0.26 : 0.42);
+
+/** A task on the stage. */
+export abstract class Board {
+  rows: Row[] = [];
+  /** Where the answer goes. */
+  answer: Row | null = null;
+  things: Thing[] = [];
+  papers: Paper[] = [];
+  /** The answer is there, so help stops. */
+  protected over = false;
+  constructor(protected stage: Stage) {}
+  /** Fits everything to the screen, at first and after every change of its size. */
+  abstract place(area: Area): void;
+  fit() { this.place(freeArea()); }
+  enter() {
+    this.papers.forEach((p, i) => p.show(i * 0.08));
+    this.things.forEach((t, i) => t.show(0.1 + i * 0.035));
+    this.rows.forEach((r) => r.enter(0.1));
+    play.rise();
+  }
+  /** The first step of help: shows a way to count. */
+  help() {}
+  /** What a touched thing does. */
+  touched(_index: number, _number: number | null) {}
+  /** What follows the answer. It returns the seconds until the task may leave. */
+  reward(): number { this.over = true; this.stage.later(0.35, play.done); return 1.1; }
+  /** Marks the place that comes next, and shows what a key did there. */
+  await(position: number) { this.answer?.await(position); }
+  hit(position: number) { this.answer?.hit(position); }
+  miss(position: number) { this.answer?.miss(position); }
+  /** Pieces that can be taken back by a touch. */
+  get given(): Thing[] { return []; }
+  /** Everything goes its way. It returns the seconds until the next task may come. */
+  leave(): number {
+    this.things.forEach((t, i) => t.hide(i * 0.012));
+    this.papers.forEach((p) => p.hide());
+    const exit: Exit = exits();
+    return max(0.3, ...this.rows.map((r) => r.leave(exit)));
+  }
+  /** Numbers things one by one. Aloud after an answer, silently as help. */
+  protected count(things: Thing[], aloud: boolean, wait = 0.3) {
+    const beat = aloud ? beatOf(things.length) : 0.24;
+    if (aloud) this.things.forEach((t) => t.uncount());
+    things.forEach((t, i) => this.stage.later(wait + i * beat, () => {
+      if (this.over && !aloud) return;
+      t.count(i + 1);
+      if (aloud) play.count(i + 1);
+    }));
+    return wait + things.length * beat + 0.75;
+  }
+  update(dt: number) { for (const part of [...this.rows, ...this.things, ...this.papers]) part.update(dt); }
+  /** Takes everything away at once. */
+  remove() { for (const part of [...this.rows, ...this.things, ...this.papers]) part.remove(); }
+}
+const many = (count: number, emoji: string) => Array.from({ length: count }, () => new Thing(emoji));
+/** From the upper left corner to the lower right one, as in a book. */
+const inReadingOrder = (things: Thing[]) => [...things].sort((a, b) => { const [p, q] = [a.mesh.position, b.mesh.position]; return Math.abs(p.y - q.y) > a.mesh.scale.y * 0.5 ? q.y - p.y : p.x - q.x; });
+
+class Digits extends Board {
+  constructor(task: TaskOf<'digits'>, stage: Stage) {
+    super(stage);
+    this.rows = [this.answer = new Row(cells(task.answer, 'ready'), stage.hue)];
+    this.things = many(task.n, task.thing);
+  }
+  place(area: Area) {
+    const h = heightOf(area), tall = min(4.1, h * (lying.matches ? 0.56 : 0.5));
+    this.rows[0]!.place(middle(area), area.bottom, widthOf(area), tall);
+    const band = { ...area, bottom: area.bottom + tall * 1.08 };
+    inRows(this.things, band, max(3, min(5, gridFor(9, widthOf(band) / heightOf(band)).columns)), 1.5);
+  }
+  override enter() { this.rows[0]!.enter(); play.rise(); }
+  /** As many things as the digit says. */
+  override reward() {
+    this.over = true;
+    this.things.forEach((t, i) => this.stage.later(0.35 + i * 0.3, () => { t.show(); play.count(i + 1); }));
+    return 1.2 + this.things.length * 0.3;
+  }
+}
+class Words extends Board {
+  constructor(task: TaskOf<'words'>, stage: Stage) {
+    super(stage);
+    this.answer = new Row(cells(task.answer, 'blank'), stage.hue + 2);
+    this.rows = [new Row(cells(String(task.n)), stage.hue), this.answer];
+  }
+  place(area: Area) {
+    const h = heightOf(area), word = min(2.3, h * 0.36), number = min(3, h * 0.43);
+    this.answer!.place(middle(area), area.bottom, widthOf(area), word);
+    this.rows[0]!.place(middle(area), area.bottom + word + (h - word - number) * 0.5, widthOf(area), number);
+  }
+}
+class Numerals extends Board {
+  constructor(task: TaskOf<'numerals'>, stage: Stage) {
+    super(stage);
+    this.answer = new Row(cells(task.answer, 'box'), stage.hue + 3);
+    this.rows = [new Row(cells(task.word), stage.hue), this.answer];
+    this.things = many(task.n, task.thing);
+  }
+  place(area: Area) {
+    const h = heightOf(area), box = min(2.6, h * 0.36), word = min(1.7, h * 0.24);
+    this.answer!.place(middle(area), area.bottom, widthOf(area), box);
+    this.rows[0]!.place(middle(area), area.bottom + box * 1.2 + 0.1, widthOf(area), word);
+    inRows(this.things, { ...area, bottom: area.bottom + box * 1.2 + word * 1.35 + 0.1 }, lying.matches ? 10 : 5, 1.1);
+  }
+  override enter() { this.rows.forEach((r) => r.enter()); play.rise(); }
+  override help() { this.things.forEach((t, i) => this.stage.later(i * 0.2, () => { if (!this.over) t.show(); })); }
+}
+/** Shared by `count` and `find`: scattered things and a box for their number. */
+class Scattered extends Board {
+  private seed = Math.random() * 1e9;
+  protected dice = false;
+  constructor(protected task: TaskOf<'count'> | TaskOf<'find'>, stage: Stage) {
+    super(stage);
+    this.answer = new Row(cells(task.answer, 'box'), stage.hue);
+    this.rows = [this.answer];
+    this.things = task.things.map((emoji) => new Thing(emoji));
+    this.dice = task.mode === 'count' && task.dice;
+  }
+  /** Low screens have no height to spare, so there the box stands beside the things. */
+  protected box(area: Area) {
+    if (!lying.matches) { const tall = min(2.1, heightOf(area) * 0.26); this.answer!.place(middle(area), area.bottom, 3, tall); return tall * 1.2 + 0.1; }
+    this.answer!.place((area.right + view.w / 2) / 2, area.bottom + 0.1, 3, 2.2);
+    return 0;
+  }
+  place(area: Area) {
+    const field = { ...area, bottom: area.bottom + this.box(area) + 0.1 }, [w, h] = [widthOf(field), heightOf(field)];
+    const { columns, rows, at } = places(this.things.length, this.dice, w / h, this.seed), cell = min(w / columns, h / rows, 1.9), [x, y] = [cell * (w / columns / cell > 1.35 ? 1.35 : w / columns / cell), cell * (h / rows / cell > 1.2 ? 1.2 : h / rows / cell)];
+    at.forEach(([c, r], i) => this.things[i]!.place(middle(field) + (c - columns / 2) * x, (field.top + field.bottom) / 2 - (r - rows / 2) * y, cell * LARGEST * 1.06));
+  }
+  protected right() { return inReadingOrder(this.things.filter((t) => t.emoji === this.task.wanted)); }
+  protected dimOthers() { this.things.forEach((t) => { if (t.emoji !== this.task.wanted) t.dim(); }); }
+  override touched(index: number, number: number | null) {
+    const thing = this.things[index]!;
+    if (number === 0) thing.wrong();
+    if (number) { thing.count(number); play.count(number); }
+  }
+  override help() { this.dimOthers(); this.things.forEach((t) => t.uncount()); this.count(this.right(), false); }
+  override reward() { this.over = true; this.dimOthers(); return this.count(this.right(), true); }
+}
+class Find extends Scattered {
+  private sample: Thing;
+  private frame = new Paper();
+  constructor(task: TaskOf<'find'>, stage: Stage) {
+    super(task, stage);
+    this.papers = [this.frame];
+    this.sample = new Thing(task.wanted);
+  }
+  protected override box(area: Area) {
+    const beside = lying.matches, tall = min(2.1, heightOf(area) * (beside ? 0.36 : 0.26)), side = tall * 1.12, centre = beside ? (area.right + view.w / 2) / 2 : middle(area);
+    const x = centre - side * 0.58, y = area.bottom + 0.06 + side / 2;
+    this.frame.cut(x, y, [[sheet(side, side, side * 0.16), '#ffc21a', -0.3], [sheet(side * 0.86, side * 0.86, side * 0.1), '#ffffff', -0.24]]);
+    this.sample.place(x, y, side * 0.8, -0.1);
+    this.answer!.place(centre + side * 0.58, area.bottom, 3, tall);
+    return beside ? 0 : side + 0.1;
+  }
+  override enter() { super.enter(); this.sample.show(0.05); }
+  override leave() { this.sample.hide(); return super.leave(); }
+  override update(dt: number) { super.update(dt); this.sample.update(dt); }
+  override remove() { super.remove(); this.sample.remove(); }
+}
+class Sums extends Board {
+  private groups: Thing[][] = [];
+  constructor(private task: TaskOf<'sums'>, stage: Stage, pictures: boolean) {
+    super(stage);
+    const { a, sign, b, answer, thing } = task;
+    this.answer = new Row([...cells(String(a)), ...cells(sign), ...cells(String(b)), ...cells('='), ...cells(answer, 'box')], stage.hue);
+    this.rows = [this.answer];
+    if (!pictures) return;
+    this.groups = sign === '+' ? [many(a, thing), many(b, thing)] : [many(a, thing)];
+    this.things = this.groups.flat();
+    if (sign === '−') for (const t of this.gone()) {
+      t.dim();
+      const stroke = cut(polygon([[-0.48, -0.045], [0.48, -0.045], [0.48, 0.045], [-0.48, 0.045]]), '#e8114a', 0.02);
+      stroke.rotation.z = 0.8; stroke.position.z = 0.03;
+      t.mesh.add(stroke);
+    }
+  }
+  /** The ones that are taken away stand at the end. */
+  private gone() { return this.task.sign === '−' ? this.things.slice(this.task.a - this.task.b) : []; }
+  private left() { return this.task.sign === '−' ? this.things.slice(0, this.task.a - this.task.b) : this.things; }
+  place(area: Area) {
+    const h = heightOf(area), pictures = this.things.length > 0, tall = min(pictures ? 2.1 : 3, h * (pictures ? 0.32 : 0.6));
+    this.answer!.place(middle(area), area.bottom, widthOf(area), tall);
+    if (!pictures) return;
+    const band = { ...area, bottom: area.bottom + this.answer!.size * 1.25 + 0.15 }, wide = this.groups.map((g) => min(5, g.length)), gap = 0.8;
+    const rows = max(...this.groups.map((g) => ceil(g.length / 5))), step = min(widthOf(band) / (wide.reduce((a, b) => a + b, 0) + gap * (wide.length - 1)), heightOf(band) / rows, 1.35);
+    let x = middle(band) - ((wide.reduce((a, b) => a + b, 0) + gap * (wide.length - 1)) * step) / 2;
+    this.groups.forEach((g, i) => { const w = wide[i]! * step; inRows(g, { ...band, left: x, right: x + w + 0.001 }, 5, step); x += w + gap * step; });
+  }
+  override help() { this.count(this.left(), false); }
+  override reward() { if (!this.things.length) return super.reward(); this.over = true; return this.count(this.left(), true); }
+}
+export class Feed extends Board {
+  private animal: Thing;
+  private food: Thing[] = [];
+  private sign: Row;
+  private wish: Thing;
+  private bubble = new Paper();
+  private tray = new Paper();
+  private seats: [number, number, number][] = [];
+  constructor(private task: TaskOf<'feed'>, stage: Stage) {
+    super(stage);
+    this.animal = new Thing(task.animal);
+    this.wish = new Thing(task.food);
+    this.sign = new Row(cells(String(task.n)), stage.hue);
+    this.rows = [this.sign];
+    this.papers = [this.bubble, this.tray];
+  }
+  place(area: Area) {
+    const w = widthOf(area), h = heightOf(area), wide = w > h * 1.15;
+    // Upright: the animal and its wish above, the tray below. Wide: the animal on the left.
+    const body = wide ? min(h * 0.86, w * 0.4, 4.4) : min(h * 0.5, w * 0.5), trayWidth = wide ? min(w - body - 0.2, 6.4) : w, seat = min(trayWidth / 5.5, h * (wide ? 0.2 : 0.19)), left = wide ? middle(area) - (body + 0.2 + seat * 5.5) / 2 : area.left;
+    const tray = { x: wide ? left + body + 0.2 + seat * 2.75 : middle(area), y: area.bottom + 0.1 + seat * 1.25, w: seat * 5.5, h: seat * 2.5 };
+    this.tray.cut(tray.x, tray.y, [[sheet(tray.w, tray.h, seat * 0.3), '#ffffff', -0.35], [sheet(tray.w * 0.96, tray.h * 0.9, seat * 0.22), '#e9defb', -0.29]]);
+    this.seats = numbers(0, 9).map((i) => [tray.x + (i % 5 - 2) * seat * 1.04, tray.y + (i < 5 ? 0.54 : -0.54) * seat, seat * 1.02]);
+    this.food.forEach((f, i) => f.place(...this.seats[i]!));
+    const floor = wide ? area.bottom : tray.y + tray.h / 2 + 0.1;
+    this.animal.place(left + body / 2, floor + body / 2 - body * 0.06, body);
+    const tall = min(wide ? h * 0.36 : body * 0.66, 2.1), x0 = left + body + 0.32, wideBubble = min(tall * 1.95, area.right - x0), x = wide ? tray.x : x0 + wideBubble / 2, y = wide ? min(area.top - tall / 2 - 0.1, tray.y + tray.h / 2 + 0.35 + tall / 2) : floor + body * 0.62, [hw, hh] = [wideBubble / 2, tall / 2];
+    this.bubble.cut(x, y, [[sheet(wideBubble, tall, tall * 0.2), '#ffffff', -0.35], [polygon([[-hw + 0.02, hh * 0.3], [-hw - 0.36, -hh * 0.35], [-hw + 0.02, -hh * 0.3]]), '#ffffff', -0.35]]);
+    this.sign.place(x - wideBubble * 0.23, y - tall * 0.31, wideBubble * 0.4, tall * 0.6);
+    this.wish.place(x + wideBubble * 0.22, y, min(tall * 0.72, wideBubble * 0.46), -0.1);
+  }
+  override enter() { super.enter(); this.animal.show(); this.wish.show(0.15); }
+  /** The child gave one more piece, or took one back. */
+  give(count: number) {
+    while (this.food.length < count) { const f = new Thing(this.task.food); f.place(...this.seats[this.food.length]!); f.show(); this.food.push(f); }
+    while (this.food.length > count) this.food.pop()!.remove();
+    this.food.forEach((f) => f.uncount());
+    this.tray.jump();
+  }
+  /** What a tap on the tray can hit. */
+  override get given() { return this.food; }
+  override help() { this.count(this.food, false, 0); this.wish.jump(); }
+  /** Counts what is there, then shakes its head. */
+  refuse() { const time = this.tell(); this.stage.later(time - 0.4, () => { this.animal.wrong(); play.miss(); }); return time; }
+  private tell() { const beat = beatOf(this.food.length); this.food.forEach((f, i) => this.stage.later(i * beat, () => { f.count(i + 1); play.count(i + 1); })); return this.food.length * beat + 0.6; }
+  override reward() {
+    this.over = true;
+    const time = this.tell();
+    this.food.forEach((f, i) => f.hide(time + i * 0.05));
+    [0, 0.4].forEach((wait) => this.stage.later(time + wait, () => this.animal.jump()));
+    this.stage.later(time, play.done);
+    return time + 1.1;
+  }
+  private get own() { return [this.animal, this.wish, ...this.food]; }
+  override leave() { [this.animal, this.wish].forEach((t) => t.hide()); return super.leave(); }
+  override update(dt: number) { super.update(dt); this.own.forEach((t) => t.update(dt)); }
+  override remove() { super.remove(); this.own.forEach((t) => t.remove()); }
+}
+class Trains extends Board {
+  private train;
+  private rail = cut(polygon([[-21, 0], [21, 0], [21, 0.09], [-21, 0.09]]), '#5b4a7d', 0.03);
+  /** For each letter of the answer: its row and its place there. */
+  private route: [Row, number][] = [];
+  constructor(task: TaskOf<'train'>, stage: Stage) {
+    super(stage);
+    this.train = createTrain(WAGONS, stage.hue);
+    this.rows = numbers(0, WAGONS - 1).map((i) => {
+      const gap = task.gaps.includes(i), text = String(task.first + i), row = new Row(cells(text, gap ? 'box' : 'given'), stage.hue + i + 3, (o) => this.train.board(i, o));
+      if (gap) [...text].forEach((_, at) => this.route.push([row, at]));
+      return row;
+    });
+    addToStage(this.rail);
+  }
+  place(area: Area) {
+    const full = view.w * 0.97, size = min(full / this.train.length, heightOf(area) * 0.42, 2.1);
+    this.rail.position.set(0, GROUND + 0.04, -0.1);
+    this.train.place(0, GROUND + 0.12, size);
+    const { y, width, height } = this.train.seat;
+    this.rows.forEach((r) => r.place(0, y, width, height, 0.24));
+  }
+  override enter() { this.rows.forEach((r) => r.enter()); this.train.arrive(); }
+  override await(position: number) { this.rows.forEach((r) => { const next = this.route[position]; r.await(next?.[0] === r ? next[1] : -1); }); }
+  override hit(position: number) { const [row, at] = this.route[position]!; row.hit(at); }
+  override miss(position: number) { const [row, at] = this.route[position]!; row.miss(at); }
+  /** The wagons call one after another, so the order can be heard. */
+  override help() { this.rows.forEach((_, i) => this.stage.later(i * 0.4, () => { if (this.over) return; this.train.hop(i); play.count(i + 1); })); }
+  override reward() { this.over = true; this.stage.later(0.3, play.done); return 1; }
+  override leave() { this.train.depart(); return this.train.clears; }
+  override update(dt: number) { super.update(dt); this.train.update(dt); }
+  override remove() { super.remove(); this.train.remove(); removeFromStage(this.rail); }
+}
+class Ten extends Board {
+  private frame = new Paper();
+  constructor(private task: TaskOf<'ten'>, stage: Stage) {
+    super(stage);
+    this.answer = new Row([...cells(String(task.filled)), ...cells('+'), ...cells(task.answer, 'box'), ...cells('=10')], stage.hue);
+    this.rows = [this.answer];
+    this.papers = [this.frame];
+    this.things = many(10, task.thing);
+  }
+  place(area: Area) {
+    const h = heightOf(area), tall = min(2.1, h * 0.3);
+    this.answer!.place(middle(area), area.bottom, widthOf(area), tall);
+    const band = { ...area, bottom: area.bottom + this.answer!.size * 1.25 + 0.15 }, cell = min((widthOf(band) - 0.1) / 5.3, heightOf(band) / 2.3, 1.7), [x, y] = [middle(band), (band.top + band.bottom) / 2];
+    const at = numbers(0, 9).map((i): [number, number] => [((i % 5) - 2) * cell, (i < 5 ? 0.5 : -0.5) * cell]);
+    this.frame.cut(x, y, [[sheet(cell * 5.3, cell * 2.3, cell * 0.2), '#ffffff', -0.35], ...at.map(([cx, cy]): [THREE.Shape, string, number] => { const s = sheet(cell * 0.9, cell * 0.9, cell * 0.16); return [moved(s, cx, cy), '#ded3f5', -0.29]; })]);
+    this.things.forEach((t, i) => t.place(x + at[i]![0], y + at[i]![1], cell * 0.9, -0.1));
+  }
+  private missing() { return this.things.slice(this.task.filled); }
+  override enter() { this.papers.forEach((p) => p.show()); this.things.slice(0, this.task.filled).forEach((t, i) => t.show(0.2 + i * 0.04)); this.rows.forEach((r) => r.enter(0.1)); play.rise(); }
+  /** Pale things stand in the empty places, with their numbers. */
+  override help() { this.missing().forEach((t) => { t.dim(); t.show(); }); this.count(this.missing(), false); }
+  override reward() {
+    this.over = true;
+    const beat = beatOf(0);
+    this.missing().forEach((t, i) => this.stage.later(0.35 + i * beat, () => { t.bright(); t.show(); t.count(i + 1); play.count(i + 1); }));
+    return 1.1 + this.missing().length * beat;
+  }
+}
+const moved = (shape: THREE.Shape, x: number, y: number) => polygon(shape.getPoints(8).map((p) => [p.x + x, p.y + y]));
+
+/** Brings a task on the stage. */
+export function boardOf(task: Task, stage: Stage, pictures: boolean): Board {
+  switch (task.mode) {
+    case 'digits': return new Digits(task, stage);
+    case 'words': return new Words(task, stage);
+    case 'numerals': return new Numerals(task, stage);
+    case 'count': return new Scattered(task, stage);
+    case 'find': return new Find(task, stage);
+    case 'sums': return new Sums(task, stage, pictures);
+    case 'feed': return new Feed(task, stage);
+    case 'train': return new Trains(task, stage);
+    case 'ten': return new Ten(task, stage);
+  }
+}

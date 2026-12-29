@@ -11,7 +11,8 @@ const HOLD = 350;
 /** `targets` are the letters that count now. */
 export function createKeys(press: (ch: string) => void, targets: () => string[]) {
   // Laid out like a real keyboard. --abc puts the keys in alphabetical order, where the style sheet cuts the rows differently.
-  keys.innerHTML = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'].map((row) => `<div>${[...row].map((c) => `<button data-ch="${c}" style="--abc:${c.charCodeAt(0)}" tabindex="-1">${c}</button>`).join('')}</div>`).join('');
+  keys.innerHTML = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'].map((row) => `<div class="letters">${[...row].map((c) => `<button data-ch="${c}" style="--abc:${c.charCodeAt(0)}" tabindex="-1">${c}</button>`).join('')}</div>`).join('')
+    + `<div class="digits">${[...'1234567890'].map((c) => `<button data-ch="${c}" tabindex="-1">${c}</button>`).join('')}</div><div class="pad"></div>`;
   let held: { pointer: number; ch: string; timer: number } | null = null, choice: HTMLElement | null = null;
   const close = () => { choice?.remove(); choice = null; };
   const letGo = () => { clearTimeout(held?.timer); held = null; };
@@ -40,7 +41,7 @@ export function createKeys(press: (ch: string) => void, targets: () => string[])
   });
   addEventListener('pointercancel', (e) => { if (held?.pointer === e.pointerId) { letGo(); close(); } });
   keys.addEventListener('contextmenu', (e) => e.preventDefault());
-  if (touch) new ResizeObserver(makeRoom).observe(keys);
+  new ResizeObserver(makeRoom).observe(keys);
 }
 /** Opens the letters with marks above their key. */
 function open(key: HTMLElement, marks: string[]) {
@@ -58,21 +59,27 @@ let offered: ReadonlySet<string> = new Set();
 /** The letters with marks that occur in this mode. Their keys show them in the corner. */
 export function offerMarks(marks: ReadonlySet<string>) {
   offered = marks;
-  keys.querySelectorAll<HTMLElement>('div button').forEach((b) => {
+  keys.querySelectorAll<HTMLElement>('.letters button').forEach((b) => {
     const mine = [...marks].filter((mark) => baseLetter(mark) === b.dataset.ch);
     b.innerHTML = b.dataset.ch + (mine.length ? `<small>${mine.map(flatLetter).join('')}</small>` : '');
   });
 }
 /** Lifts the stage when keys that stay on the screen would cover the feet of the letters. */
-export function makeRoom() { lift(touch && playing ? keys.offsetHeight / innerHeight : 0); }
+export function makeRoom() { lift(playing && staying() ? keys.offsetHeight / innerHeight : 0); }
+const staying = () => touch || keys.dataset.order === 'pad';
+/** Fills the pad, which a game has in place of a keyboard. A button with `data-ch` acts as that key. */
+export function fillPad(html: string) { keys.querySelector('.pad')!.innerHTML = html; makeRoom(); }
 
 let playing = false;
-/** Shows the keys in the given order, or hides them. `help` marks the wanted key. */
-export function showKeys(order: 'abc' | 'qwerty' | null, wanted: string | null, help: boolean) {
+export type Keys = 'abc' | 'qwerty' | 'digits' | 'pad';
+/** Shows these keys, or hides them all. `help` marks the wanted key. */
+export function showKeys(order: Keys | null, wanted: string | null, help: boolean) {
   const inPlay = !!order;
   // Without a touch screen the keys only show where to look on the real keyboard.
-  if (order) keys.dataset.order = touch ? order : 'qwerty';
-  if (playing !== inPlay) { playing = inPlay; makeRoom(); }
-  keys.classList.toggle('on', inPlay && (touch || help));
+  const now = order && (touch || order !== 'abc' ? order : 'qwerty'), changed = playing !== inPlay || (now && now !== keys.dataset.order);
+  if (now) keys.dataset.order = now;
+  playing = inPlay;
+  if (changed) makeRoom();
+  keys.classList.toggle('on', inPlay && (staying() || help));
   keys.querySelectorAll<HTMLElement>('div button').forEach((b) => b.classList.toggle('next', help && !!wanted && b.dataset.ch === baseLetter(wanted)));
 }
