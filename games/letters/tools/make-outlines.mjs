@@ -8,8 +8,6 @@ import { ShapePath } from 'three';
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const WHITE = 0.045;
 const NAVY = 0.08;
-const WHITE_GAP = 0.01;
-const NAVY_GAP = 0.018;
 const S = 1e6; // Clipper works on integers
 
 const file = readFileSync(new URL(import.meta.resolve('@fontsource/fredoka/files/fredoka-latin-700-normal.woff')));
@@ -53,28 +51,13 @@ for (const ch of LETTERS) {
   };
   const paths = contours.flatMap((c) => [conv(c.shape, true), ...c.holes.map((h) => conv(h, false))]);
   const body = union(paths);
-  // The outline runs only around the outside. Every opening is cut through both plates, slightly
-  // wider than in the letter, so the background shows through A, B or O with no rim inside.
-  const outers = body.map((p) => p.outer);
-  const positive = (h) => (Clipper.Orientation(h) ? h : [...h].reverse());
-  const holes = body.flatMap((p) => p.holes).map(positive);
-  // In G the outline itself would close the wide bay, so it is opened again. The narrow bays of S
-  // stay outlined: they are too small for both plates, and a cut there would leave a stray notch.
-  const closedBy = (r) => union(grow(outers, r)).flatMap((p) => p.holes).map(positive);
-  const bays = closedBy(NAVY).length ? closedBy(WHITE) : [];
-  const plate = (r, gap) => {
-    const c = new Clipper(), tree = new PolyTree();
-    c.AddPaths(grow(outers, r), PolyType.ptSubject, true);
-    if (holes.length) c.AddPaths(grow(holes, gap), PolyType.ptClip, true);
-    if (bays.length) c.AddPaths(grow(bays, WHITE + gap), PolyType.ptClip, true);
-    c.Execute(ClipType.ctDifference, tree, PolyFillType.pftNonZero, PolyFillType.pftNonZero);
-    return JS.PolyTreeToExPolygons(tree).map((p) => [ring(p.outer), ...p.holes.map(ring)]);
-  };
+  // Plates have no holes: the inside of R, B or O shows an even white ground instead of outline scraps.
+  const plate = (r) => union(grow(paths, r)).map((p) => [ring(p.outer)]);
   result[ch] = {
     width: (x1 - x0) * k,
     body: body.map((p) => [ring(p.outer), ...p.holes.map(ring)]),
-    white: plate(WHITE, WHITE_GAP),
-    navy: plate(NAVY, NAVY_GAP),
+    white: plate(WHITE),
+    navy: plate(NAVY),
   };
 }
 writeFileSync(new URL('../src/letters/outlines.json', import.meta.url), JSON.stringify(result));

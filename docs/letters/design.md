@@ -20,7 +20,7 @@ The new stage is a toy theatre cut from paper:
 
 - Each scene has a sky, a sun or moon and three cut layers, one colour family from light at the back to dark at the front. Real shadows fall between the sheets.
 - The dark **stage strip** in front hides a slot. Letters rise from it and pieces fall behind it, so nothing ever piles up or fades out in mid-air.
-- Letters keep the enamel-pin look approved in stage 1. The outline runs only around the outside, and the scene shows through the openings of letters such as A, B and O. Pictures get the same white and navy outline.
+- Letters keep the enamel-pin look approved in stage 1: a white and a navy plate behind the whole letter, so openings such as those in A and O are white inside. Pictures get the same white and navy outline.
 
 | Mode | Scene | Colours, back to front |
 |---|---|---|
@@ -52,12 +52,12 @@ Every move has a small wind-up, a clear action and one settle. The same five mom
 | `balloon` | A paper balloon carries it away |
 | `flip` | One somersault and a dive into the slot |
 
-A whole word leaves with one exit, letter after letter. After ten tasks comes the **celebration**: a garland drops and two paper cannons fire once. With `prefers-reduced-motion` letters do not hop, the camera does not zoom and there is a quarter of the confetti.
+A whole word leaves with one exit, letter after letter. A finished picture brings the **celebration**: a garland drops and two paper cannons fire once. With `prefers-reduced-motion` letters do not hop, the camera does not zoom and there is a quarter of the confetti.
 
 ## Screens
 
 - **Menu.** ABC in 3D, and one paper ticket per mode with its scene and an example. Two flags choose the learning language.
-- **Game.** The task, ten pennants that count towards the celebration, and two buttons: home and sound. Esc also goes home.
+- **Game.** The task, a small preview of the hidden picture with its tiles, and two buttons: home and sound. Esc also goes home.
 - **Hint.** After 6 seconds or two misses a paper keyboard slides up from the stage strip with the right key hopping. On touch screens the keyboard is always there and works, so a tablet needs no hardware keyboard.
 - **For the parent** (stage 5). Choose which letters are in play, and add a child's own words, such as a name. Kept only in the browser.
 
@@ -68,6 +68,44 @@ A whole word leaves with one exit, letter after letter. After ten tasks comes th
 | Words | 🐱 and blank `KOT` | K, O, T |
 | Pictures | 🐱 and three pegs. Help shows the next letter unpainted | K, O, T |
 | Balloons | five letters on balloons | any of them, in any order |
+
+## The goal: an album of pictures
+
+The child needs a reason to play one more word. Each mode except balloons hides a picture under paper tiles. Finished tasks take the tiles off, and the finished picture goes into the album of that mode.
+
+| Picture | Tiles | Tasks per tile | Tasks in all |
+|---|---|---|---|
+| 1st | 4 | 5 | 20 |
+| 2nd | 6 | 5 | 30 |
+| 3rd | 8 | 8 | 64 |
+| 4th and later | 12 | 10 | 120 |
+
+- **The first reward comes soon.** A tile falls after five tasks, so even a short visit changes something. The numbers live in one table in `core/album.ts` and wait for a trial with a child.
+- **One reward at a time.** A tile falls with a short, quiet move. The big celebration belongs to the finished picture. Balloons, and a mode whose album is full, celebrate every tenth task instead.
+- **Every mode has its own album.** Letters give simple pictures for the youngest, syllables and words more detailed ones. Both learning languages fill the same album. A later start page can show the albums of all games together.
+- **Pictures are unlocked, never modes.** A child who likes words can start with words.
+- **Nothing is lost.** Mistakes take nothing away, and an unfinished picture waits for the next visit. Progress is kept only in this browser, without an account, so clearing browser data clears it too.
+
+In play the hidden picture sits in the top left corner, with a dot for each task until the next tile. A finished picture comes to the middle of the stage, stays for the celebration and flies to the album button. The prototype shows all of this with stickers as stand-ins for the drawn pictures. Its review panel can drop a tile, finish a picture or clear the album at once.
+
+### Themes
+
+A finished picture also changes how its mode looks, moves and sounds. The picture shows what is coming: a disco picture brings disco. The theme stays until a later picture brings another one.
+
+| | Pastoral, from the start | Disco |
+|---|---|---|
+| Scenery | the paper scene of the mode by day | the same landscape after dark, with neon edges, a mirror ball and drifting spots of light |
+| Awaited letter | one small hop | two dance steps to the side |
+| Scraps | colours of the letter | neon colours join in |
+| Sound | short soft notes | the same tune on a synthesiser with a soft beat |
+
+- **A theme is not a mode.** It changes no rules and closes nothing.
+- **The child can go back.** The album lists the unlocked themes of each mode.
+- **Calm on the eyes.** Lights only drift and change colour slowly, nothing flashes. With `prefers-reduced-motion` they stand still.
+- **The letter stays the star.** Letters keep their colours, light and outline in every theme.
+- **Light.** A theme is colours, a few shapes, small changes of motion and synthesised sounds. It adds no files.
+
+The prototype has pastoral and disco. The first picture of every album brings disco, the others have no theme yet.
 
 ## Languages
 
@@ -107,7 +145,7 @@ Effects are short synthesised notes: no files. Voice is recorded ahead of time a
 3. It checks words with speech recognition and lists the doubtful ones. Letters and syllables are too short for that and need a human ear.
 4. It writes compressed MP3 files and a `manifest.json`. The game finds clips only through the manifest, and stays playable when one is missing.
 
-**Where the audio lives: in the repository.** The current content is 194 clips. At about 5 KB each that is roughly 1 MB, an estimate until the first real batch. Every version of the game then has matching sound, and a change is visible in a pull request. Raw recordings stay out of git. If the audio passes about 30 MB, for example with more voices, it moves to release packs, and only the address in the manifest changes.
+**Where the audio lives: in the repository.** The current content is 259 clips. At about 5 KB each that is roughly 1.3 MB, an estimate until the first real batch. Every version of the game then has matching sound, and a change is visible in a pull request. Raw recordings stay out of git. If the audio passes about 30 MB, for example with more voices, it moves to release packs, and only the address in the manifest changes.
 
 Audio sits in its own folder with its own licence and author, because some voices allow non-commercial use only. Voice and recognition candidates are in [speech.md](speech.md).
 

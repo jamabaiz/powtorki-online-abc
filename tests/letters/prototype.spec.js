@@ -13,13 +13,13 @@ for (const [lang, modes] of Object.entries(MODES)) for (const mode of modes) {
     await page.locator(`#langs [data-lang=${lang}]`).click();
     await expect(page.locator('#tickets button')).toHaveCount(modes.length);
     await page.locator(`#tickets [data-mode=${mode}]`).click();
-    const solved = page.locator('#progress li.on');
-    await expect(solved).toHaveCount(0);
+    const solved = () => page.evaluate(() => prototype.solved());
+    expect(await solved()).toBe(0);
     // Types whatever the game waits for until the first task is done.
     await expect(async () => {
       const key = await page.evaluate(() => prototype.wanted());
       if (key) await page.keyboard.press(key);
-      expect(await solved.count()).toBeGreaterThan(0);
+      expect(await solved()).toBeGreaterThan(0);
     }).toPass({ timeout: 40_000, intervals: [100] });
     await page.screenshot({ path: `screenshots/prototype-${lang}-${mode}.png` });
     expect(errors).toEqual([]);
@@ -45,11 +45,51 @@ test('every new word stands in the middle of the screen', async ({ page }) => {
     await page.waitForFunction(() => prototype.wanted());
     const { left, right } = await page.evaluate(() => prototype.edges());
     expect(Math.abs(left + right)).toBeLessThan(0.02);
-    const solved = await page.locator('#progress li.on').count();
+    const solved = await page.evaluate(() => prototype.solved());
     await expect(async () => {
       const key = await page.evaluate(() => prototype.wanted());
       if (key) await page.keyboard.press(key);
-      expect(await page.locator('#progress li.on').count()).toBe(solved + 1);
+      expect(await page.evaluate(() => prototype.solved())).toBe(solved + 1);
     }).toPass({ timeout: 40_000, intervals: [100] });
   }
+});
+
+test('every task fills a dot and every fifth one drops a tile', async ({ page }) => {
+  await page.goto('/prototype.html');
+  await page.locator('#tickets [data-mode=letters]').click();
+  await expect(page.locator('#goal .tiles i')).toHaveCount(4);
+  await page.waitForFunction(() => prototype.wanted());
+  await page.evaluate(() => prototype.demos['Kafelek']());
+  await expect(page.locator('#goal .tiles .off')).toHaveCount(1);
+  await page.keyboard.press(await page.evaluate(() => prototype.wanted()));
+  await expect(page.locator('#goal .dots .on')).toHaveCount(1);
+});
+
+test('a finished picture moves to the album, brings its theme and survives a reload', async ({ page }) => {
+  await page.goto('/prototype.html');
+  await page.locator('#tickets [data-mode=letters]').click();
+  await page.waitForFunction(() => prototype.wanted());
+  await page.evaluate(() => prototype.demos['Cały obrazek']());
+  await expect(page.locator('#goal')).toHaveClass(/present/);
+  await expect(page.locator('#goal .tiles i')).toHaveCount(6);
+  await page.reload();
+  await page.locator('#open-album').click();
+  await expect(page.locator('#album section').first().locator('.picture')).toHaveCount(4);
+  await expect(page.locator('#album section').first().locator('.tiles').first().locator('i')).toHaveCount(0);
+  // The first picture switched on its theme. The first theme can be chosen again.
+  const themes = page.locator('#album section').first().locator('.themes button');
+  await expect(themes).toHaveText(['Sielanka', 'Disco']);
+  await expect(themes.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await themes.nth(0).click();
+  await expect(page.locator('#album')).not.toBeVisible();
+  await page.locator('#open-album').click();
+  await expect(themes.nth(0)).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#album')).not.toBeVisible();
+});
+test('balloons are free play without a picture', async ({ page }) => {
+  await page.goto('/prototype.html');
+  await page.locator('#tickets [data-mode=balloons]').click();
+  await expect(page.locator('#progress')).toBeVisible();
+  await expect(page.locator('#goal')).toBeHidden();
 });

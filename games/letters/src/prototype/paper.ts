@@ -1,10 +1,11 @@
 // Paper theatre scenery: every scene is a few cut-paper layers behind the stage strip.
 import * as THREE from 'three';
-import type { Mode } from './content';
+import type { Mode } from '../core/languages.ts';
+import type { Theme } from '../core/themes.ts';
 
 type Kind = 'hills' | 'waves' | 'houses' | 'pines' | 'peaks' | 'clouds';
 export interface Layer { kind: Kind; color: string; y: number; amp: number; z: number }
-export interface Scene { sky: string; sun: string; sunX: number; sunY: number; strip: string; layers: Layer[]; night?: boolean; clouds?: boolean }
+export interface Scene { sky: string; sun: string; sunX: number; sunY: number; strip: string; layers: Layer[]; night?: boolean; clouds?: boolean; neon?: boolean }
 
 const three = (kinds: [Kind, Kind, Kind], colors: [string, string, string], ys: [number, number, number], amps: [number, number, number]): Layer[] =>
   kinds.map((kind, i) => ({ kind, color: colors[i]!, y: ys[i]!, amp: amps[i]!, z: [-5, -3.6, -2.2][i]! }));
@@ -21,6 +22,12 @@ export const SCENES: Record<Mode, Scene> = {
   balloons: { sky: '#a5d9f5', sun: '#ffd35c', sunX: 5.2, sunY: 3, strip: '#2f78b0',
     layers: three(['peaks', 'clouds', 'clouds'], ['#86c0e6', '#d6eefb', '#ffffff'], [-1.1, -1.9, -2.7], [2, 0.8, 0.8]) },
 };
+
+export const NEON = ['#ff5fb8', '#45e0ff', '#ffe45c', '#8dff8a'];
+/** Disco keeps the landscape of the mode, after dark: neon edges, a mirror ball and drifting spots of light. */
+const disco = (s: Scene): Scene => ({ ...s, sky: '#2c1f63', sun: '#d9d4ff', sunX: Math.sign(s.sunX) * 4.6, sunY: 2.7, strip: '#140c36', night: false, clouds: false, neon: true,
+  layers: s.layers.map((l, i) => ({ ...l, color: ['#443089', '#352374', '#241758'][i]! })) });
+export const sceneOf = (mode: Mode, theme: Theme): Scene => (theme === 'disco' ? disco(SCENES[mode]) : SCENES[mode]);
 
 type Point = [number, number];
 const noise = (n: number) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
@@ -89,6 +96,28 @@ export function layerMesh(l: Layer) {
   const m = cut(polygon([...skyline(l, 19), [21, -12], [-21, -12]]), l.color);
   m.position.z = l.z;
   return m;
+}
+/** A line of even width along the top edge of a layer. */
+export function edgeGeometry(l: Layer, width: number) {
+  const top = skyline(l, 19), at: number[] = [];
+  top.slice(1).forEach(([x, y], i) => {
+    const [px, py] = top[i]!, d = Math.hypot(x - px, y - py) || 1, ux = ((x - px) / d) * (width / 2), uy = ((y - py) / d) * (width / 2);
+    const [a, b, c, e] = [[px - ux - uy, py - uy + ux], [px - ux + uy, py - uy - ux], [x + ux + uy, y + uy - ux], [x + ux - uy, y + uy + ux]] as const;
+    for (const p of [a, b, c, a, c, e]) at.push(p[0]!, p[1]!, 0);
+  });
+  return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(at, 3));
+}
+/** A soft round spot of light. */
+let spotMap: THREE.Texture | undefined;
+export function spot() {
+  if (!spotMap) {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const x = c.getContext('2d')!, r = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    r.addColorStop(0, '#fff'); r.addColorStop(0.55, '#ffffffb0'); r.addColorStop(1, '#fff0');
+    x.fillStyle = r; x.fillRect(0, 0, 128, 128);
+    spotMap = new THREE.CanvasTexture(c);
+  }
+  return new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: spotMap, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false }));
 }
 export function cloudMesh(color: string) {
   const puffs = [[-1, 0.5], [-0.2, 0.85], [0.8, 0.6]] as const, top: Point[] = [];
