@@ -1,19 +1,28 @@
 // Pictures as stickers with a cut edge.
 import * as THREE from 'three';
-import { loadPicture } from '../pictures/index.ts';
+import { loadPicture, partsOf } from '../pictures/index.ts';
 import { scene } from './engine.ts';
 
 const { sin, cos, PI } = Math;
 const n = 512, EDGE = 60;
+/** The outline is the picture stamped around itself. Fewer stamps leave teeth on thin parts, such as the stem of a cherry. */
+const STAMPS = 90;
 const make = () => { const c = document.createElement('canvas'); c.width = c.height = n; return [c, c.getContext('2d')!] as const; };
-/** Draws a picture with the same white and navy outline as the letters. */
-function draw(o: CanvasRenderingContext2D, image: HTMLImageElement) {
+type Place = [x: number, y: number, size: number];
+/** Where the parts of a picture stand and how large they are, from the back to the front. A single one fills the square. */
+const PLACES: Record<number, Place[]> = {
+  1: [[0, 0, 1]],
+  3: [[-0.03, 0.03, 0.64], [0.39, 0.03, 0.64], [0.16, 0.29, 0.71]],
+};
+/** Draws a picture, or a part of one, with the same white and navy outline as the letters. */
+function draw(o: CanvasRenderingContext2D, image: HTMLImageElement, [x, y, size]: Place) {
   const [art, a] = make();
-  a.drawImage(image, EDGE, EDGE, n - 2 * EDGE, n - 2 * EDGE);
+  const side = n - 2 * EDGE;
+  a.drawImage(image, EDGE + x * side, EDGE + y * side, size * side, size * side);
   for (const [color, r] of [['#2b1a5a', 34], ['#ffffff', 22]] as const) {
     const [mask, m] = make();
     m.drawImage(art, 0, 0); m.globalCompositeOperation = 'source-in'; m.fillStyle = color; m.fillRect(0, 0, n, n);
-    for (let i = 0; i < 48; i++) o.drawImage(mask, cos((i / 48) * PI * 2) * r, sin((i / 48) * PI * 2) * r);
+    for (let i = 0; i < STAMPS; i++) o.drawImage(mask, cos((i / STAMPS) * PI * 2) * r, sin((i / STAMPS) * PI * 2) * r);
   }
   o.drawImage(art, 0, 0);
 }
@@ -28,7 +37,7 @@ function mapOf(emoji: string, pale = false) {
     const [out, o] = make();
     const map = new THREE.CanvasTexture(out);
     map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
-    loadPicture(emoji).then((image) => { draw(o, image); if (pale) fade(o); map.needsUpdate = true; }, () => { /* no connection: the task can be solved without it */ });
+    Promise.all(partsOf(emoji).map(loadPicture)).then((all) => { all.forEach((image, i) => draw(o, image, PLACES[all.length]![i]!)); if (pale) fade(o); map.needsUpdate = true; }, () => { /* no connection: the task can be solved without it */ });
     maps.set(key, entry = { map, users: 0 });
   }
   entry.users++;

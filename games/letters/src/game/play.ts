@@ -12,7 +12,7 @@ import { createGoal, party } from '@abc/shared/page/goal.ts';
 import { offerMarks, showKeys } from '@abc/shared/page/keys.ts';
 import { settings } from '@abc/shared/page/storage.ts';
 import { createVisits } from '@abc/shared/page/visit.ts';
-import { loadPicture } from '@abc/shared/pictures/index.ts';
+import { loadPicture, partsOf } from '@abc/shared/pictures/index.ts';
 import { Actor, CLEARS, EXITS, EXIT_NAMES, FEET, GROUND, LoadedTrain, addToStage, after, burst, colorsOf, cut, ease, evenWidths, frame, lineUp, look, lying, onPhone, paperBalloon, paperBubble, play, polygon, removeFromStage, showScene, sound, standing, sticker, tween, view, whenResized, type Exit } from '@abc/shared/theatre/index.ts';
 import type { Mode } from '../core/languages.ts';
 import { createSession, type Session } from '../core/session.ts';
@@ -96,7 +96,7 @@ export function startMode(m: Mode) {
   // A mode has about 200 KB of recordings. A quick child would be ahead of one that loads with its task.
   all.forEach((t) => (t.wagons?.map((ch) => letterId(settings.language, ch)) ?? [t.id]).forEach(voices.load));
   // The other pictures load while the child is busy with the first.
-  if (m === 'words' || m === 'pictures') later(2, () => all.forEach((t) => t.picture && void loadPicture(t.picture).catch(() => {})));
+  if (m === 'words' || m === 'pictures') later(2, () => all.forEach((t) => t.picture && partsOf(t.picture).forEach((part) => void loadPicture(part).catch(() => {}))));
 }
 function next() {
   if (mode === 'train') return nextTrain();

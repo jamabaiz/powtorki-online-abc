@@ -8,6 +8,9 @@ export function pictureUrl(emoji: string) {
   return url;
 }
 
+/** A picture of several things is written as several emoji, from the back to the front: a forest is 🌲🌳🌲. */
+export const partsOf = (picture: string) => picture.match(/\p{Extended_Pictographic}/gu)!;
+
 const images = new Map<string, Promise<HTMLImageElement>>();
 /** Loads a picture once. Asking early makes it ready when a task needs it. */
 export function loadPicture(emoji: string) {
