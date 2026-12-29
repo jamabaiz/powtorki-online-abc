@@ -99,6 +99,12 @@ function materialsOf(color: number, finish: Finish) {
 
 export const letterWidth = (ch: string, font = FREDOKA) => font.letters[ch]!.width;
 
+/** How far a mark reaches above and below the letter, whose own height is 1. */
+export function letterReach(ch: string, font = FREDOKA) {
+  const ys = font.letters[ch]!.body.flat(2).map(([, y]) => y!);
+  return { above: Math.max(0, Math.max(...ys) - 0.5), below: Math.max(0, -0.5 - Math.min(...ys)) };
+}
+
 export function makeLetter(ch: string, color: number, { font = FREDOKA, finish = 'enamel' }: Dress = {}): THREE.Group {
   const group = new THREE.Group(), made = materialsOf(color, finish);
   for (const layer of Object.keys(LAYERS) as Layer[]) {

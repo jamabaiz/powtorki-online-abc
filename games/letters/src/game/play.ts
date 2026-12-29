@@ -3,18 +3,18 @@
 import * as THREE from 'three';
 import { TASKS_PER_CELEBRATION, type Album, type Step } from '../core/album.ts';
 import { deck } from '../core/deck.ts';
-import { matches } from '../core/input.ts';
+import { baseLetter, matches } from '../core/input.ts';
 import { tasks } from '../core/tasks.ts';
 import type { Mode } from '../core/languages.ts';
-import { BALLOONS, createSession, type Session } from '../core/session.ts';
+import { createSession, type Session } from '../core/session.ts';
 import { FIRST_THEME, nextTheme, type Theme } from '../core/themes.ts';
 import { fetchFonts, fontNamed } from '../letters/fonts.ts';
-import { letterWidth } from '../letters/letter';
+import { letterReach, letterWidth } from '../letters/letter';
 import { loadPicture } from '../pictures/index.ts';
 import { Actor, CLEARS, EXITS, EXIT_NAMES, GROUND, addToStage, after, burst, celebrate, colorsOf, cut, ease, frame, look, paperBalloon, paperBubble, play, polygon, removeFromStage, showScene, sound, start, sticker, tween, view, whenResized, type Exit } from '../theatre/index.ts';
 import { chooseTheme, dropTile, openAlbum, present, save, showGoal, stow, themeFrom, themeOf } from './album.ts';
-import { showKeys } from './keys.ts';
-import { settings } from './storage.ts';
+import { offerMarks, showKeys } from './keys.ts';
+import { choiceFor, settings } from './storage.ts';
 
 let mode: Mode | null = null;
 let session: Session;
@@ -30,23 +30,28 @@ let lastExit: Exit | undefined;
 const exits = deck(EXIT_NAMES);
 
 export const currentMode = () => mode;
+/** The letters that a key may type now. */
+export const targets = () => (mode === 'balloons' ? floating.map((f) => f.actor.ch) : round && session.wanted ? [session.wanted] : []);
 const wanted = () => (mode === 'balloons' ? floating[0]?.actor.ch : round && session.wanted) ?? null;
 
 // ---------- layout ----------
 function layout(text: string, picture: boolean) {
   const widths = [...text].map((ch) => letterWidth(ch)), gap = 0.24;
   const total = widths.reduce((a, b) => a + b, 0) + gap * (text.length - 1);
-  const size = Math.min(text.length === 1 ? 4.1 : picture ? 2.3 : 3.6, (view.w * 0.88) / (total + 0.1));
+  const reach = [...text].map((ch) => letterReach(ch)), above = Math.max(...reach.map((r) => r.above)), below = Math.max(...reach.map((r) => r.below));
+  // With its marks a letter is as tall as a plain one, so it stays clear of the buttons and of the picture.
+  const size = Math.min((text.length === 1 ? 4.1 : picture ? 2.3 : 3.6) / (1 + above + below), (view.w * 0.88) / (total + 0.1));
   let x = (-total * size) / 2;
-  return { size, xs: widths.map((w) => { const c = x + (w * size) / 2; x += (w + gap) * size; return c; }) };
+  // The tail of Ą would hide behind the strip, so the whole word stands higher.
+  return { size, feet: GROUND + below * size, head: GROUND + (1 + above + below) * size, xs: widths.map((w) => { const c = x + (w * size) / 2; x += (w + gap) * size; return c; }) };
 }
 function place() {
   titles.forEach((a, i) => { const { size, xs } = layout('ABC', false); const s = Math.min(size, 2.7); a.place((xs[i]! / size) * s, 0.55, s); });
   if (!round) return;
-  const { size, xs } = layout(round.actors.map((a) => a.ch).join(''), !!round.picture);
-  round.actors.forEach((a, i) => a.place(xs[i]!, GROUND, size));
-  round.pegs.forEach((p, i) => { p.position.set(xs[i]!, GROUND + 0.12, 0); p.scale.set(size * 0.5, size * 0.5, 1); });
-  round.picture?.position.set(0, GROUND + size + 1.95, 0);
+  const { size, feet, head, xs } = layout(round.actors.map((a) => a.ch).join(''), !!round.picture);
+  round.actors.forEach((a, i) => a.place(xs[i]!, feet, size));
+  round.pegs.forEach((p, i) => { p.position.set(xs[i]!, feet + 0.12, 0); p.scale.set(size * 0.5, size * 0.5, 1); });
+  round.picture?.position.set(0, head + 1.95, 0);
 }
 whenResized(place);
 
@@ -79,7 +84,9 @@ export function showTitle() {
 export function startMode(m: Mode) {
   clear();
   mode = m; solved = 0;
-  session = createSession(m, settings.language);
+  const choice = choiceFor(settings.language), all = tasks(m, settings.language, choice);
+  session = createSession(m, settings.language, undefined, choice);
+  offerMarks(new Set(all.flatMap((t) => [...t.text]).filter((ch) => ch !== baseLetter(ch))));
   album = openAlbum(m);
   showGoal(m, album); progress(); keyboard();
   balloonTheme = FIRST_THEME;
@@ -88,7 +95,7 @@ export function startMode(m: Mode) {
   showScene(m, theme);
   if (m === 'balloons') { fetchFonts(); sendUp(0.7); } else later(0.75, next);
   // The other pictures load while the child is busy with the first.
-  if (m === 'words' || m === 'pictures') later(2, () => tasks(m, settings.language).forEach((t) => t.picture && void loadPicture(t.picture).catch(() => {})));
+  if (m === 'words' || m === 'pictures') later(2, () => all.forEach((t) => t.picture && void loadPicture(t.picture).catch(() => {})));
 }
 function next() {
   const task = session.wanted ? session.tasks[0]! : session.next(), hidden = mode === 'pictures', single = task.text.length === 1;
@@ -172,7 +179,7 @@ function progress() {
 let balloonTheme: Theme = FIRST_THEME;
 /** Balloons of one theme. Those that were still to come stay away when the theme changes. */
 let wave = 0;
-function sendUp(wait: number) { wave++; for (let i = 0; i < BALLOONS; i++) floatUp(i, wait + i * 0.18); }
+function sendUp(wait: number) { wave++; for (let i = 0; i < session.tasks.length; i++) floatUp(i, wait + i * 0.18); }
 /** The old balloons fly away before new ones come, so one look is on stage at a time. */
 function changeBalloons(theme: Theme) {
   balloonTheme = theme;
@@ -182,7 +189,7 @@ function changeBalloons(theme: Theme) {
     tween(1, (k) => actor.root.position.set(x, y + 9 * ease.in(k), 0), () => actor.remove());
   }
   floating = [];
-  session = createSession('balloons', settings.language);
+  session = createSession('balloons', settings.language, undefined, choiceFor(settings.language));
   sound.theme = theme;
   showScene('balloons', theme);
   sendUp(1);
@@ -214,14 +221,15 @@ function updateBalloons(dt: number) {
   for (const f of floating) {
     f.age += dt; f.phase += dt * float.pace;
     const rise = ease.out(Math.min(1, f.age / 1.6)), target = [0.6, -0.7, 1.4, -0.4, 0.9][f.slot]!;
-    f.actor.home.set((f.slot - 2) * (view.w / 5.3) + Math.sin(f.phase * 0.5) * 0.15 * sway, -7 + (7 + target) * rise + Math.sin(f.phase * 0.8) * 0.18 * sway, 0);
+    f.actor.home.set((f.slot - (session.tasks.length - 1) / 2) * (view.w / 5.3) + Math.sin(f.phase * 0.5) * 0.15 * sway, -7 + (7 + target) * rise + Math.sin(f.phase * 0.8) * 0.18 * sway, 0);
     f.actor.root.rotation.z = Math.sin(f.phase * 0.7) * 0.05 * sway;
   }
 }
 function pressBalloon(ch: string) {
   const seen = (slot: number) => floating.some((f) => f.slot === slot && f.age > 0.3);
   // The letter of a balloon that has just burst or is still on its way is neither right nor wrong.
-  if (!floating.length || session.tasks.some((t, slot) => !seen(slot) && matches(t.text, ch))) return;
+  const waiting = session.tasks.some((t, slot) => !seen(slot) && matches(t.text, ch)), here = session.tasks.some((t, slot) => seen(slot) && t.text === ch.toUpperCase());
+  if (!floating.length || (waiting && !here)) return;
   const result = session.press(ch);
   if (result.type === 'miss') { play.miss(); floating.forEach((b) => b.actor.miss()); }
   if (result.type === 'hit') { play.hit(solved); pop(floating.find((f) => f.slot === result.index)!); }
