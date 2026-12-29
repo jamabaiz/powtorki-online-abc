@@ -23,8 +23,17 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Build the game
+        run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npm test
+      - name: Test the built game
+        run: npm test --workspaces --if-present
+      - name: Keep the game, ready to upload to a website
+        uses: actions/upload-artifact@v7
+        with:
+          name: letters-site
+          path: games/letters/dist
+          if-no-files-found: error
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
