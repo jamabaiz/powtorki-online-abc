@@ -6,7 +6,8 @@ import data from '../letters/outlines.json';
 import { colorsOf, type Actor } from './actor.ts';
 import { scene } from './engine.ts';
 import { after, ease, rand, tween } from './motion.ts';
-import { cut, polygon } from './paper.ts';
+import { cut, disc, polygon } from './paper.ts';
+import { GROUND } from './scenes.ts';
 import { burst } from './scraps.ts';
 
 const { sin, PI, min, max } = Math;
@@ -118,7 +119,8 @@ export const EXITS = {
     const from = a.home.clone();
     a.letter.position.y = 0;
     tween(0.95, (k) => {
-      const lift = 0.55 * a.size;
+      // From high up the dive goes deeper, so it always ends behind the strip.
+      const lift = 0.55 * a.size - max(0, from.y - GROUND) * k * k;
       a.root.position.set(from.x, from.y + lift + 2.1 * 4 * k * (0.62 - k) * 1.6, from.z);
       a.pivot.rotation.x = -PI * 2 * ease.out(min(1, k / 0.7));
     }, () => a.remove());
@@ -141,5 +143,17 @@ export function paperBalloon(color: string, r: number) {
   string.position.set(0, -2 * r, -0.02);
   string.userData.own = true;
   g.add(cut(s, color, 0.06), knot, string);
+  return g;
+}
+
+/** What carries a letter underwater instead of a balloon. */
+export function paperBubble(r: number) {
+  const g = new THREE.Group(), rim = disc(r);
+  rim.holes.push(new THREE.Path().absarc(0, 0, r * 0.92, 0, PI * 2, true));
+  const film = new THREE.Mesh(new THREE.CircleGeometry(r * 0.94, 40), new THREE.MeshBasicMaterial({ color: '#d8f6ff', transparent: true, opacity: 0.35 }));
+  film.userData.own = true;
+  const shine = cut(disc(r * 0.13), '#ffffff', 0.02);
+  shine.position.set(-r * 0.48, r * 0.5, 0.04);
+  g.add(film, cut(rim, '#ffffff', 0.04), shine);
   return g;
 }

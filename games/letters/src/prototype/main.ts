@@ -3,8 +3,8 @@ import { deck } from '../core/deck.ts';
 import { PACKS, type Language as Lang, type Mode } from '../core/languages.ts';
 import { tasks, type Task } from '../core/tasks.ts';
 import { letterWidth } from '../letters/letter';
-import { Actor, CLEARS, EXITS, EXIT_NAMES, GROUND, SCENES, addToStage, after, burst, celebrate, colorsOf, cut, ease, frame, paperBalloon, pieces, play, polygon, removeFromStage, sceneSvg, screenX, showScene, sound, stageInfo, start, sticker, tween, view, whenResized, type Exit } from '../theatre/index.ts';
-import { chooseTheme, themeFrom, themeOf, dropTile, forget, openAlbum, openDialog, present, save, showGoal, stow } from './album';
+import { Actor, CLEARS, EXITS, EXIT_NAMES, GROUND, SCENES, addToStage, after, burst, celebrate, colorsOf, cut, ease, frame, look, paperBalloon, paperBubble, pieces, play, polygon, removeFromStage, sceneSvg, screenX, showScene, sound, stageInfo, start, sticker, tween, view, whenResized, type Exit } from '../theatre/index.ts';
+import { chooseTheme, themeFrom, themeOf, nextFreeTheme, dropTile, forget, openAlbum, openDialog, present, save, showGoal, stow } from './album';
 import { TASKS_PER_CELEBRATION, type Album, type Step } from '../core/album.ts';
 import { THEMES, type Theme } from '../core/themes.ts';
 import { ui } from './ui';
@@ -35,6 +35,8 @@ let floating: { actor: Actor; balloon: THREE.Group; slot: number; phase: number;
 let finishing: Actor[] = [];
 let quiet = 0, misses = 0, solved = 0, hue = 0, session = 0;
 let exits = deck(EXIT_NAMES);
+/** A letter that has just lost its balloon does not leave with another one. */
+const popExits = deck(EXIT_NAMES.filter((e) => e !== 'balloon'));
 const touch = matchMedia('(pointer: coarse)').matches;
 
 // ---------- layout ----------
@@ -158,7 +160,8 @@ function finishPicture(tile: number, picture: number) {
   if (turns) later(5.2, () => useTheme(theme));
   later(turns ? 6.6 : 5.6, () => { showGoal(mode, album); progress(); next(); });
 }
-function leave(a: Actor, exit: Exit) { a.mood = 'away'; finishing = finishing.filter((b) => b !== a); EXITS[exit](a); }
+let lastExit: Exit | undefined;
+function leave(a: Actor, exit: Exit) { lastExit = exit; a.mood = 'away'; finishing = finishing.filter((b) => b !== a); EXITS[exit](a); }
 
 // ---------- balloons ----------
 function floatUp(slot: number, wait: number) {
@@ -166,7 +169,7 @@ function floatUp(slot: number, wait: number) {
     let ch = draw().text;
     while (floating.some((f) => f.actor.ch === ch)) ch = draw().text;
     const size = Math.min(1.35, view.w / 5 / 1.9), actor = new Actor(ch, hue++);
-    const balloon = paperBalloon(colorsOf(hue + 2)[0], size * 0.92);
+    const balloon = look().float.bubble ? paperBubble(size * 1.05) : paperBalloon(colorsOf(hue + 2)[0], size * 0.92);
     balloon.position.set(0, size * 0.55, -0.3);
     actor.root.add(balloon);
     actor.place(0, -7, size);
@@ -176,24 +179,27 @@ function floatUp(slot: number, wait: number) {
     keyboard();
   });
 }
+let sway = 1;
 function updateBalloons(dt: number) {
+  const { float } = look();
+  // Changes gently, so letters in the air do not jump when the theme does.
+  sway += (float.sway - sway) * (1 - Math.exp(-dt * 1.5));
   for (const f of floating) {
-    f.age += dt;
+    f.age += dt; f.phase += dt * float.pace;
     const rise = ease.out(Math.min(1, f.age / 1.6)), target = [0.6, -0.7, 1.4, -0.4, 0.9][f.slot]!;
-    f.actor.home.set((f.slot - 2) * (view.w / 5.3) + Math.sin(f.age * 0.5 + f.phase) * 0.15, -7 + (7 + target) * rise + Math.sin(f.age * 0.8 + f.phase) * 0.18, 0);
-    f.actor.root.rotation.z = Math.sin(f.age * 0.7 + f.phase) * 0.05;
+    f.actor.home.set((f.slot - 2) * (view.w / 5.3) + Math.sin(f.phase * 0.5) * 0.15 * sway, -7 + (7 + target) * rise + Math.sin(f.phase * 0.8) * 0.18 * sway, 0);
+    f.actor.root.rotation.z = Math.sin(f.phase * 0.7) * 0.05 * sway;
   }
 }
 function pop(f: (typeof floating)[number]) {
   floating.splice(floating.indexOf(f), 1);
   removeFromStage(f.balloon);
-  burst(f.actor.center(), 34, [...colorsOf(hue), '#ffffff'], 8, 0.6, 1);
-  f.actor.mood = 'away';
-  const { x, y } = f.actor.home;
-  tween(0.75, (k) => { f.actor.root.position.set(x, y + 1.2 * k - 9 * k * k, 0); f.actor.root.rotation.z = k * 1.5; }, () => f.actor.remove());
+  burst(f.actor.center(), 20, [...colorsOf(hue), '#ffffff'], 8, 0.6, 1);
+  const exit = popExits();
+  leave(f.actor, exit);
   solved++;
-  if (count().celebration) { celebrate(); play.party(); }
-  floatUp(f.slot, 0.5);
+  if (count().celebration) { celebrate(); play.party(); later(2, () => useTheme(nextFreeTheme('balloons'))); }
+  floatUp(f.slot, Math.max(0.5, CLEARS[exit]));
 }
 
 // ---------- input ----------
@@ -300,7 +306,7 @@ start((dt) => {
 /** Hooks for tests and screenshots. */
 declare global { interface Window { prototype: unknown } }
 const edge = (a: Actor, side: number) => screenX(a.home.x + (side * letterWidth(a.ch) * a.size) / 2);
-window.prototype = { stage: stageInfo,
+window.prototype = { stage: stageInfo, lastExit: () => lastExit,
   /** From where to where each solid of each piece reaches, back to front. */
   cuts: (ch: string) => pieces(ch).map((p) => p.parts.filter((s) => s.geometry.attributes.position!.count).map(({ geometry }) => { geometry.computeBoundingBox(); return [geometry.boundingBox!.min.z, geometry.boundingBox!.max.z]; })),
   solved: () => solved,  edges: () => round && { left: edge(round.actors[0]!, -1), right: edge(round.actors.at(-1)!, 1) }, type, demos, play: play_, menu, setLang: (l: Lang) => { lang = l; menu(); }, wanted: () => round?.actors[round.at]?.ch ?? floating[0]?.actor.ch };

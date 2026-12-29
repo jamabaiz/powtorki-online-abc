@@ -1,7 +1,7 @@
 // The hidden picture in the corner and the album. The rules live in core/album.ts.
 import { PICTURE_SIZES, createAlbum, readAlbums, writeAlbums, type Album, type SavedAlbums } from '../core/album.ts';
 import type { Mode } from '../core/languages.ts';
-import { FIRST_THEME, THEMES, unlockedThemes, type Theme } from '../core/themes.ts';
+import { FIRST_THEME, THEMES, nextTheme, unlockedThemes, type Theme } from '../core/themes.ts';
 import { NEON, SCENES, sceneOf, skyline } from '../theatre/scenes.ts';
 import { ui } from './ui';
 
@@ -81,6 +81,10 @@ export function chooseTheme(mode: Mode, theme: Theme) {
 }
 /** The theme that a picture brings, if it has one. */
 export const themeFrom = (mode: Mode, picture: number) => PICTURES[mode]?.[picture]?.theme;
+
+/** Balloons have no pictures. They go round the themes that the child has unlocked anywhere else. */
+export const nextFreeTheme = (mode: Mode) =>
+  nextTheme((Object.keys(PICTURES) as Mode[]).flatMap((m) => unlockedThemes(PICTURES[m]!, saved[m]?.pictures ?? 0)), themeOf(mode));
 
 export const openAlbum = (mode: Mode): Album => createAlbum(PICTURES[mode]?.length ?? 0, saved[mode]);
 export function save(mode: Mode, album: Album) {

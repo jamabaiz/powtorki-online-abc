@@ -97,12 +97,14 @@ interface Look {
   decorate: (add: Add, scene: Scene, sunX: number, drifting: THREE.Object3D[]) => Lights;
   /** How scraps fly and which colours join those of the letter. */
   scraps: { gravity: number; colors: string[] };
+  /** How letters float in the balloon mode: the pace, how far they sway and what carries them. */
+  float: { pace: number; sway: number; bubble?: boolean };
   /** The move of the awaited letter: how long it stands still, how often it moves and how, `t` seconds after it began. */
   idle: { still: number; every: number; move: (t: number) => { y?: number; sq?: number; lean?: number } };
 }
 export const LOOKS: Record<Theme, Look> = {
   pastoral: {
-    decorate: () => [], scraps: { gravity: 6.5, colors: [] },
+    decorate: () => [], scraps: { gravity: 6.5, colors: [] }, float: { pace: 1, sway: 1 },
     /** One small hop. */
     idle: { still: 1.8, every: 2.6, move: (t) => {
       if (t < 0.14) return { sq: sin((t / 0.14) * PI) * 0.09 };
@@ -111,17 +113,17 @@ export const LOOKS: Record<Theme, Look> = {
     } },
   },
   disco: {
-    decorate: disco, scraps: { gravity: 6.5, colors: NEON },
+    decorate: disco, scraps: { gravity: 6.5, colors: NEON }, float: { pace: 1.6, sway: 1.2 },
     /** Two steps to the side and back. */
     idle: { still: 1.4, every: 2.6, move: (t) => { const k = (t / 1.2) * PI * 2; return { lean: -sin(k) * 0.1, y: Math.abs(sin(k)) * 0.05 }; } },
   },
   space: {
-    decorate: space, scraps: { gravity: 1.3, colors: ['#ffe9a8', '#ffffff'] },
+    decorate: space, scraps: { gravity: 1.3, colors: ['#ffe9a8', '#ffffff'] }, float: { pace: 0.5, sway: 1.9 },
     /** Floats up as if it weighed nothing and comes down slowly. */
     idle: { still: 1.2, every: 4, move: (t) => { const k = t / 2.8; return { y: pow(sin(k * PI), 2) * 0.16, lean: sin(k * PI * 2) * 0.07 }; } },
   },
   underwater: {
-    decorate: underwater, scraps: { gravity: -1.6, colors: ['#d8f6ff', '#ffffff'] },
+    decorate: underwater, scraps: { gravity: -1.6, colors: ['#d8f6ff', '#ffffff'] }, float: { pace: 0.8, sway: 1.4, bubble: true },
     /** Sways like seaweed. */
     idle: { still: 1, every: 4, move: (t) => { const k = t / 3; return { lean: sin(k * PI * 4) * 0.08 * sin(k * PI), sq: -sin(k * PI * 2) * 0.02 }; } },
   },
