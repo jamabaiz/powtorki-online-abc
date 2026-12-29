@@ -163,5 +163,7 @@ body:not(.in-menu) #review { top: 200px; }
   #keys .digits button { width: auto; height: 8.6vh; font-size: 5.4vh; } #keys .pad button { width: auto; height: 7.6vh; } #keys .pad img { height: 5.8vh; max-width: 14vw; } #keys .pad button[data-ch=Enter] { grid-column: 1 / -1; font-size: 3.4vh; }
   #keys[data-order=abc] { grid-template-columns: repeat(7, 1fr); gap: .8vh 1.6vw; padding-inline: 2vw; }
   #keys[data-order=abc] div button { height: 6.6vh; min-height: 44px; font-size: 4vh; }
+  /* The five keys of the last row stand in the middle. */
+  #keys[data-order=abc] [data-ch=V] { grid-column-start: 2; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }

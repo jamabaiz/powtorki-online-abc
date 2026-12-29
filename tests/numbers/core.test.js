@@ -59,10 +59,11 @@ test('up to four things stand in one row, and up to ten in two halves', () => {
     assert.ok(all[0] - all.at(-1) <= 1);
   }
 });
-test('things never overlap and never leave their area', () => {
+test('things stand in straight rows, never overlap and never leave their area', () => {
   for (const aspect of [0.7, 1, 1.4, 2.5]) for (let count = 1; count <= MOST_THINGS; count++) for (let seed = 0; seed < 20; seed++) {
     const { columns, rows, at } = places(count, aspect, seed), half = LARGEST / 2;
     assert.equal(at.length, count);
+    assert.equal(new Set(at.map(([, y]) => y)).size, rows);
     at.forEach(([x, y], i) => {
       assert.ok(x >= half && y >= half && x <= columns - half && y <= rows - half);
       for (const [u, v] of at.slice(0, i)) assert.ok(Math.abs(x - u) >= LARGEST - 1e-9 || Math.abs(y - v) >= LARGEST - 1e-9);

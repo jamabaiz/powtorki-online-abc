@@ -5,7 +5,9 @@ import { calm, ease, rand, tween } from './motion.ts';
 import { cut, disc, polygon, sheet } from './paper.ts';
 import { play } from './sound.ts';
 
-const ENGINE = 1.3, WAGON = 1.16, SPACE = 0.09, FLOOR = 0.3;
+/** How far the engine reaches in front of its middle. */
+const NOSE = 0.76;
+const ENGINE = 1.41, WAGON = 1.16, SPACE = 0.09, FLOOR = 0.3;
 /** One way in or out, in seconds. */
 export const RIDE = 1.7;
 const COLORS = ['#7be05a', '#4cc9ff', '#ffb347', '#ff8ed4', '#b48bff', '#3fe0bd', '#ffd23f'];
@@ -61,7 +63,7 @@ export function createTrain(wagons: number, hue = 0) {
   const root = new THREE.Group(), front = engine(), cars = Array.from({ length: wagons }, (_, i) => wagon(COLORS[(hue + i) % COLORS.length]!));
   const length = ENGINE + wagons * (WAGON + SPACE);
   root.add(front.g, ...cars.map((c) => c.g));
-  front.g.position.x = -length / 2 + ENGINE / 2;
+  front.g.position.x = -length / 2 + NOSE;
   cars.forEach((c, i) => { c.g.position.x = -length / 2 + ENGINE + SPACE + WAGON / 2 + i * (WAGON + SPACE); });
   const wheels = [front, ...cars].flatMap((c) => c.wheels);
   let size = 1, home = 0, offset = 0, speed = 0, wait = 0.4;
@@ -78,6 +80,8 @@ export function createTrain(wagons: number, hue = 0) {
     root, length,
     /** The place for letters in a wagon, counted from the middle of its lower edge. */
     seat: { y: FLOOR + 0.1, width: WAGON * 0.86, height: 0.78 },
+    /** How far the middle of a wagon at the stop is from the middle of the stage. */
+    stop: (i: number) => home + cars[i]!.g.position.x * size,
     /** What is put in a wagon rides and hops with it. */
     board(i: number, o: THREE.Object3D) { cars[i]!.g.add(o); },
     place(x: number, y: number, s: number) { home = x; size = s; root.scale.setScalar(s); root.position.set(x + offset, y, 0); },

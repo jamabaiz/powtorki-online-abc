@@ -60,10 +60,14 @@ export class Paper {
   private shown = 0;
   private bump = 0;
   constructor() { addToStage(this.group); this.group.scale.setScalar(0.001); }
-  /** Cuts it anew. */
+  /** Cuts it anew. What lies farther back is a little larger, so it looks as large as asked and stays in line with the things on it. */
   cut(x: number, y: number, parts: [shape: THREE.Shape, color: string, z: number][]) {
     this.clear();
-    for (const [shape, color, z] of parts) { const m = cut(shape, color, 0.04); m.position.z = z; this.group.add(m); }
+    for (const [shape, color, z] of parts) {
+      const m = cut(shape, color, 0.04), back = -(z + 0.04) / 14;
+      m.position.set(x * back, (y + view.raised) * back, z); m.scale.set(1 + back, 1 + back, 1);
+      this.group.add(m);
+    }
     this.group.position.set(x, y, 0);
   }
   /** A clear pane with a bright edge instead, which keeps what stands on it apart from any scenery. */
