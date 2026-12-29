@@ -1,0 +1,45 @@
+# Every merge to main: build and release. The tests have already run in the pull request.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', 'tests/**', '**.md']
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: build-${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+        env:
+          GH_TOKEN: ''
+      - name: Build the game
+        run: npm run build
+        env:
+          GH_TOKEN: ''
+      # One package for each game. The names stay the same, so the address of the newest one does too.
+      - name: Pack the game
+        run: cd games/letters/dist && zip -r "$RUNNER_TEMP/letters-site.zip" .
+      - name: Publish the release
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "$RUNNER_TEMP/letters-site.zip" --clobber
+          else
+            gh release create "$TAG" "$RUNNER_TEMP/letters-site.zip" --target "$GITHUB_SHA" --title "Build ${{ github.run_number }}" --generate-notes --latest
+          fi

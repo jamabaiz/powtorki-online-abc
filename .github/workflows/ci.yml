@@ -1,21 +1,26 @@
+# Pull requests: build and test, never a release.
 name: CI
 
 on:
   pull_request:
-  push:
-    branches: [main]
+    paths-ignore: ['docs/**', '**.md']
 
 permissions:
   contents: read
 
+# A newer push to the same pull request stops the run of the older one.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 
 jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # The Chrome that comes with the machine, so no browser has to be downloaded.
+      CHROMIUM: /usr/bin/google-chrome
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -25,20 +30,15 @@ jobs:
       - run: npm ci
       - name: Build the game
         run: npm run build
-      - run: npx playwright install --with-deps chromium
       - name: Test the built game
         run: npm test --workspaces --if-present
-      - name: Keep the game, ready to upload to a website
+      - name: Keep the screenshots of failed tests
         uses: actions/upload-artifact@v7
-        with:
-          name: letters-site
-          path: games/letters/dist
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() }}
+        if: ${{ failure() }}
         with:
           name: screenshots
           path: |
             tests/*/screenshots
             tests/*/test-results
           if-no-files-found: ignore
+          retention-days: 7

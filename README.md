@@ -30,11 +30,15 @@ Set `CHROMIUM=/path/to/chrome` to use a browser you already have.
 
 `npm run build` writes the game to `games/letters/dist`. These are plain files: upload them to any folder of ordinary hosting. They need a web address and do not start from a double-click.
 
-Every run of the [CI workflow](https://github.com/jamabaiz/powtorki-online-abc/actions/workflows/ci.yml) that passes its tests has the same files ready to download, as `letters-site` under "Artifacts".
+Tests run in pull requests. Every merge to `main` that changes a game becomes a [release](https://github.com/jamabaiz/powtorki-online-abc/releases) with these files in one package. The newest one is always at the same address:
+
+<https://github.com/jamabaiz/powtorki-online-abc/releases/latest/download/letters-site.zip>
+
+Unpack all of it, with the `assets` folder, into the folder of the website.
 
 ## Adding a game
 
-Create `games/<name>` and, for its tests, `tests/<name>`. When a second game needs code from the first one, move that code to `packages/<name>` and import it from both.
+Create `games/<name>` and, for its tests, `tests/<name>`. When a second game needs code from the first one, move that code to `packages/<name>` and import it from both. Add its package to `.github/workflows/release.yml`: one release holds the packages of all games.
 
 ## How the games are made
 
