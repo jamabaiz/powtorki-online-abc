@@ -383,6 +383,10 @@ export function celebrate() {
 }
 
 // ---------- loop ----------
+const DISTANCE = 14;
+let distance = DISTANCE;
+/** The only camera move: a slow, slight zoom. Short tasks bring it closer, long ones take it back. */
+export function frame(letters?: number) { distance = calm || !letters ? DISTANCE : DISTANCE - 0.9 + min(6, letters - 1) * 0.28; }
 /** Where a point of the stage lands on screen: -1 is the left edge, 1 the right. */
 export const screenX = (x: number) => new THREE.Vector3(x, 0, 0).project(camera).x;
 export function start(update: (dt: number) => void) {
@@ -404,6 +408,7 @@ export function start(update: (dt: number) => void) {
     updateScraps(dt);
     sky.material.color.lerp(skyColor, 1 - Math.exp(-dt * 6));
     if (!calm) decor?.drifting.forEach((c, i) => { c.position.x += dt * (0.12 + i * 0.04); if (c.position.x > 13) c.position.x = -13; });
+    camera.position.z += (distance - camera.position.z) * (1 - Math.exp(-dt * 2.2));
     renderer.render(scene, camera);
   });
 }

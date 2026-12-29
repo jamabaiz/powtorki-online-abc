@@ -8,7 +8,7 @@ Play the design: `npm run dev`, then open `/prototype.html`. The panel "Pokaż r
 
 1. **Nobody can lose.** No timer, no error count, no sad sounds. A wrong key makes the letter shake its head and wait.
 2. **The letter is the star.** Letters are the only shiny, saturated, three-dimensional things on screen. Everything else is matt paper.
-3. **One thing moves at a time.** The camera never moves and scenery stands still while the child thinks, so every task sits exactly in the middle.
+3. **One thing moves at a time.** Scenery stands still while the child thinks. The camera only zooms, slowly and slightly: closer for a short task, back for a long one. It never slides sideways, so every task sits exactly in the middle.
 4. **Pictures before text.** The child cannot read yet, so the menu shows an example of each mode. Labels are there for the parent.
 5. **Light.** Static files, no server, no model, no physics engine.
 
@@ -52,7 +52,7 @@ Every move has a small wind-up, a clear action and one settle. The same five mom
 | `balloon` | A paper balloon carries it away |
 | `flip` | One somersault and a dive into the slot |
 
-A whole word leaves with one exit, letter after letter. After ten tasks comes the **celebration**: a garland drops and two paper cannons fire once. With `prefers-reduced-motion` letters do not hop and there is a quarter of the confetti.
+A whole word leaves with one exit, letter after letter. After ten tasks comes the **celebration**: a garland drops and two paper cannons fire once. With `prefers-reduced-motion` letters do not hop, the camera does not zoom and there is a quarter of the confetti.
 
 ## Screens
 

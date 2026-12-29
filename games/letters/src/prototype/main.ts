@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { PACKS, deck, tasks, type Lang, type Mode, type Task } from './content';
 import { SCENES, cut, polygon, sceneSvg } from './paper';
 import { letterWidth } from '../letters/letter';
-import { Actor, CLEARS, EXITS, EXIT_NAMES, GROUND, addToStage, after, burst, celebrate, colorsOf, ease, paperBalloon, removeFromStage, screenX, showScene, start, sticker, tween, view, whenResized, type Exit } from './stage';
+import { Actor, CLEARS, EXITS, EXIT_NAMES, GROUND, addToStage, after, burst, celebrate, colorsOf, ease, frame, paperBalloon, removeFromStage, screenX, showScene, start, sticker, tween, view, whenResized, type Exit } from './stage';
 import { ui } from './ui';
 import { play, sound } from './sound';
 
@@ -54,6 +54,7 @@ whenResized(place);
 // ---------- rounds ----------
 function clear() {
   session++;
+  frame();
   titles.forEach((a) => a.remove()); titles = [];
   round?.actors.forEach((a) => a.remove()); round?.pegs.forEach(removeFromStage);
   if (round?.picture) removeFromStage(round.picture);
@@ -95,6 +96,7 @@ function next() {
   if (round.picture) { const p = round.picture; p.scale.setScalar(0.001); tween(0.45, (k) => p.scale.setScalar(Math.max(0.001, ease.back(k))), undefined, 0.1); }
   if (!hidden) actors.forEach((a, i) => a.enter(i * 0.07, i ? 'resting' : 'waiting'));
   play.rise();
+  frame(task.text.length);
   keyboard();
 }
 function finish() {
