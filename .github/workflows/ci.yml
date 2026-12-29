@@ -42,3 +42,30 @@ jobs:
             tests/*/screenshots
             tests/*/test-results
           if-no-files-found: ignore
+
+  # Every merge to main whose tests pass becomes a release with one package for each game.
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: letters-site
+          path: letters-site
+      - name: Pack the game
+        run: cd letters-site && zip -r ../letters-site.zip .
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: build-${{ github.run_number }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" letters-site.zip --clobber
+          else
+            gh release create "$TAG" letters-site.zip --target "$GITHUB_SHA" --title "Build ${{ github.run_number }}" --generate-notes --latest
+          fi
