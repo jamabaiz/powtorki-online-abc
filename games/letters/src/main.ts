@@ -1,4 +1,4 @@
-// Etap 1: galeria do oceny jakości liter. Kliknięcie lub klawisz powiększa jedną literę.
+// Stage 1: gallery for judging letter quality. A key enlarges one letter, a click or Esc shows all.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { ALL_LETTERS, LAYERS, PALETTE, layerGeometry, letterWidth, makeLetter, type Layer } from './letters/letter';
@@ -55,11 +55,11 @@ renderer.setAnimationLoop((t) => {
   renderer.render(scene, camera);
 });
 
-/** Podgląd dla testów w ../tests. */
-declare global { interface Window { literki: unknown } }
-window.literki = {
+/** Hooks for tests/letters. */
+declare global { interface Window { abcLetters: unknown } }
+window.abcLetters = {
   letters: ALL_LETTERS, layers: Object.keys(LAYERS), show, angle: (a: number | null) => { fixedAngle = a; },
-  /** Liczba krawędzi, które nie należą do dokładnie dwóch trójkątów (0 = bryła szczelna). */
+  /** Number of edges shared by an odd number of triangles (0 = watertight solid). */
   openEdges(ch: string, layer: Layer) {
     const p = layerGeometry(ch, layer).getAttribute('position');
     const id = (i: number) => [p.getX(i), p.getY(i), p.getZ(i)].map((v) => Math.round(v * 1e5)).join();

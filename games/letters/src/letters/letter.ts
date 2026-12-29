@@ -13,9 +13,9 @@ export const PALETTE: [light: string, dark: string][] = [
 ];
 
 /**
- * Litera to trzy pełne, zamknięte bryły wciśnięte jedna w drugą jak emaliowana przypinka:
- * granatowa podkładka, na niej biała, na niej kolorowa litera. Przednie ściany leżą na różnych
- * głębokościach i żadne dwie się nie pokrywają, więc nie migoczą i nie rozjeżdżają się przy obrocie.
+ * A letter is three closed solids pressed into each other like an enamel pin: a navy plate,
+ * a white plate and the coloured letter. Their front faces sit at different depths and never
+ * coincide, so they neither flicker nor drift apart when the letter turns.
  */
 export const LAYERS = {
   navy: { back: -0.13, front: -0.05, bevel: 0.012 },
@@ -45,7 +45,7 @@ export function layerGeometry(ch: string, layer: Layer): THREE.BufferGeometry {
     raw.translate(0, 0, back + bevel);
     raw.deleteAttribute('uv');
     raw.deleteAttribute('normal');
-    // Wygładza krzywizny, a zostawia ostre tylko prawdziwe krawędzie.
+    // Smooths curves and keeps only real edges sharp.
     geometry = toCreasedNormals(mergeVertices(raw, 1e-5), THREE.MathUtils.degToRad(40));
     cache.set(key, geometry);
   }
@@ -59,7 +59,7 @@ const plates = {
 
 const bodies = PALETTE.map(([light, dark]) => {
   const m = new THREE.MeshPhysicalMaterial({ roughness: 0.38, clearcoat: 0.5, clearcoatRoughness: 0.25 });
-  // Gradient liczony w shaderze, dzięki czemu wszystkie kolory dzielą jedną geometrię.
+  // The gradient lives in the shader so all colours share one geometry.
   m.onBeforeCompile = (s) => {
     s.uniforms.uLight = { value: new THREE.Color(light) };
     s.uniforms.uDark = { value: new THREE.Color(dark) };

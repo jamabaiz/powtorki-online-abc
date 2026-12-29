@@ -1,0 +1,20 @@
+import { defineConfig } from '@playwright/test';
+
+// CI machines have no graphics card, so WebGL runs in software there.
+const gpu = process.env.CI
+  ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
+  : ['--ignore-gpu-blocklist', '--enable-gpu', '--use-angle=gl-egl'];
+
+export default defineConfig({
+  timeout: 60_000,
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  workers: 2,
+  reporter: 'list',
+  use: {
+    baseURL: 'http://localhost:4179',
+    viewport: { width: 1280, height: 720 },
+    launchOptions: { executablePath: process.env.CHROMIUM || undefined, args: gpu },
+  },
+  webServer: { command: 'npm run preview -w @abc/letters -- --port 4179 --strictPort', cwd: '../..', port: 4179 },
+});
