@@ -7,7 +7,7 @@ import { letterOf, matches } from '../../games/letters/src/core/input.ts';
 import { LANGUAGES, PACKS } from '../../games/letters/src/core/languages.ts';
 import { BALLOONS, HINT, createSession } from '../../games/letters/src/core/session.ts';
 import { tasks } from '../../games/letters/src/core/tasks.ts';
-import { unlockedThemes } from '../../games/letters/src/core/themes.ts';
+import { nextTheme, unlockedThemes } from '../../games/letters/src/core/themes.ts';
 
 /** Repeatable random numbers. */
 const seeded = (seed) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -169,4 +169,7 @@ test('finished pictures unlock their themes and the first theme is always there'
   assert.deepEqual(unlockedThemes(pictures, 0), ['pastoral']);
   assert.deepEqual(unlockedThemes(pictures, 1), ['pastoral', 'disco']);
   assert.deepEqual(unlockedThemes(pictures, 3), ['pastoral', 'disco']);
+});
+test('balloons go through all themes and start again', () => {
+  assert.deepEqual(['pastoral', 'disco', 'space', 'underwater'].map(nextTheme), ['disco', 'space', 'underwater', 'pastoral']);
 });

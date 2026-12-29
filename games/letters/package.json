@@ -14,6 +14,9 @@
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@fontsource/alfa-slab-one": "5.3.1",
+    "@fontsource/bungee": "5.3.1",
+    "@fontsource/chango": "5.3.1",
     "@fontsource/fredoka": "5.3.1",
     "@types/three": "^0.188.0",
     "opentype.js": "^2.0.2",

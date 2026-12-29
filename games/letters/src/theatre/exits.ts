@@ -1,25 +1,25 @@
 // The five ways a letter leaves the stage.
 import * as THREE from 'three';
 import ClipperLib from 'clipper-lib';
-import { LAYERS, letterWidth, makeLetter } from '../letters/letter';
-import data from '../letters/outlines.json';
+import { FREDOKA, LAYERS, letterWidth, makeLetter } from '../letters/letter';
 import { colorsOf, type Actor } from './actor.ts';
 import { scene } from './engine.ts';
 import { after, ease, rand, tween } from './motion.ts';
-import { cut, polygon } from './paper.ts';
+import { cut, disc, polygon } from './paper.ts';
+import { GROUND } from './scenes.ts';
 import { burst } from './scraps.ts';
 
 const { sin, PI, min, max } = Math;
 const { Clipper, ClipType, PolyType, PolyFillType, PolyTree, JS } = ClipperLib;
 type Ring = number[][];
-const outlines = data as unknown as Record<string, Record<keyof typeof LAYERS, Ring[][]>>;
 const toPath = (r: Ring) => r.map(([x, y]) => ({ X: Math.round(x! * 1e5), Y: Math.round(y! * 1e5) }));
 /** Splits a letter into puzzle-like pieces that keep the outline and the colour. */
 const pieceCache = new Map<string, { center: THREE.Vector2; parts: { layer: keyof typeof LAYERS; geometry: THREE.BufferGeometry }[] }[]>();
-export function pieces(ch: string) {
-  let result = pieceCache.get(ch);
+export function pieces(ch: string, font = FREDOKA) {
+  const key = `${font.name}:${ch}`;
+  let result = pieceCache.get(key);
   if (result) return result;
-  const w = letterWidth(ch) / 2;
+  const w = letterWidth(ch, font) / 2;
   const seeds = [[-w * 0.6, 0.34], [w * 0.55, 0.3], [-w * 0.45, -0.02], [w * 0.6, -0.08], [-w * 0.55, -0.36], [w * 0.4, -0.38]];
   result = seeds.map(([sx, sy], i) => {
     // A Voronoi cell: the box clipped by the bisector with every other seed.
@@ -39,7 +39,7 @@ export function pieces(ch: string) {
     let filled = -Infinity;
     const parts = (Object.keys(LAYERS) as (keyof typeof LAYERS)[]).map((layer) => {
       const c = new Clipper();
-      for (const poly of outlines[ch]![layer]) c.AddPaths(poly.map(toPath), PolyType.ptSubject, true);
+      for (const poly of font.letters[ch]![layer]) c.AddPaths(poly.map(toPath), PolyType.ptSubject, true);
       c.AddPath(toPath(cell), PolyType.ptClip, true);
       const tree = new PolyTree();
       c.Execute(ClipType.ctIntersection, tree, PolyFillType.pftNonZero, PolyFillType.pftNonZero);
@@ -56,7 +56,7 @@ export function pieces(ch: string) {
     });
     return { center: new THREE.Vector2(sx, sy), parts };
   });
-  pieceCache.set(ch, result);
+  pieceCache.set(key, result);
   return result;
 }
 
@@ -75,10 +75,10 @@ export const EXITS = {
   },
   /** Comes apart into six large pieces that drop behind the strip. */
   puzzle(a: Actor) {
-    const materials = Object.fromEntries((Object.keys(LAYERS) as (keyof typeof LAYERS)[]).map((l, i) => [l, (makeLetter(a.ch, a.color).children[i] as THREE.Mesh).material]));
+    const materials = Object.fromEntries((Object.keys(LAYERS) as (keyof typeof LAYERS)[]).map((l, i) => [l, (makeLetter(a.ch, a.color, a.dress).children[i] as THREE.Mesh).material]));
     const center = a.center();
     a.remove();
-    for (const p of pieces(a.ch)) {
+    for (const p of pieces(a.ch, a.dress.font)) {
       const g = new THREE.Group();
       for (const { layer, geometry } of p.parts) { const m = new THREE.Mesh(geometry, materials[layer] as THREE.Material); m.position.set(-p.center.x, -p.center.y, 0); g.add(m); }
       g.scale.setScalar(a.size);
@@ -118,7 +118,8 @@ export const EXITS = {
     const from = a.home.clone();
     a.letter.position.y = 0;
     tween(0.95, (k) => {
-      const lift = 0.55 * a.size;
+      // From high up the dive goes deeper, so it always ends behind the strip.
+      const lift = 0.55 * a.size - max(0, from.y - GROUND) * k * k;
       a.root.position.set(from.x, from.y + lift + 2.1 * 4 * k * (0.62 - k) * 1.6, from.z);
       a.pivot.rotation.x = -PI * 2 * ease.out(min(1, k / 0.7));
     }, () => a.remove());
@@ -141,5 +142,17 @@ export function paperBalloon(color: string, r: number) {
   string.position.set(0, -2 * r, -0.02);
   string.userData.own = true;
   g.add(cut(s, color, 0.06), knot, string);
+  return g;
+}
+
+/** What carries a letter underwater instead of a balloon. */
+export function paperBubble(r: number) {
+  const g = new THREE.Group(), rim = disc(r);
+  rim.holes.push(new THREE.Path().absarc(0, 0, r * 0.92, 0, PI * 2, true));
+  const film = new THREE.Mesh(new THREE.CircleGeometry(r * 0.94, 40), new THREE.MeshBasicMaterial({ color: '#d8f6ff', transparent: true, opacity: 0.35 }));
+  film.userData.own = true;
+  const shine = cut(disc(r * 0.13), '#ffffff', 0.02);
+  shine.position.set(-r * 0.48, r * 0.5, 0.04);
+  g.add(film, cut(rim, '#ffffff', 0.04), shine);
   return g;
 }

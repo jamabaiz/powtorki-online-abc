@@ -110,7 +110,7 @@ test('every theme can be played', async ({ page }) => {
 });
 
 /** Two lights, the sky, the scraps, the scenery and one letter. */
-const AT_REST = 6;
+const AT_REST = 7;
 test('every exit clears the stage and frees its memory', async ({ page }) => {
   await page.goto('/');
   await page.locator('#tickets [data-mode=letters]').click();

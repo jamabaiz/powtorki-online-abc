@@ -4,9 +4,11 @@ import data from './outlines.json';
 
 type Ring = number[][];
 interface Outline { width: number; body: Ring[][]; white: Ring[][]; navy: Ring[][] }
-const outlines = data as unknown as Record<string, Outline>;
+export interface Font { name: string; letters: Record<string, Outline> }
+/** The font the game teaches with. */
+export const FREDOKA: Font = { name: 'fredoka', letters: data as unknown as Font['letters'] };
 
-export const ALL_LETTERS = Object.keys(outlines);
+export const ALL_LETTERS = Object.keys(FREDOKA.letters);
 export const PALETTE: [light: string, dark: string][] = [
   ['#ff7a59', '#e8114a'], ['#ffd23f', '#ff8800'], ['#7be05a', '#0f9d4c'],
   ['#4cc9ff', '#1560f0'], ['#ff7ad9', '#c9128f'], ['#b48bff', '#6420d8'], ['#3fe0bd', '#00808c'],
@@ -33,12 +35,12 @@ const toShape = ([outer, ...holes]: Ring[]) => {
   return shape;
 };
 
-export function layerGeometry(ch: string, layer: Layer): THREE.BufferGeometry {
-  const key = `${ch}:${layer}`;
+export function layerGeometry(ch: string, layer: Layer, font = FREDOKA): THREE.BufferGeometry {
+  const key = `${font.name}:${ch}:${layer}`;
   let geometry = cache.get(key);
   if (!geometry) {
     const { back, front, bevel } = LAYERS[layer];
-    const raw = new THREE.ExtrudeGeometry(outlines[ch]![layer].map(toShape), {
+    const raw = new THREE.ExtrudeGeometry(font.letters[ch]![layer].map(toShape), {
       depth: front - back - 2 * bevel, bevelEnabled: true, bevelThickness: bevel,
       bevelSize: bevel, bevelOffset: -bevel, bevelSegments: layer === 'body' ? 6 : 2,
     });
@@ -52,31 +54,55 @@ export function layerGeometry(ch: string, layer: Layer): THREE.BufferGeometry {
   return geometry;
 }
 
-const plates = {
-  navy: new THREE.MeshStandardMaterial({ color: '#2b1a5a', roughness: 0.6 }),
-  white: new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.6 }),
-};
+/** What a letter is made of. The game teaches with enamel, each balloon theme has its own. */
+interface Material { body: THREE.MeshPhysicalMaterialParameters; shade?: number; glow?: number; rim?: (light: string) => THREE.Material }
+const gloss = { roughness: 0.38, clearcoat: 0.5, clearcoatRoughness: 0.25 };
+const FINISHES = {
+  enamel: { body: gloss },
+  /** A dark letter with a rim of light in its own colour. */
+  neon: { body: { ...gloss, clearcoat: 1 }, shade: 0.5, glow: 0.25, rim: (light) => new THREE.MeshBasicMaterial({ color: light }) },
+  metal: { body: { metalness: 0.8, roughness: 0.2, envMapIntensity: 2.2 }, glow: 0.18 },
+  jelly: { body: { roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true, opacity: 0.8 }, glow: 0.22 },
+} satisfies Record<string, Material>;
+export type Finish = keyof typeof FINISHES;
+/** The font and the material of a letter. */
+export interface Dress { font?: Font; finish?: Finish }
 
-const bodies = PALETTE.map(([light, dark]) => {
-  const m = new THREE.MeshPhysicalMaterial({ roughness: 0.38, clearcoat: 0.5, clearcoatRoughness: 0.25 });
+const navy = new THREE.MeshStandardMaterial({ color: '#2b1a5a', roughness: 0.6 });
+const white = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.6 });
+
+function bodyMaterial([light, dark]: [string, string], { body, shade = 1, glow = 0 }: Material) {
+  const m = new THREE.MeshPhysicalMaterial(body);
   // The gradient lives in the shader so all colours share one geometry.
   m.onBeforeCompile = (s) => {
-    s.uniforms.uLight = { value: new THREE.Color(light) };
-    s.uniforms.uDark = { value: new THREE.Color(dark) };
+    s.uniforms.uLight = { value: new THREE.Color(light).multiplyScalar(shade) };
+    s.uniforms.uDark = { value: new THREE.Color(dark).multiplyScalar(shade) };
+    s.uniforms.uGlow = { value: glow };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vH;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvH = position.y;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vH;\nuniform vec3 uLight, uDark;')
-      .replace('#include <color_fragment>', 'diffuseColor.rgb = mix(uDark, uLight, smoothstep(-0.5, 0.5, vH));');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vH;\nuniform vec3 uLight, uDark;\nuniform float uGlow;')
+      .replace('#include <color_fragment>', 'diffuseColor.rgb = mix(uDark, uLight, smoothstep(-0.5, 0.5, vH));')
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * uGlow;');
   };
   return m;
-});
+}
+const materials = new Map<string, Record<Layer, THREE.Material>>();
+function materialsOf(color: number, finish: Finish) {
+  const index = color % PALETTE.length, key = `${finish}:${index}`;
+  let set = materials.get(key);
+  if (!set) {
+    const made: Material = FINISHES[finish], pair = PALETTE[index]!;
+    materials.set(key, set = { navy, white: made.rim?.(pair[0]) ?? white, body: bodyMaterial(pair, made) });
+  }
+  return set;
+}
 
-export const letterWidth = (ch: string) => outlines[ch]!.width;
+export const letterWidth = (ch: string, font = FREDOKA) => font.letters[ch]!.width;
 
-export function makeLetter(ch: string, color: number): THREE.Group {
-  const group = new THREE.Group();
+export function makeLetter(ch: string, color: number, { font = FREDOKA, finish = 'enamel' }: Dress = {}): THREE.Group {
+  const group = new THREE.Group(), made = materialsOf(color, finish);
   for (const layer of Object.keys(LAYERS) as Layer[]) {
-    const mesh = new THREE.Mesh(layerGeometry(ch, layer), layer === 'body' ? bodies[color % bodies.length] : plates[layer]);
+    const mesh = new THREE.Mesh(layerGeometry(ch, layer, font), made[layer]);
     mesh.castShadow = layer === 'navy';
     group.add(mesh);
   }

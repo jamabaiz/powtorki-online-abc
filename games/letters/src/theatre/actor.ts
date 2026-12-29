@@ -1,6 +1,6 @@
 // A letter on the stage: entrance, idle, hit and miss. It leaves with one of the exits.
 import * as THREE from 'three';
-import { PALETTE, makeLetter } from '../letters/letter';
+import { PALETTE, makeLetter, type Dress } from '../letters/letter';
 import { removeFromStage, scene } from './engine.ts';
 import { calm, ease, rand, tween } from './motion.ts';
 import { look } from './scenery.ts';
@@ -21,8 +21,8 @@ export class Actor {
   size = 1;
   private clock = rand(0, 0.4);
   shake = 0;
-  constructor(public ch: string, public color: number, painted = true) {
-    this.letter = makeLetter(ch, color);
+  constructor(public ch: string, public color: number, painted = true, public dress: Dress = {}) {
+    this.letter = makeLetter(ch, color, dress);
     this.letter.position.y = 0.55;
     this.body = this.letter.children[2] as THREE.Mesh;
     this.paint = this.body.material as THREE.Material;
