@@ -25,7 +25,7 @@ test('gallery screenshots at three angles', async ({ page }) => {
 
 test('close-ups of difficult letters', async ({ page }) => {
   await page.evaluate(() => abcLetters.angle(0.45));
-  for (const ch of 'ASRKBGQ') {
+  for (const ch of 'ASRKBGQOPD') {
     await page.keyboard.press(ch);
     await page.waitForTimeout(200);
     await page.screenshot({ path: `screenshots/${ch}.png`, clip: { x: 340, y: 0, width: 600, height: 720 } });

@@ -1,3 +1,4 @@
+import { LAYERS, extrusion, type Layer } from './layers.ts';
 import * as THREE from 'three';
 import { mergeVertices, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import data from './outlines.json';
@@ -12,17 +13,7 @@ export const PALETTE: [light: string, dark: string][] = [
   ['#4cc9ff', '#1560f0'], ['#ff7ad9', '#c9128f'], ['#b48bff', '#6420d8'], ['#3fe0bd', '#00808c'],
 ];
 
-/**
- * A letter is three closed solids pressed into each other like an enamel pin: a navy plate,
- * a white plate and the coloured letter. Their front faces sit at different depths and never
- * coincide, so they neither flicker nor drift apart when the letter turns.
- */
-export const LAYERS = {
-  navy: { back: -0.13, front: -0.05, bevel: 0.012 },
-  white: { back: -0.11, front: -0.01, bevel: 0.012 },
-  body: { back: -0.09, front: 0.13, bevel: 0.035 },
-} as const;
-export type Layer = keyof typeof LAYERS;
+export { LAYERS, type Layer };
 
 const cache = new Map<string, THREE.BufferGeometry>();
 
@@ -37,11 +28,8 @@ export function layerGeometry(ch: string, layer: Layer): THREE.BufferGeometry {
   const key = `${ch}:${layer}`;
   let geometry = cache.get(key);
   if (!geometry) {
-    const { back, front, bevel } = LAYERS[layer];
-    const raw = new THREE.ExtrudeGeometry(outlines[ch]![layer].map(toShape), {
-      depth: front - back - 2 * bevel, bevelEnabled: true, bevelThickness: bevel,
-      bevelSize: bevel, bevelOffset: -bevel, bevelSegments: layer === 'body' ? 6 : 2,
-    });
+    const { back, bevel } = LAYERS[layer];
+    const raw = new THREE.ExtrudeGeometry(outlines[ch]![layer].map(toShape), extrusion(layer));
     raw.translate(0, 0, back + bevel);
     raw.deleteAttribute('uv');
     raw.deleteAttribute('normal');

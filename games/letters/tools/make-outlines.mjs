@@ -3,13 +3,20 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import * as opentype from 'opentype.js';
 import ClipperLib from 'clipper-lib';
-import { ShapePath } from 'three';
+import { ExtrudeGeometry, Path, Shape, ShapePath, Vector2 } from 'three';
+import { extrusion } from '../src/letters/layers.ts';
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-const WHITE = 0.045;
+// The white and the navy line are equally wide, outside and inside.
+const WHITE = 0.04;
 const NAVY = 0.08;
-const WHITE_GAP = 0.01;
-const NAVY_GAP = 0.018;
+// Room for the background inside an opening, next to both outlines. Measured as the radius of the
+// largest circle that fits in the opening of the letter.
+const OPENING = NAVY + 0.05;
+// The opening of A grows most. It also moves up, so the crossbar keeps its thickness.
+const LIFT = { A: 0.045 };
+/** Smallest corner radius of a letter, more than the bevel in letter.ts. */
+const ROUND = 0.042;
 const S = 1e6; // Clipper works on integers
 
 const file = readFileSync(new URL(import.meta.resolve('@fontsource/fredoka/files/fredoka-latin-700-normal.woff')));
@@ -23,6 +30,13 @@ const union = (paths) => {
   c.Execute(ClipType.ctUnion, tree, PolyFillType.pftNonZero, PolyFillType.pftNonZero);
   return JS.PolyTreeToExPolygons(tree);
 };
+const subtract = (paths, cuts) => {
+  const c = new Clipper(), tree = new PolyTree();
+  c.AddPaths(paths, PolyType.ptSubject, true);
+  if (cuts.length) c.AddPaths(cuts, PolyType.ptClip, true);
+  c.Execute(ClipType.ctDifference, tree, PolyFillType.pftNonZero, PolyFillType.pftNonZero);
+  return JS.PolyTreeToExPolygons(tree);
+};
 const grow = (paths, r) => {
   const o = new ClipperOffset(2, 0.0001 * S);
   o.AddPaths(paths, JoinType.jtRound, EndType.etClosedPolygon);
@@ -30,8 +44,32 @@ const grow = (paths, r) => {
   o.Execute(out, r * S);
   return out;
 };
-const clean = (path) => Clipper.CleanPolygon(path, 0.00015 * S);
-const ring = (path) => clean(path).map(({ X, Y }) => [X / S, Y / S]);
+/** Shrinks the shape until nothing is left. */
+const inradius = (path) => {
+  let fits = 0, gone = 0.5;
+  while (gone - fits > 0.0005) {
+    const r = (fits + gone) / 2;
+    if (grow([path], -r).length) fits = r; else gone = r;
+  }
+  return fits;
+};
+const ring = (path, tolerance) => Clipper.CleanPolygon(path, tolerance * S).map(({ X, Y }) => [X / S, Y / S]);
+/**
+ * Clipper polygons -> rings of points. For some sets of points three.js skips a thin triangle and
+ * the solid gets a crack. Then the points are thinned out a little more until every triangle is there.
+ */
+const rings = (shapes, layer) => shapes.map((p) => {
+  for (let tolerance = 0.00015; tolerance < 0.0006; tolerance += 0.00003) {
+    const all = [ring(p.outer, tolerance), ...p.holes.map((h) => ring(h, tolerance))];
+    const shape = new Shape(all[0].map(([x, y]) => new Vector2(x, y)));
+    shape.holes = all.slice(1).map((r) => new Path(r.map(([x, y]) => new Vector2(x, y))));
+    // Two caps, and two triangles for each side of each step from the back to the front.
+    const points = all.flat().length, options = extrusion(layer);
+    const triangles = new ExtrudeGeometry(shape, options).getAttribute('position').count / 3;
+    if (triangles === 2 * (points + 2 * p.holes.length - 2) + 2 * points * (2 * options.bevelSegments + 1)) return all;
+  }
+  throw new Error('This outline cannot be cut into triangles');
+});
 
 const result = {};
 for (const ch of LETTERS) {
@@ -52,29 +90,26 @@ for (const ch of LETTERS) {
     return Clipper.Orientation(p) === ccw ? p : p.reverse();
   };
   const paths = contours.flatMap((c) => [conv(c.shape, true), ...c.holes.map((h) => conv(h, false))]);
-  const body = union(paths);
-  // The outline runs only around the outside. Every opening is cut through both plates, slightly
-  // wider than in the letter, so the background shows through A, B or O with no rim inside.
-  const outers = body.map((p) => p.outer);
-  const positive = (h) => (Clipper.Orientation(h) ? h : [...h].reverse());
-  const holes = body.flatMap((p) => p.holes).map(positive);
-  // In G the outline itself would close the wide bay, so it is opened again. The narrow bays of S
-  // stay outlined: they are too small for both plates, and a cut there would leave a stray notch.
-  const closedBy = (r) => union(grow(outers, r)).flatMap((p) => p.holes).map(positive);
-  const bays = closedBy(NAVY).length ? closedBy(WHITE) : [];
-  const plate = (r, gap) => {
-    const c = new Clipper(), tree = new PolyTree();
-    c.AddPaths(grow(outers, r), PolyType.ptSubject, true);
-    if (holes.length) c.AddPaths(grow(holes, gap), PolyType.ptClip, true);
-    if (bays.length) c.AddPaths(grow(bays, WHITE + gap), PolyType.ptClip, true);
-    c.Execute(ClipType.ctDifference, tree, PolyFillType.pftNonZero, PolyFillType.pftNonZero);
-    return JS.PolyTreeToExPolygons(tree).map((p) => [ring(p.outer), ...p.holes.map(ring)]);
-  };
+  // Small openings are enlarged until the same outline fits inside as outside.
+  const letter = union(paths);
+  const holes = letter.flatMap((p) => p.holes).map((h) => {
+    const hole = Clipper.Orientation(h) ? h : [...h].reverse();
+    const lifted = hole.map(({ X, Y }) => ({ X, Y: Y + (LIFT[ch] ?? 0) * S }));
+    return grow([lifted], Math.max(0, OPENING - inradius(hole)))[0];
+  });
+  const outers = letter.map((p) => p.outer);
+  // The outline closes the bay of G into one more opening. It needs the same room.
+  const closed = holes.length ? [] : union(grow(outers, NAVY)).flatMap((p) => p.holes).map((h) => grow([[...h].reverse()], NAVY)[0]);
+  const opened = subtract(outers, [...holes, ...closed.map((bay) => grow([bay], Math.max(0, OPENING - inradius(bay)))[0])]);
+  // Enlarging an opening sharpens the corners next to it. The bevel needs them round.
+  const flat = (shapes) => shapes.flatMap((p) => [p.outer, ...p.holes]);
+  const body = union(grow(grow(flat(opened), -ROUND), ROUND));
+  const plate = (r, layer) => rings(union(grow(flat(body), r)), layer);
   result[ch] = {
     width: (x1 - x0) * k,
-    body: body.map((p) => [ring(p.outer), ...p.holes.map(ring)]),
-    white: plate(WHITE, WHITE_GAP),
-    navy: plate(NAVY, NAVY_GAP),
+    body: rings(body, 'body'),
+    white: plate(WHITE, 'white'),
+    navy: plate(NAVY, 'navy'),
   };
 }
 writeFileSync(new URL('../src/letters/outlines.json', import.meta.url), JSON.stringify(result));

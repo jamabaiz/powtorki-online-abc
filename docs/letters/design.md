@@ -20,7 +20,7 @@ The new stage is a toy theatre cut from paper:
 
 - Each scene has a sky, a sun or moon and three cut layers, one colour family from light at the back to dark at the front. Real shadows fall between the sheets.
 - The dark **stage strip** in front hides a slot. Letters rise from it and pieces fall behind it, so nothing ever piles up or fades out in mid-air.
-- Letters keep the enamel-pin look approved in stage 1. The outline runs only around the outside, and the scene shows through the openings of letters such as A, B and O. Pictures get the same white and navy outline.
+- Letters keep the enamel-pin look approved in stage 1. The white and navy lines are equally wide and run around the outside and inside every opening, so the scene shows through A, B and O. Small openings are enlarged to make room for them. Pictures get the same white and navy outline.
 
 | Mode | Scene | Colours, back to front |
 |---|---|---|
