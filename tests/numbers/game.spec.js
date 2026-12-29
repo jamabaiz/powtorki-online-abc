@@ -68,6 +68,22 @@ test('the menu shows both games and opens with the last one', async ({ page }) =
   await expect(page.locator('#tabs [data-game=numbers]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#tickets button')).toHaveCount(9);
 });
+test('the game counts and says numbers in the language that is learned', async ({ page }) => {
+  // Keeps the length of everything that is played for longer than a note.
+  await page.addInitScript(() => {
+    window.said = [];
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...when) { if (this.buffer.duration > 0.3) said.push(this.buffer.duration); return start.apply(this, when); };
+  });
+  const loaded = page.waitForResponse((r) => /\.mp3$/.test(r.url()));
+  await open(page, 'count');
+  await loaded;
+  await page.waitForLoadState('networkidle');
+  const { n } = await task(page);
+  await type(page);
+  await skip(page, 12);
+  expect(await page.evaluate(() => said.length)).toBe(n);
+});
 test('all modes uncover the same picture, and it is still there after a reload', async ({ page }) => {
   await open(page, 'digits');
   for (let i = 0; i < 3; i++) { await task(page); await type(page); }

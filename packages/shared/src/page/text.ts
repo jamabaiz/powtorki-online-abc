@@ -13,7 +13,11 @@ const TEXTS = {
     onDevice: 'Ustawienia zostają tylko na tym urządzeniu.', languages: { pl: 'Polski', en: 'Angielski' } satisfies Record<Language, string>,
     keys: 'Klawiatura na ekranie dotykowym', keyOrders: { auto: 'Zależnie od zabawy', abc: 'Alfabetyczna', qwerty: 'QWERTY' } satisfies Record<KeyOrder, string>,
     themes: { pastoral: 'Sielanka', disco: 'Disco', space: 'Kosmos', underwater: 'Podwodny świat' } satisfies Record<Theme, string>, chooseTheme: (name: string) => `Włącz motyw: ${name}`,
+    voices: (source: string, licence: string) => `Czyta głos z komputera, nie żywa osoba. Nagrania powstały w programie ${source}, na licencji ${licence}.`,
     review: 'Pokaż ruch',
   },
 };
 export const common = TEXTS.pl;
+const link = (text: string, address: string) => `<a href="${address}" target="_blank" rel="noopener">${text}</a>`;
+/** The last lines of every page for a parent, as HTML. */
+export const smallPrint = () => `<p class="note">${common.onDevice} ${common.voices(link('Wilga 1.5 (lion-ai)', 'https://huggingface.co/lion-ai/wilga-1.5'), link('CC BY-NC 4.0', 'https://creativecommons.org/licenses/by-nc/4.0/deed.pl'))}</p>`;

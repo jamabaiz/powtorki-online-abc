@@ -8,9 +8,10 @@ import { settings } from '@abc/shared/page/storage.ts';
 import { createVisits } from '@abc/shared/page/visit.ts';
 import { loadPicture, pictureUrl } from '@abc/shared/pictures/index.ts';
 import { frame, play, showScene, sound, under, whenResized, type SceneName } from '@abc/shared/theatre/index.ts';
-import { NUMBERS } from '../core/numbers.ts';
+import { NUMBERS, numbers, voiceOf } from '../core/numbers.ts';
 import { MOST_FOOD, createSession, type Session } from '../core/session.ts';
 import type { Mode } from '../core/tasks.ts';
+import { voices } from '../voice/index.ts';
 import { ALBUM, albums } from './albums.ts';
 import { Feed, boardOf, type Board } from './boards.ts';
 import { choice } from './storage.ts';
@@ -52,13 +53,15 @@ export function startMode(m: Mode) {
   sound.theme = albums.themeOf(ALBUM);
   showScene(SCENE[m], sound.theme);
   later(0.75, () => bring());
+  // Every mode may say any number, and all of them together are small.
+  numbers(0, choice.range === 20 ? 20 : 10).forEach((n) => voices.load(voiceOf(settings.language, n)));
 }
 function next() { session.next(); bring(); }
 function bring() {
   const { task } = session;
   hue += 2;
   if (task.mode === 'feed') { fillPad(pad(task.food)); void loadPicture(task.food); }
-  board = boardOf(task, { later, hue }, choice.pictures);
+  board = boardOf(task, { later, hue, say: (n, wait = 0) => voices.say(voiceOf(settings.language, n), wait), length: (n) => voices.length(voiceOf(settings.language, n)) }, choice.pictures);
   board.fit();
   board.enter();
   open = true;

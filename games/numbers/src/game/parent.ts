@@ -1,7 +1,7 @@
 // The page for the parent: the range of numbers, the sums and the keys.
 import { KEY_ORDERS, type KeyOrder } from '@abc/shared/core/input.ts';
 import { saveSettings, settings } from '@abc/shared/page/storage.ts';
-import { common } from '@abc/shared/page/text.ts';
+import { common, smallPrint } from '@abc/shared/page/text.ts';
 import { OPERATIONS, RANGES, type Choice } from '../core/choices.ts';
 import { choice, saveChoice } from './storage.ts';
 import { ui } from './text.ts';
@@ -17,7 +17,7 @@ function draw() {
     + row('operations', ui.operations, OPERATIONS.map((o) => [o, ui.operationNames[o]]), '')
     + row('pictures', ui.pictures, [[true, ui.picturesOn], [false, ui.picturesOff]], ui.picturesInfo)
     + row('keys', common.keys, KEY_ORDERS.map((o) => [o, common.keyOrders[o]]), ui.keysInfo)
-    + `<p class="note">${common.onDevice}</p>`;
+    + smallPrint();
   refresh();
 }
 function refresh() {

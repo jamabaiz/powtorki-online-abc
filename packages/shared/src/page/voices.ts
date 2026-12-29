@@ -16,6 +16,8 @@ export function createVoices(files: Record<string, string>) {
       // The next task that needs it tries again.
       recording.then((voice) => ready.set(id, voice), () => recordings.delete(id));
     },
+    /** The seconds a recording takes, or 0 while it cannot be heard. */
+    length: (id: string) => (sound.on ? ready.get(id)?.duration ?? 0 : 0),
     /** Says a task and returns the seconds until its end. Without a sound, or a recording that is already here, there is nothing to wait for. */
     say(id: string, wait: number) {
       const voice = ready.get(id);

@@ -13,7 +13,6 @@ const TEXTS = {
     ownWords: 'Własne słowa', ownWord: 'Nowe słowo', ownWordsInfo: 'Na przykład imię dziecka. W zabawie Słowa co trzecie słowo będzie z tej listy.', add: 'Dodaj', remove: (word: string) => `Usuń słowo ${word}`,
     wordError: (max: number) => `Wpisz jedno słowo z samych liter, od 2 do ${max}.`, wordTwice: 'To słowo już jest na liście.',
     keysInfo: { auto: 'W Słowach i Obrazkach układ QWERTY, w pozostałych zabawach alfabetyczny.', abc: 'Alfabetyczna we wszystkich zabawach.', qwerty: 'QWERTY we wszystkich zabawach.' } satisfies Record<KeyOrder, string>,
-    voices: (source: string, licence: string) => `Litery i słowa czyta głos z komputera, nie żywa osoba. Nagrania powstały w programie ${source}, na licencji ${licence}.`,
     miss: 'Pomyłka', celebration: 'Feta', tile: 'Kafelek', picture: 'Cały obrazek', forget: 'Wyczyść album',
     exits: { leap: 'Skok', puzzle: 'Puzzle', confetti: 'Konfetti', balloon: 'Balonik', flip: 'Fikołek' },
   },

@@ -13,9 +13,13 @@ export interface Stage {
   /** Happens only if the child is still in the same mode. */
   later: (wait: number, f: () => void) => void;
   hue: number;
+  /** Says a number after some seconds, and returns the seconds until its end: 0 when it cannot be heard. */
+  say: (n: number, wait?: number) => number;
+  /** The seconds that a number takes. */
+  length: (n: number) => number;
 }
-/** Seconds between two numbers while the game counts aloud. */
-const beatOf = (count: number) => (count > 10 ? 0.26 : 0.42);
+/** More things than these are counted by notes only, because so many words would take too long. */
+const SPOKEN = 10;
 
 /** A task on the stage. */
 export abstract class Board {
@@ -27,6 +31,17 @@ export abstract class Board {
   /** The answer is there, so help stops. */
   protected over = false;
   constructor(protected stage: Stage) {}
+  /** Counts aloud from 1. Each number waits for the last one to end. It returns the seconds until the end. */
+  protected tell(count: number, show: (i: number) => void, wait = 0.3) {
+    const { later, say, length } = this.stage;
+    for (let i = 0; i < count; i++) {
+      later(wait, () => { show(i); play.count(i + 1); if (count <= SPOKEN) say(i + 1); });
+      wait += count > SPOKEN ? 0.26 : max(0.42, length(i + 1) + 0.04);
+    }
+    return wait;
+  }
+  /** Says the number of the task once everything has been counted without words. */
+  protected name(n: number, wait: number) { return max(wait, this.stage.say(n, wait)); }
   /** Fits everything to the screen, at first and after every change of its size. */
   abstract place(area: Area): void;
   fit() { this.place(freeArea()); }
@@ -41,7 +56,8 @@ export abstract class Board {
   /** What a touched thing does. */
   touched(_index: number, _number: number | null) {}
   /** What follows the answer. It returns the seconds until the task may leave. */
-  reward(): number { this.over = true; this.stage.later(0.35, play.done); return 1.1; }
+  reward(): number { this.over = true; this.stage.later(0.35, play.done); return max(1.1, this.name(this.number, 0.45) + 0.2); }
+  protected number = 0;
   /** Marks the place that comes next, and shows what a key did there. */
   await(position: number) { this.answer?.await(position); }
   hit(position: number) { this.answer?.hit(position); }
@@ -55,16 +71,14 @@ export abstract class Board {
     const exit: Exit = exits();
     return max(0.3, ...this.rows.map((r) => r.leave(exit)));
   }
-  /** Numbers things one by one. Aloud after an answer, silently as help. */
-  protected count(things: Thing[], aloud: boolean, wait = 0.3) {
-    const beat = aloud ? beatOf(things.length) : 0.24;
-    if (aloud) this.things.forEach((t) => t.uncount());
-    things.forEach((t, i) => this.stage.later(wait + i * beat, () => {
-      if (this.over && !aloud) return;
-      t.count(i + 1);
-      if (aloud) play.count(i + 1);
-    }));
-    return wait + things.length * beat + 0.75;
+  /** Numbers things one by one, silently, as help. */
+  protected count(things: Thing[], wait = 0.3) { things.forEach((t, i) => this.stage.later(wait + i * 0.24, () => { if (!this.over) t.count(i + 1); })); }
+  /** Numbers them aloud after an answer. */
+  protected countAloud(things: Thing[]) {
+    this.over = true;
+    this.things.forEach((t) => t.uncount());
+    const end = this.tell(things.length, (i) => things[i]!.count(i + 1));
+    return (things.length > SPOKEN || !things.length ? this.name(things.length, end + 0.1) : end) + 0.5;
   }
   update(dt: number) { for (const part of [...this.rows, ...this.things, ...this.papers]) part.update(dt); }
   /** Takes everything away at once. */
@@ -90,13 +104,13 @@ class Digits extends Board {
   /** As many things as the digit says. */
   override reward() {
     this.over = true;
-    this.things.forEach((t, i) => this.stage.later(0.35 + i * 0.3, () => { t.show(); play.count(i + 1); }));
-    return 1.2 + this.things.length * 0.3;
+    return (this.things.length ? this.tell(this.things.length, (i) => this.things[i]!.show()) : this.name(0, 0.3)) + 0.6;
   }
 }
 class Words extends Board {
   constructor(task: TaskOf<'words'>, stage: Stage) {
     super(stage);
+    this.number = task.n;
     this.answer = new Row(cells(task.answer, 'blank'), stage.hue + 2);
     this.rows = [new Row(cells(String(task.n)), stage.hue), this.answer];
   }
@@ -109,6 +123,7 @@ class Words extends Board {
 class Numerals extends Board {
   constructor(task: TaskOf<'numerals'>, stage: Stage) {
     super(stage);
+    this.number = task.n;
     this.answer = new Row(cells(task.answer, 'box'), stage.hue + 3);
     this.rows = [new Row(cells(task.word), stage.hue), this.answer];
     this.things = many(task.n, task.thing);
@@ -151,8 +166,8 @@ class Scattered extends Board {
     if (number === 0) thing.wrong();
     if (number) { thing.count(number); play.count(number); }
   }
-  override help() { this.dimOthers(); this.things.forEach((t) => t.uncount()); this.count(this.right(), false); }
-  override reward() { this.over = true; this.dimOthers(); return this.count(this.right(), true); }
+  override help() { this.dimOthers(); this.things.forEach((t) => t.uncount()); this.count(this.right()); }
+  override reward() { this.dimOthers(); return this.countAloud(this.right()); }
 }
 class Find extends Scattered {
   private sample: Thing;
@@ -179,6 +194,7 @@ class Sums extends Board {
   private groups: Thing[][] = [];
   constructor(private task: TaskOf<'sums'>, stage: Stage, pictures: boolean) {
     super(stage);
+    this.number = task.n;
     const { a, sign, b, answer, thing } = task;
     this.answer = new Row([...cells(String(a)), ...cells(sign), ...cells(String(b)), ...cells('='), ...cells(answer, 'box')], stage.hue);
     this.rows = [this.answer];
@@ -204,8 +220,8 @@ class Sums extends Board {
     let x = middle(band) - ((wide.reduce((a, b) => a + b, 0) + gap * (wide.length - 1)) * step) / 2;
     this.groups.forEach((g, i) => { const w = wide[i]! * step; inRows(g, { ...band, left: x, right: x + w + 0.001 }, 5, step); x += w + gap * step; });
   }
-  override help() { this.count(this.left(), false); }
-  override reward() { if (!this.things.length) return super.reward(); this.over = true; return this.count(this.left(), true); }
+  override help() { this.count(this.left()); }
+  override reward() { return this.things.length ? this.countAloud(this.left()) : super.reward(); }
 }
 export class Feed extends Board {
   private animal: Thing;
@@ -248,13 +264,13 @@ export class Feed extends Board {
   }
   /** What a tap on the tray can hit. */
   override get given() { return this.food; }
-  override help() { this.count(this.food, false, 0); this.wish.jump(); }
+  override help() { this.count(this.food, 0); this.wish.jump(); }
   /** Counts what is there, then shakes its head. */
-  refuse() { const time = this.tell(); this.stage.later(time - 0.4, () => { this.animal.wrong(); play.miss(); }); return time; }
-  private tell() { const beat = beatOf(this.food.length); this.food.forEach((f, i) => this.stage.later(i * beat, () => { f.count(i + 1); play.count(i + 1); })); return this.food.length * beat + 0.6; }
+  refuse() { const time = this.eat() + 0.1; this.stage.later(time, () => { this.animal.wrong(); play.miss(); }); return time + 0.4; }
+  private eat() { return this.tell(this.food.length, (i) => this.food[i]!.count(i + 1), 0); }
   override reward() {
     this.over = true;
-    const time = this.tell();
+    const time = this.eat() + 0.3;
     this.food.forEach((f, i) => f.hide(time + i * 0.05));
     [0, 0.4].forEach((wait) => this.stage.later(time + wait, () => this.animal.jump()));
     this.stage.later(time, play.done);
@@ -270,7 +286,7 @@ class Trains extends Board {
   private rail = cut(polygon([[-21, 0], [21, 0], [21, 0.09], [-21, 0.09]]), '#5b4a7d', 0.03);
   /** For each letter of the answer: its row and its place there. */
   private route: [Row, number][] = [];
-  constructor(task: TaskOf<'train'>, stage: Stage) {
+  constructor(private task: TaskOf<'train'>, stage: Stage) {
     super(stage);
     this.train = createTrain(WAGONS, stage.hue);
     this.rows = numbers(0, WAGONS - 1).map((i) => {
@@ -293,7 +309,13 @@ class Trains extends Board {
   override miss(position: number) { const [row, at] = this.route[position]!; row.miss(at); }
   /** The wagons call one after another, so the order can be heard. */
   override help() { this.rows.forEach((_, i) => this.stage.later(i * 0.4, () => { if (this.over) return; this.train.hop(i); play.count(i + 1); })); }
-  override reward() { this.over = true; this.stage.later(0.3, play.done); return 1; }
+  override reward() {
+    this.over = true;
+    this.stage.later(0.3, play.done);
+    let end = 0.4;
+    for (const gap of this.task.gaps) { const n = this.task.first + gap, from = end; this.stage.later(from, () => { this.train.hop(gap); this.stage.say(n); }); end = from + max(0.3, this.stage.length(n) + 0.1); }
+    return max(1, end + 0.1);
+  }
   override leave() { this.train.depart(); return this.train.clears; }
   override update(dt: number) { super.update(dt); this.train.update(dt); }
   override remove() { super.remove(); this.train.remove(); removeFromStage(this.rail); }
@@ -318,12 +340,12 @@ class Ten extends Board {
   private missing() { return this.things.slice(this.task.filled); }
   override enter() { this.papers.forEach((p) => p.show()); this.things.slice(0, this.task.filled).forEach((t, i) => t.show(0.2 + i * 0.04)); this.rows.forEach((r) => r.enter(0.1)); play.rise(); }
   /** Pale things stand in the empty places, with their numbers. */
-  override help() { this.missing().forEach((t) => { t.dim(); t.show(); }); this.count(this.missing(), false); }
+  override help() { this.missing().forEach((t) => { t.dim(); t.show(); }); this.count(this.missing()); }
   override reward() {
     this.over = true;
-    const beat = beatOf(0);
-    this.missing().forEach((t, i) => this.stage.later(0.35 + i * beat, () => { t.bright(); t.show(); t.count(i + 1); play.count(i + 1); }));
-    return 1.1 + this.missing().length * beat;
+    const missing = this.missing();
+    missing.forEach((t) => t.uncount());
+    return this.tell(missing.length, (i) => { const t = missing[i]!; t.bright(); t.show(); t.count(i + 1); }) + 0.6;
   }
 }
 const moved = (shape: THREE.Shape, x: number, y: number) => polygon(shape.getPoints(8).map((p) => [p.x + x, p.y + y]));

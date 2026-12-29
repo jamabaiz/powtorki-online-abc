@@ -1,8 +1,8 @@
-"""Records what `clips.mjs` lists, on the author's computer. The game only plays the finished files.
+"""Records what `tools/audio/clips.mjs` of a game lists, on the author's computer. The game only plays the finished files.
 
     pip install torch numpy safetensors huggingface_hub faster-whisper        # and ffmpeg
     hf download lion-ai/wilga-1.5 --local-dir wilga-1.5
-    python tools/audio/speak.py --model wilga-1.5 [--language pl]
+    python packages/shared/tools/audio/speak.py --game numbers --model wilga-1.5 [--language pl]
 
 Only clips that are missing or have changed are recorded. Words are checked with speech recognition, which gets up to
 four readings of each. The doubtful ones are listed at the end: listen to them, and to all letters and syllables.
@@ -13,7 +13,6 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE.parents[1] / "src/voice"
 VOICES = {"pl": "tomasz", "en": "man_young"}
 SPEED = 0.85
 READINGS = 4
@@ -21,8 +20,11 @@ RATE = 24000
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--model", required=True, help="the folder with Wilga 1.5")
+parser.add_argument("--game", required=True, help="the name of its folder in games/")
 parser.add_argument("--language", choices=VOICES)
 options = parser.parse_args()
+GAME = HERE.parents[3] / "games" / options.game
+OUT = GAME / "src/voice"
 sys.path.insert(0, options.model)
 from wilga15 import Wilga
 from wilga15.frontend import BOS, EOS, Phonemes
@@ -60,7 +62,7 @@ def trim(audio):
     return cut * min(0.16 / loud, 0.95 / np.abs(cut).max())
 
 
-clips = json.loads(subprocess.run(["node", "--experimental-strip-types", "--no-warnings", HERE / "clips.mjs", "--json"], capture_output=True, check=True, text=True).stdout)
+clips = json.loads(subprocess.run(["node", "--experimental-strip-types", "--no-warnings", GAME / "tools/audio/clips.mjs", "--json"], capture_output=True, check=True, text=True).stdout)
 ears, doubtful = None, []
 for language in [options.language] if options.language else VOICES:
     file = OUT / f"{language}.json"
@@ -82,7 +84,7 @@ for language in [options.language] if options.language else VOICES:
             heard = "".join(part.text for part in ears.transcribe(sound, language=language, beam_size=3, without_timestamps=True)[0]).strip()
             if seed == 0:
                 first = audio, heard
-            if plain(heard) == plain(clip["text"]):
+            if plain(heard) in (plain(clip["text"]), clip.get("digits")):
                 break
         else:
             audio, heard = first
