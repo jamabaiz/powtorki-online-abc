@@ -40,3 +40,23 @@ test('without a finished picture balloons stay pastoral', async ({ page }) => {
   await page.waitForTimeout(3000);
   expect(await theme(page)).toBeUndefined();
 });
+test('balloons bring different fonts and materials', async ({ page }) => {
+  await open(page, 0);
+  const seen = new Set();
+  await expect.poll(async () => { await pop(page, 1); for (const d of await page.evaluate(() => prototype.dresses())) seen.add(d); return new Set([...seen].map((d) => d.split(' ')[0])).size; }).toBe(4);
+  expect(new Set([...seen].map((d) => d.split(' ')[1])).size).toBeGreaterThan(3);
+});
+test('balloons work without the extra fonts', async ({ page }) => {
+  await page.route(/(block|plump|slab)-.*\.js/, (route) => route.abort());
+  await open(page, 0);
+  await pop(page, 3);
+  expect(new Set((await page.evaluate(() => prototype.dresses())).map((d) => d.split(' ')[0]))).toEqual(new Set(['fredoka']));
+});
+test('the extra fonts load only for balloons', async ({ page }) => {
+  const files = [];
+  page.on('request', (r) => files.push(r.url()));
+  await page.goto('/');
+  await page.locator('#tickets [data-mode=words]').click();
+  await page.waitForFunction(() => prototype.wanted());
+  expect(files.filter((f) => /(block|plump|slab)-/.test(f))).toEqual([]);
+});

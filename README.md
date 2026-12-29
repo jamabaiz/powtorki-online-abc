@@ -35,4 +35,4 @@ Create `games/<name>` and, for its tests, `tests/<name>`. When a second game nee
 
 ## Licences
 
-Code: [MIT](LICENSE). The letter shapes in `games/letters/src/letters/outlines.json` come from the Fredoka font and are under the [SIL OFL 1.1](games/letters/src/letters/OFL.txt).
+Code: [MIT](LICENSE). The letter shapes in `games/letters/src/letters/outlines.json` come from the Fredoka font and are under the [SIL OFL 1.1](games/letters/src/letters/OFL.txt). The extra shapes for balloons come from three more fonts under [the same licence](games/letters/src/letters/shapes/OFL.txt).

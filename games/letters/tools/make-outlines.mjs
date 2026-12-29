@@ -10,7 +10,6 @@ const FONTS = [
   { file: 'outlines', font: 'fredoka', weight: 700, curve: 20 },
   { file: 'shapes/block', font: 'bungee', weight: 400, curve: 8, digits: 4 },
   { file: 'shapes/plump', font: 'chango', weight: 400, curve: 8, digits: 4 },
-  { file: 'shapes/slanted', font: 'shrikhand', weight: 400, curve: 8, digits: 4 },
   { file: 'shapes/slab', font: 'alfa-slab-one', weight: 400, curve: 8, digits: 4 },
 ];
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
