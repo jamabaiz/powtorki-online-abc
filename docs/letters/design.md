@@ -99,12 +99,10 @@ Every theme keeps the landscape of the mode and changes the rest:
 | Comes with | the start | 1st picture | 2nd picture | 3rd picture |
 | Scenery | paper scene by day | after dark, neon edges, mirror ball, drifting lights | stars, ringed planet, moon, a passing rocket | light from the surface, bubbles, fish, seaweed, sand |
 | Awaited letter | one small hop | two dance steps | floats up slowly | sways like seaweed |
-| Letters in the balloon mode | sway on balloons | sway faster | drift slowly and far | float in bubbles |
 | Scraps | fall | fall, neon colours join in | drift down slowly | rise like bubbles |
 | Sound | short soft notes | synthesiser with a soft beat | long notes with an echo | bubbling notes |
 
 - **A theme is not a mode.** It changes no rules and closes nothing.
-- **Balloons borrow themes.** They have no pictures, so at each celebration they move on to the next theme the child has unlocked in any other mode. Without one they stay pastoral.
 - **The child can go back.** The album lists the unlocked themes of each mode.
 - **Calm on the eyes.** Lights only drift and change colour slowly, nothing flashes. With `prefers-reduced-motion` they stand still.
 - **The letter stays the star.** Letters keep their colours, light and outline in every theme.
