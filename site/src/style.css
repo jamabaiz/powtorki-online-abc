@@ -139,7 +139,7 @@ body:not(.in-menu) #review { top: 200px; }
 .themes [aria-pressed=true] { box-shadow: 0 0 0 4px var(--ink); }
 .picture.empty { background: #ffffff59; border-color: #ffffff80; box-shadow: none; }
 @media (max-width: 700px) {
-  #goal { width: 116px; } #goal .dots { gap: 3px; margin-top: 6px; } #goal .dots i { width: 8px; height: 8px; } #goal.stow { transform: translate(calc(100vw - 200px), 14px) scale(.15); }
+  #goal { width: min(116px, 29vw); } #goal .dots { gap: 3px; margin-top: 6px; } #goal .dots i { width: 8px; height: 8px; } #goal.stow { transform: translate(calc(100vw - 200px), 14px) scale(.15); }
   #tickets button, #tickets.many button { width: min(28vw, 17vh); } #tickets .art, #tickets.many .art { font-size: min(8.4vw, 5vh); }
   #tabs { top: calc(84px + var(--t)); }
   #progress { top: calc(80px + var(--t)); } #review { top: auto; bottom: 27vh; } body:not(.in-menu) #review { top: 134px; bottom: auto; } .in-menu #review { display: none; }

@@ -13,7 +13,7 @@ import { offerMarks, showKeys } from '@abc/shared/page/keys.ts';
 import { settings } from '@abc/shared/page/storage.ts';
 import { createVisits } from '@abc/shared/page/visit.ts';
 import { loadPicture } from '@abc/shared/pictures/index.ts';
-import { Actor, CLEARS, EXITS, EXIT_NAMES, LoadedTrain, addToStage, after, burst, colorsOf, cut, ease, frame, lineUp, look, lying, onPhone, paperBalloon, paperBubble, play, polygon, removeFromStage, showScene, sound, standing, sticker, tween, view, whenResized, type Exit } from '@abc/shared/theatre/index.ts';
+import { Actor, CLEARS, EXITS, EXIT_NAMES, LoadedTrain, addToStage, after, burst, colorsOf, cut, ease, evenWidths, frame, lineUp, look, lying, onPhone, paperBalloon, paperBubble, play, polygon, removeFromStage, showScene, sound, standing, sticker, tween, view, whenResized, type Exit } from '@abc/shared/theatre/index.ts';
 import type { Mode } from '../core/languages.ts';
 import { createSession, type Session } from '../core/session.ts';
 import { letterId, tasks } from '../core/tasks.ts';
@@ -42,17 +42,19 @@ export const targets = () => (mode === 'balloons' ? floating.map((f) => f.actor.
 const wanted = () => (mode === 'balloons' ? floating[0]?.actor.ch : round || train ? session.wanted : null) ?? null;
 
 // ---------- layout ----------
-function layout(text: string, picture: boolean) {
+/** The width of the line under a hidden letter, for a letter of size 1. */
+const PEG = 0.7;
+function layout(text: string, picture: boolean, hidden: boolean) {
   const small = onPhone(), single = text.length === 1;
   const height = single ? (standing.matches ? 2.4 : small ? 3.2 : 4.1) : picture ? (lying.matches ? 1.7 : 2.3) : small ? 2.9 : 3.6;
-  return lineUp(text, height, view.w * (small && text.length < 3 ? 0.74 : 0.88));
+  return lineUp(text, height, view.w * (small && text.length < 3 ? 0.74 : 0.88), hidden ? evenWidths(text, PEG) : undefined);
 }
 function place() {
   train?.place(heightOf(freeArea()) * 0.42);
   if (!round) return;
-  const { size, feet, head, xs } = layout(round.actors.map((a) => a.ch).join(''), !!round.picture);
+  const { size, feet, head, xs } = layout(round.actors.map((a) => a.ch).join(''), !!round.picture, mode === 'pictures');
   round.actors.forEach((a, i) => a.place(xs[i]!, feet, size));
-  round.pegs.forEach((p, i) => { p.position.set(xs[i]!, feet + 0.12, 0); p.scale.set(size * 0.5, size * 0.5, 1); });
+  round.pegs.forEach((p, i) => { p.position.set(xs[i]!, feet + 0.12, 0); p.scale.set(size * PEG, size * PEG, 1); });
   round.picture?.position.set(0, head + 0.4 + round.tall / 2, 0);
 }
 whenResized(place);
@@ -101,7 +103,7 @@ function next() {
   const tall = lying.matches ? 2.1 : 3.1;
   const actors = [...task.text].map((ch, i) => new Actor(ch, hue + i, single || hidden));
   round = { id: task.id, actors, tall, pegs: [], picture: task.picture ? sticker(task.picture, tall) : undefined };
-  if (hidden) round.pegs = actors.map(() => { const p = cut(polygon([[-0.7, -0.1], [0.7, -0.1], [0.7, 0.1], [-0.7, 0.1]]), '#ffffff', 0.04); addToStage(p); return p; });
+  if (hidden) round.pegs = actors.map(() => { const p = cut(polygon([[-0.5, -0.07], [0.5, -0.07], [0.5, 0.07], [-0.5, 0.07]]), '#ffffff', 0.04); addToStage(p); return p; });
   place();
   if (round.picture) { const p = round.picture; p.scale.setScalar(0.001); tween(0.45, (k) => p.scale.setScalar(Math.max(0.001, ease.back(k))), undefined, 0.1); }
   if (!hidden) actors.forEach((a, i) => a.enter(i * 0.07, i ? 'resting' : 'waiting'));
