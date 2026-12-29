@@ -255,6 +255,8 @@ $('#home').addEventListener('click', menu);
 $('#sound').addEventListener('click', () => { sound.on = !sound.on; $('#sound').setAttribute('aria-pressed', String(sound.on)); });
 
 // ---------- review panel (prototype only) ----------
+// Visitors do not see it. It opens at the address with ?review at the end.
+$('#review').hidden = !new URLSearchParams(location.search).has('review');
 const demos: Record<string, () => void> = {
   [ui.miss]: () => demo((a) => a.miss()),
   ...Object.fromEntries(EXIT_NAMES.map((n) => [ui.exits[n], () => demo((a) => leave(a, n), CLEARS[n])])),
