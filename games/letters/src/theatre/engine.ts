@@ -47,7 +47,7 @@ const DISTANCE = 14;
 let distance = DISTANCE;
 let raised = 0;
 /** Lifts the picture so that the letters stand above `share` of the screen, counted from its lower edge. */
-export function lift(share: number) { raised = share && Math.min(1.35, Math.max(0, share * view.h + 0.12 - (GROUND + view.h / 2))); }
+export function lift(share: number) { raised = share && Math.min(2, Math.max(0, share * view.h + 0.12 - (GROUND + view.h / 2))); }
 /** The only camera move: a slow, slight zoom. Short tasks bring it closer, long ones take it back. */
 export function frame(letters?: number) { distance = calm || !letters ? DISTANCE : DISTANCE - 0.9 + Math.min(6, letters - 1) * 0.28; }
 /** Where a point of the stage lands on screen: -1 is the left edge, 1 the right. */

@@ -23,6 +23,18 @@ function note(freq: number, to: number, time: number, type: OscillatorType, volu
   o.connect(g).connect(ctx.destination);
   o.start(t); o.stop(t + time);
 }
+let speaking: { source: AudioBufferSourceNode; gain: GainNode } | undefined;
+/** Plays a recording after `wait` seconds. One voice speaks at a time, so a quick child hears the newest one. */
+export function speak(voice: AudioBuffer, wait = 0) {
+  if (!sound.on || !ctx) return;
+  const t = ctx.currentTime;
+  if (speaking) { speaking.gain.gain.setTargetAtTime(0, t, 0.02); speaking.source.stop(t + 0.1); }
+  const source = ctx.createBufferSource(), gain = ctx.createGain();
+  source.buffer = voice;
+  source.connect(gain).connect(ctx.destination);
+  source.start(t + wait);
+  speaking = { source, gain };
+}
 const SCALE = [523, 587, 659, 784, 880, 1047, 1175];
 export const play = {
   /** Browsers allow audio only after a key or a click. */

@@ -56,24 +56,37 @@ test.describe('a phone', () => {
     await page.goBack();
     await expect(page).toHaveURL(/gallery/);
   });
-  for (const [width, height] of [[915, 412], [667, 375], [568, 320], [390, 844], [360, 640]]) test(`keys fit a finger and stay below the letters at ${width} x ${height}`, async ({ page }) => {
+  const SIZES = [[915, 412], [667, 375], [568, 320], [390, 844], [360, 640]];
+  for (const [mode, width, height] of [...SIZES.map((size) => ['letters', ...size]), ['words', 667, 375], ['words', 360, 640]]) test(`${mode}: keys fit a finger and stay below the letters at ${width} x ${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto('/?review');
-    await page.locator('#tickets [data-mode=words]').click();
+    await page.locator(`#tickets [data-mode=${mode}]`).click();
     await page.waitForFunction(() => game.wanted());
     await expect(page.locator('#keys')).toHaveClass('on');
     await page.locator('#keys').evaluate((keys) => Promise.all(keys.getAnimations().map((a) => a.finished)));
     const boxes = await page.locator('#keys button').evaluateAll((keys) => keys.map((k) => ({ ch: k.dataset.ch, ...k.getBoundingClientRect().toJSON() })));
     expect(boxes).toHaveLength(26);
-    expect(Math.min(...boxes.map((b) => b.width))).toBeGreaterThan(36);
+    // QWERTY needs ten keys in a row, like the keyboard of the phone itself.
+    expect(Math.min(...boxes.map((b) => b.width))).toBeGreaterThan(mode === 'words' ? 30 : 36);
     expect(Math.min(...boxes.map((b) => b.height))).toBeGreaterThanOrEqual(44);
-    expect(Math.max(...boxes.map((b) => b.bottom))).toBeLessThanOrEqual(height);
+    // The keys have room around them: no letter touches the first row, and the last one stays clear of the edge of the phone.
+    expect(Math.max(...boxes.map((b) => b.bottom))).toBeLessThanOrEqual(height - 12);
+    expect(Math.min(...boxes.map((b) => b.top)) - (await page.locator('#keys').boundingBox()).y).toBeGreaterThanOrEqual(10);
     expect(Math.min(...boxes.map((b) => b.left))).toBeGreaterThanOrEqual(0);
     expect(Math.max(...boxes.map((b) => b.right))).toBeLessThanOrEqual(width);
-    // A child who learns the alphabet finds the letters in its order.
-    expect(boxes.sort((a, b) => a.top - b.top || a.left - b.left).map((b) => b.ch).join('')).toBe('ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+    // A child who learns the alphabet finds the letters in its order. Words are written on a usual keyboard.
+    expect(boxes.sort((a, b) => a.top - b.top || a.left - b.left).map((b) => b.ch).join('')).toBe(mode === 'words' ? 'QWERTYUIOPASDFGHJKLZXCVBNM' : 'ABCDEFGHIJKLMNOPQRSTUVWXYZ');
     const top = boxes[0].top / height;
     await expect.poll(() => page.evaluate(() => game.ground())).toBeLessThan(top);
-    await page.screenshot({ path: `screenshots/phone-${width}.png` });
+    await page.screenshot({ path: `screenshots/phone-${mode}-${width}.png` });
+  });
+  test('a single letter leaves most of the screen free', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/?review');
+    await page.locator('#tickets [data-mode=letters]').click();
+    await page.waitForFunction(() => game.wanted());
+    const { left, right } = await page.evaluate(() => game.edges());
+    // The whole width of the screen is 2.
+    expect(right - left).toBeLessThan(1.5);
   });
 });

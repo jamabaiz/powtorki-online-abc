@@ -18,6 +18,7 @@ Planned work is in the [issues](https://github.com/jamabaiz/powtorki-online-abc/
 
 This opens the game. Add `?review` to the address for a panel that replays each motion. At `/gallery.html` a key enlarges its letter, and Esc shows all letters again.
 `npm run outlines -w @abc/letters` rebuilds the letter shapes from the Fredoka font. `npm run pictures -w @abc/letters` copies the pictures again, after a new emoji was added or another set chosen.
+`games/letters/tools/audio/speak.py` records new or changed letters, syllables and words. It needs Python and a speech model, and the file says how to set them up. Listen to every new recording before you commit it.
 
 ## Test
 
@@ -76,8 +77,10 @@ Everything in the repository is in English: files, code, branches, commits, issu
 | **album**, **tile** | The finished pictures of a mode, and a piece of paper that hides a part of one |
 | **celebration** | The show after a finished picture. In free play, after every tenth task |
 | **theme** | How a mode looks, moves and sounds: `pastoral`, `disco`, `space`, `underwater` |
-| **voice beat** | The pause after a finished word, where its recording will play |
+| **voice beat** | The pause after a finished word, where its recording plays |
 
 ## Licences
 
 Code: [MIT](LICENSE). The letter shapes in `games/letters/src/letters/outlines.json` come from the Fredoka font and are under the [SIL OFL 1.1](games/letters/src/letters/OFL.txt). The extra shapes for balloons come from three more fonts under [the same licence](games/letters/src/letters/shapes/OFL.txt). The pictures come from [Noto Emoji](https://github.com/googlefonts/noto-emoji) by Google, under [Apache 2.0](games/letters/src/pictures/LICENSE.txt).
+
+The recordings in `games/letters/src/voice` are synthetic speech made with [Wilga 1.5](https://huggingface.co/lion-ai/wilga-1.5) by lion-ai. They are under [CC BY-NC 4.0](games/letters/src/voice/LICENSE.txt), so they may not be used commercially.

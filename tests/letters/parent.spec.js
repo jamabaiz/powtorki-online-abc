@@ -88,6 +88,16 @@ test.describe('on a phone', () => {
   }, type);
   const solved = (page) => page.evaluate(() => game.solved());
 
+  test('the chosen order of the keys holds in every mode', async ({ page }) => {
+    await page.goto('/?review');
+    await openParent(page);
+    await page.locator('[data-keys=qwerty]').click();
+    await expect(page.locator('[data-keys=qwerty]')).toHaveAttribute('aria-pressed', 'true');
+    await page.screenshot({ path: 'screenshots/parent-keys.png' });
+    await page.reload();
+    await page.locator('#tickets [data-mode=letters]').click();
+    await expect(page.locator('#keys')).toHaveAttribute('data-order', 'qwerty');
+  });
   test('a long press on A types Ą', async ({ page }) => {
     await choose(page, { letters: ['Ą'] });
     await page.goto('/?review');

@@ -1,10 +1,11 @@
 // The screen for the parent: which letters are in play, and own words. It opens from the menu only
 // after a long press, so a child does not get there by accident.
 import { MAX_OWN_WORD, readWord, type Choice } from '../core/choices.ts';
+import { KEY_ORDERS, type KeyOrder } from '../core/input.ts';
 import { LANGUAGES, PACKS, type Language } from '../core/languages.ts';
 import { syllablesInPlay } from '../core/tasks.ts';
 import { flatLetter } from '../letters/flat.ts';
-import { choiceFor, saveChoice, settings } from './storage.ts';
+import { choiceFor, saveChoice, saveSettings, settings } from './storage.ts';
 import { ui } from './text.ts';
 
 const HOLD = 2000;
@@ -42,9 +43,13 @@ function draw() {
     <section><h3>${ui.ownWords}</h3><p>${ui.ownWordsInfo}</p>
       <form novalidate><input name="word" aria-label="${ui.ownWord}" placeholder="${ui.ownWord}" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" /><button>${ui.add}</button></form>
       <p id="word-error" role="alert"></p><ul></ul></section>
-    <p class="note">${ui.onDevice}</p>`;
+    <section><h3>${ui.keys}</h3>
+      <div class="row" role="group" aria-label="${ui.keys}">${KEY_ORDERS.map((order) => `<button type="button" data-keys="${order}">${ui.keyOrders[order]}</button>`).join('')}</div>
+      <p id="keys-info" aria-live="polite"></p></section>
+    <p class="note">${ui.onDevice} ${ui.voices(link('Wilga 1.5 (lion-ai)', 'https://huggingface.co/lion-ai/wilga-1.5'), link('CC BY-NC 4.0', 'https://creativecommons.org/licenses/by-nc/4.0/deed.pl'))}</p>`;
   refresh();
 }
+const link = (text: string, address: string) => `<a href="${address}" target="_blank" rel="noopener">${text}</a>`;
 /** Whether the language has letters beyond those a child starts with. */
 const marked = () => PACKS[language].letters.length > PACKS[language].alphabet.length;
 /** Shows the choice without drawing the page again, so the focus stays where it is. */
@@ -52,6 +57,8 @@ function refresh() {
   const choice = choiceFor(language), { alphabet, syllables } = PACKS[language], shown = choice.letters.length || none ? choice.letters : alphabet;
   page.querySelectorAll<HTMLElement>('[data-language]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.language === language)));
   page.querySelectorAll<HTMLElement>('[data-letter]').forEach((b) => b.setAttribute('aria-pressed', String(shown.includes(b.dataset.letter!))));
+  page.querySelectorAll<HTMLElement>('[data-keys]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.keys === settings.keys)));
+  page.querySelector('#keys-info')!.textContent = ui.keysInfo[settings.keys];
   const info = [shown.length ? ui.lettersInfo : ui.lettersNone];
   if (syllables.length && shown.length) { const now = syllablesInPlay(language, choice); info.push(now === syllables ? ui.syllablesAll : ui.syllablesFrom(now.length)); }
   if (marked()) info.push(ui.marksInfo);
@@ -70,10 +77,11 @@ function choose(letters: readonly string[]) {
 }
 
 page.addEventListener('click', (e) => {
-  const b = (e.target as HTMLElement).closest('button'), { language: other, letter, set, remove } = b?.dataset ?? {};
+  const b = (e.target as HTMLElement).closest('button'), { language: other, letter, set, remove, keys } = b?.dataset ?? {};
   const { alphabet, letters: all } = PACKS[language], choice = choiceFor(language);
   if (other) { language = other as Language; none = false; draw(); page.querySelector<HTMLElement>(`[data-language=${other}]`)!.focus(); }
   if (letter) { const now = choice.letters.length || none ? choice.letters : alphabet; choose(now.includes(letter) ? now.filter((ch) => ch !== letter) : [...now, letter]); }
+  if (keys) { settings.keys = keys as KeyOrder; saveSettings(); refresh(); }
   if (set) choose(set === 'all' ? all : set === 'start' ? alphabet : []);
   if (remove) { change({ words: choice.words.filter((word) => word !== remove) }); page.querySelector('input')!.focus(); }
 });

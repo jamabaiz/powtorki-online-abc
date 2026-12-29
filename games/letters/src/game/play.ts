@@ -11,18 +11,19 @@ import { FIRST_THEME, nextTheme, type Theme } from '../core/themes.ts';
 import { fetchFonts, fontNamed } from '../letters/fonts.ts';
 import { letterReach, letterWidth } from '../letters/letter';
 import { loadPicture } from '../pictures/index.ts';
-import { Actor, CLEARS, EXITS, EXIT_NAMES, GROUND, addToStage, after, burst, celebrate, colorsOf, cut, ease, frame, look, paperBalloon, paperBubble, play, polygon, removeFromStage, showScene, sound, start, sticker, tween, view, whenResized, type Exit } from '../theatre/index.ts';
+import { Actor, CLEARS, EXITS, EXIT_NAMES, GROUND, addToStage, after, burst, celebrate, colorsOf, cut, ease, frame, look, paperBalloon, paperBubble, play, polygon, removeFromStage, showScene, sound, speak, start, sticker, tween, view, whenResized, type Exit } from '../theatre/index.ts';
 import { chooseTheme, dropTile, openAlbum, present, save, showGoal, stow, themeFrom, themeOf } from './album.ts';
 import { offerMarks, showKeys } from './keys.ts';
 import { choiceFor, settings } from './storage.ts';
+import { loadVoice, voiceOf } from '../voice/index.ts';
 
 let mode: Mode | null = null;
 let session: Session;
 let album: Album | null = null;
 /** The task on the stage, or null while one leaves and the next one is on its way. */
-let round: { actors: Actor[]; picture?: THREE.Mesh; pegs: THREE.Mesh[] } | null = null;
+let round: { id: string; actors: Actor[]; picture?: THREE.Mesh; tall: number; pegs: THREE.Mesh[] } | null = null;
 let titles: Actor[] = [];
-let floating: { actor: Actor; balloon: THREE.Group; slot: number; phase: number; age: number }[] = [];
+let floating: { id: string; actor: Actor; balloon: THREE.Group; slot: number; phase: number; age: number }[] = [];
 /** Letters of a finished word that still bounce before they leave. */
 let finishing: Actor[] = [];
 let solved = 0, hue = 0, visit = 0;
@@ -35,12 +36,17 @@ export const targets = () => (mode === 'balloons' ? floating.map((f) => f.actor.
 const wanted = () => (mode === 'balloons' ? floating[0]?.actor.ch : round && session.wanted) ?? null;
 
 // ---------- layout ----------
+/** On a phone the letters are close to the eyes, so they need less of the screen. The same sizes as in style.css. */
+const lying = matchMedia('(max-height: 480px) and (orientation: landscape)');
+const standing = matchMedia('(max-width: 600px) and (orientation: portrait)');
 function layout(text: string, picture: boolean) {
   const widths = [...text].map((ch) => letterWidth(ch)), gap = 0.24;
   const total = widths.reduce((a, b) => a + b, 0) + gap * (text.length - 1);
   const reach = [...text].map((ch) => letterReach(ch)), above = Math.max(...reach.map((r) => r.above)), below = Math.max(...reach.map((r) => r.below));
   // With its marks a letter is as tall as a plain one, so it stays clear of the buttons and of the picture.
-  const size = Math.min((text.length === 1 ? 4.1 : picture ? 2.3 : 3.6) / (1 + above + below), (view.w * 0.88) / (total + 0.1));
+  const small = lying.matches || standing.matches, single = text.length === 1;
+  const height = single ? (standing.matches ? 2.4 : small ? 3.2 : 4.1) : picture ? (lying.matches ? 1.7 : 2.3) : small ? 2.9 : 3.6;
+  const size = Math.min(height / (1 + above + below), (view.w * (small && text.length < 3 ? 0.74 : 0.88)) / (total + 0.1));
   let x = (-total * size) / 2;
   // The tail of Ą would hide behind the strip, so the whole word stands higher.
   return { size, feet: GROUND + below * size, head: GROUND + (1 + above + below) * size, xs: widths.map((w) => { const c = x + (w * size) / 2; x += (w + gap) * size; return c; }) };
@@ -51,7 +57,7 @@ function place() {
   const { size, feet, head, xs } = layout(round.actors.map((a) => a.ch).join(''), !!round.picture);
   round.actors.forEach((a, i) => a.place(xs[i]!, feet, size));
   round.pegs.forEach((p, i) => { p.position.set(xs[i]!, feet + 0.12, 0); p.scale.set(size * 0.5, size * 0.5, 1); });
-  round.picture?.position.set(0, head + 1.95, 0);
+  round.picture?.position.set(0, head + 0.4 + round.tall / 2, 0);
 }
 whenResized(place);
 
@@ -94,14 +100,18 @@ export function startMode(m: Mode) {
   sound.theme = theme;
   showScene(m, theme);
   if (m === 'balloons') { fetchFonts(); sendUp(0.7); } else later(0.75, next);
+  // A mode has about 200 KB of recordings. A quick child would be ahead of one that loads with its task.
+  all.forEach((t) => loadVoice(t.id));
   // The other pictures load while the child is busy with the first.
   if (m === 'words' || m === 'pictures') later(2, () => all.forEach((t) => t.picture && void loadPicture(t.picture).catch(() => {})));
 }
 function next() {
   const task = session.wanted ? session.tasks[0]! : session.next(), hidden = mode === 'pictures', single = task.text.length === 1;
   hue++;
+  loadVoice(task.id);
+  const tall = lying.matches ? 2.1 : 3.1;
   const actors = [...task.text].map((ch, i) => new Actor(ch, hue + i, single || hidden));
-  round = { actors, pegs: [], picture: task.picture ? sticker(task.picture, 3.1) : undefined };
+  round = { id: task.id, actors, tall, pegs: [], picture: task.picture ? sticker(task.picture, tall) : undefined };
   if (hidden) round.pegs = actors.map(() => { const p = cut(polygon([[-0.7, -0.1], [0.7, -0.1], [0.7, 0.1], [-0.7, 0.1]]), '#ffffff', 0.04); addToStage(p); return p; });
   place();
   if (round.picture) { const p = round.picture; p.scale.setScalar(0.001); tween(0.45, (k) => p.scale.setScalar(Math.max(0.001, ease.back(k))), undefined, 0.1); }
@@ -117,8 +127,8 @@ function finish() {
   const step = count(), word = r.actors.length > 1;
   finishing.push(...r.actors);
   if (word) play.done();
-  // The voice beat: the recorded word will play here.
-  const beat = r.picture ? 1.25 : word ? 0.7 : 0.12;
+  // The voice beat: the letters stay until the recording has said them.
+  const beat = Math.max(r.picture ? 1.25 : word ? 0.7 : 0.12, say(r.id, word ? 0.35 : 0.1));
   if (word) r.actors.forEach((a, i) => { const y = a.home.y; tween(0.42, (k) => { a.home.y = y + Math.sin(k * Math.PI) * 0.35; }, () => { a.home.y = y; }, 0.3 + i * 0.06); });
   if (r.picture) { const p = r.picture; tween(0.5, (k) => { p.scale.setScalar(1 + Math.sin(k * Math.PI) * 0.16); p.rotation.z = Math.sin(k * Math.PI * 2) * 0.07; }, undefined, 0.3); }
   const exit = exits();
@@ -134,6 +144,13 @@ function finish() {
     if (step.celebration) later(beat + 0.2, party);
     later(step.celebration ? beat + 1.8 : gone, next);
   }
+}
+/** Says a task and returns the seconds until its end. Without a sound there is nothing to wait for. */
+function say(id: string, wait: number) {
+  const voice = voiceOf(id);
+  if (!voice || !sound.on) return 0;
+  speak(voice, wait);
+  return wait + voice.duration;
 }
 function leave(a: Actor, exit: Exit) { lastExit = exit; a.mood = 'away'; finishing = finishing.filter((b) => b !== a); EXITS[exit](a); }
 
@@ -199,7 +216,8 @@ function floatUp(slot: number, wait: number, again = false) {
   const mine = wave;
   later(wait, () => {
     if (mine !== wave) return;
-    const { text: ch } = again ? session.next(slot) : session.tasks[slot]!;
+    const { id, text: ch } = again ? session.next(slot) : session.tasks[slot]!;
+    loadVoice(id);
     const size = Math.min(1.35, view.w / 5 / 1.9), { balloons } = look(), dress = { font: fontNamed(balloons.font), finish: balloons.finish }, actor = new Actor(ch, hue++, true, dress);
     // A wide letter is made smaller, so it stays inside its balloon.
     const letterSize = size * Math.min(1, 1.1 / letterWidth(ch, dress.font));
@@ -209,7 +227,7 @@ function floatUp(slot: number, wait: number, again = false) {
     actor.place(0, -7, letterSize);
     actor.root.visible = true;
     actor.mood = 'resting';
-    floating.push({ actor, balloon, slot, phase: Math.random() * 6, age: 0 });
+    floating.push({ id, actor, balloon, slot, phase: Math.random() * 6, age: 0 });
     keyboard();
   });
 }
@@ -238,6 +256,7 @@ function pop(f: (typeof floating)[number]) {
   floating.splice(floating.indexOf(f), 1);
   removeFromStage(f.balloon);
   burst(f.actor.center(), 20, [...colorsOf(hue), '#ffffff'], 8, 0.6, 1);
+  say(f.id, 0.1);
   const { exit } = look().balloons;
   leave(f.actor, exit);
   solved++;
@@ -274,7 +293,7 @@ function keyboard() {
   const want = wanted();
   helping = !!want && session.hint;
   if (helping && mode === 'pictures') reveal();
-  showKeys(!!mode, want, helping);
+  showKeys(mode, want, helping);
 }
 
 export function startStage() {

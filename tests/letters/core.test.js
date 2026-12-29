@@ -5,7 +5,7 @@ import { PICTURE_SIZES, TASKS_PER_CELEBRATION, createAlbum, readAlbums, writeAlb
 import { MAX_OWN_WORD, readChoices, readWord, writeChoices } from '../../games/letters/src/core/choices.ts';
 import { CONCEPTS, MAX_WORD_LENGTH } from '../../games/letters/src/core/concepts.ts';
 import { deck } from '../../games/letters/src/core/deck.ts';
-import { letterOf, matches } from '../../games/letters/src/core/input.ts';
+import { keyOrder, letterOf, matches } from '../../games/letters/src/core/input.ts';
 import { LANGUAGES, PACKS } from '../../games/letters/src/core/languages.ts';
 import { BALLOONS, HINT, OWN_WORD_EVERY, createSession } from '../../games/letters/src/core/session.ts';
 import { MIN_SYLLABLES, tasks } from '../../games/letters/src/core/tasks.ts';
@@ -221,4 +221,10 @@ test('finished pictures unlock their themes and the first theme is always there'
 });
 test('balloons go through all themes and start again', () => {
   assert.deepEqual(['pastoral', 'disco', 'space', 'underwater'].map(nextTheme), ['disco', 'space', 'underwater', 'pastoral']);
+});
+
+test('the keys follow the alphabet for letters and a keyboard for words, unless the parent chose otherwise', () => {
+  assert.deepEqual(['letters', 'syllables', 'balloons', 'words', 'pictures'].map((mode) => keyOrder(mode, 'auto')), ['abc', 'abc', 'abc', 'qwerty', 'qwerty']);
+  assert.equal(keyOrder('words', 'abc'), 'abc');
+  assert.equal(keyOrder('letters', 'qwerty'), 'qwerty');
 });
