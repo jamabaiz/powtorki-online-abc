@@ -17,6 +17,8 @@ const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', WITH_MARKS = 'ĄĆĘŁŃÓŚŹŻ';
 const DIGITS = '0123456789', SIGNS = '+−=';
 const WHITE = 0.045;
 const NAVY = 0.08;
+/** A hole has the lines of the outside only when this much is left inside the white one, about the width of a line. */
+const ROOM = 0.042;
 const S = 1e6; // Clipper works on integers
 
 const { Clipper, ClipperOffset, ClipType, PolyType, PolyFillType, JoinType, EndType, PolyTree, JS } = ClipperLib;
@@ -34,6 +36,13 @@ const grow = (paths, r) => {
   const out = [];
   o.Execute(out, r * S);
   return out;
+};
+const cut = (paths, holes) => {
+  const c = new Clipper(), tree = new PolyTree();
+  c.AddPaths(paths, PolyType.ptSubject, true);
+  if (holes.length) c.AddPaths(holes, PolyType.ptClip, true);
+  c.Execute(ClipType.ctDifference, tree, PolyFillType.pftNonZero, PolyFillType.pftNonZero);
+  return JS.PolyTreeToExPolygons(tree);
 };
 const clean = (path) => Clipper.CleanPolygon(path, 0.00015 * S);
 const shift = (paths, dx, dy) => paths.map((p) => p.map(({ X, Y }) => ({ X: X + dx, Y: Y + dy })));
@@ -103,10 +112,15 @@ for (const { file: target, font: name, weight, curve, digits } of FONTS) {
     // The font leaves tiny scraps where the two rings of 8 meet. They go when the shape swells, shrinks and swells again.
     const smooth = (all) => grow(grow(grow(union(all).flatMap((p) => [p.outer, ...p.holes]), 0.02), -0.04), 0.02);
     const body = union(ch === '8' ? smooth(letter) : native ? letter : [...letter, ...mark(MARKS[ch], letter)]);
-    // Plates have no holes: the inside of R, B or O shows an even white ground instead of outline scraps.
-    const edge = (r) => union(grow(body.flatMap((p) => [p.outer, ...p.holes]), r)), plate = (r, more = []) => union([...edge(r).map((p) => p.outer), ...more]).map((p) => [ring(p.outer)]);
+    const turned = (h) => (Clipper.Orientation(h) ? h : [...h].reverse());
+    // The holes of O, D or P have the same two lines inside as the letter has outside. A and B have no room for them:
+    // their plates have no holes, so the inside is an even white ground instead of outline scraps.
+    const roomy = body.flatMap((p) => p.holes).map(turned).filter((h) => grow([h], -WHITE - ROOM).length);
+    // What would be thinner than a hair goes.
+    const inner = (r) => grow(grow(roomy, -r - 0.012), 0.012);
+    const edge = (r) => union(grow(body.flatMap((p) => [p.outer, ...p.holes]), r)), plate = (r, more = []) => cut(union([...edge(r).map((p) => p.outer), ...more]).map((p) => p.outer), inner(r)).map((p) => [ring(p.outer), ...p.holes.map(ring)]);
     // The gap that a mark closes over N is white ground too.
-    const closed = grow(edge(NAVY).flatMap((p) => p.holes.map((h) => (Clipper.Orientation(h) ? h : [...h].reverse()))), NAVY - WHITE + 0.002);
+    const closed = grow(edge(NAVY).flatMap((p) => p.holes.map(turned)), NAVY - WHITE + 0.002);
     const { x0, x1 } = box(ch === base ? letter : paths(base));
     result[ch] = {
       width: (x1 - x0) / S,
