@@ -17,6 +17,12 @@ for (const [lang, modes] of Object.entries(MODES)) for (const mode of modes) {
     await page.locator(`#tickets [data-mode=${mode}]`).click();
     const solved = () => page.evaluate(() => game.solved());
     expect(await solved()).toBe(0);
+    if (mode === 'pictures') {
+      await page.waitForFunction(() => game.pegs().length > 2);
+      // The lines tell how many letters there are, and nothing about how wide they are.
+      const gaps = await page.evaluate(() => game.pegs().slice(1).map((x, i) => x - game.pegs()[i]));
+      for (const gap of gaps) expect(gap).toBeCloseTo(gaps[0], 5);
+    }
     // Types whatever the game waits for until a task is done and read. The very first one may be quicker than its recording.
     await expect(async () => {
       const key = await page.evaluate(() => game.wanted());

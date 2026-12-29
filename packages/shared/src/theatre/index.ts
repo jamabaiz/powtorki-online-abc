@@ -3,7 +3,7 @@ export { Actor, colorsOf } from './actor.ts';
 export { celebrate } from './celebration.ts';
 export { addToStage, clock, frame, lift, removeFromStage, screenX, screenY, skip, stageInfo, start, under, view, whenResized } from './engine.ts';
 export { CLEARS, EXITS, EXIT_NAMES, paperBalloon, paperBubble, pieces, type Exit } from './exits.ts';
-export { lineUp, lying, onPhone, standing } from './layout.ts';
+export { evenWidths, lineUp, lying, onPhone, standing } from './layout.ts';
 export { LoadedTrain } from './loaded.ts';
 export { after, calm, ease, tween } from './motion.ts';
 export { cut, disc, polygon, sheet } from './paper.ts';
