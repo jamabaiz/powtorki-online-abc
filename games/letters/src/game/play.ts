@@ -1,6 +1,7 @@
 // The play: brings the tasks of a mode on the stage and turns every key into motion and sound.
 // What a key means is decided in core/session.ts.
 import * as THREE from 'three';
+import { TASKS_PER_CELEBRATION } from '@abc/shared/core/album.ts';
 import { deck } from '@abc/shared/core/deck.ts';
 import { baseLetter, keyOrder, letterOf, matches } from '@abc/shared/core/input.ts';
 import { FIRST_THEME, nextTheme, type Theme } from '@abc/shared/core/themes.ts';
@@ -142,8 +143,12 @@ export function useTheme(theme: Theme) {
 let balloonTheme: Theme = FIRST_THEME;
 /** Balloons of one theme. Those that were still to come stay away when the theme changes. */
 let wave = 0;
-function sendUp(wait: number) { wave++; for (let i = 0; i < session.tasks.length; i++) floatUp(i, wait + i * 0.18); }
-/** The old balloons fly away before new ones come, so one look is on stage at a time. */
+/** Balloons that were sent up and are not on the stage yet. */
+let coming = 0;
+/** How many hits are missing to the next theme. No more balloons go up than that, so none is left when it comes. */
+const left = () => TASKS_PER_CELEBRATION - (goal.solved % TASKS_PER_CELEBRATION);
+function sendUp(wait: number) { wave++; coming = 0; for (let i = 0; i < Math.min(session.tasks.length, left()); i++) floatUp(i, wait + i * 0.18); }
+/** Balloons that are still in the air, after a theme was chosen by hand, fly away before new ones come. */
 function changeBalloons(theme: Theme) {
   balloonTheme = theme;
   for (const { actor } of floating) {
@@ -160,8 +165,10 @@ function changeBalloons(theme: Theme) {
 }
 function floatUp(slot: number, wait: number, again = false) {
   const mine = wave;
+  coming++;
   later(wait, () => {
     if (mine !== wave) return;
+    coming--;
     const { id, text: ch } = again ? session.next(slot) : session.tasks[slot]!;
     voices.load(id);
     const size = Math.min(1.35, view.w / 5 / 1.9), { balloons } = look(), dress = { font: fontNamed(balloons.font), finish: balloons.finish }, actor = new Actor(ch, hue++, true, dress);
@@ -206,7 +213,7 @@ function pop(f: (typeof floating)[number]) {
   const { exit } = look().balloons;
   leave(f.actor, exit);
   if (goal.count().celebration) { party(); later(2, () => changeBalloons(nextTheme(balloonTheme))); }
-  floatUp(f.slot, Math.max(0.5, CLEARS[exit]), true);
+  else if (floating.length + coming < left()) floatUp(f.slot, Math.max(0.5, CLEARS[exit]), true);
 }
 
 // ---------- keys ----------
