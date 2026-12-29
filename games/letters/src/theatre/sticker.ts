@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { scene } from './engine.ts';
 
 const { sin, cos, PI } = Math;
-/** The prototype draws the system emoji with the same white and navy outline as the letters. */
+/** Draws the system emoji, until the game has its own pictures, with the same white and navy outline as the letters. */
 export function sticker(emoji: string, size: number) {
   const n = 512, make = () => { const c = document.createElement('canvas'); c.width = c.height = n; return [c, c.getContext('2d')!] as const; };
   const [art, a] = make();

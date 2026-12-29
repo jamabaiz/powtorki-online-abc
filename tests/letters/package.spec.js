@@ -19,9 +19,9 @@ test('the built game works in a subfolder of an ordinary website', async ({ page
   });
   await new Promise((ready) => server.listen(0, ready));
   try {
-    await page.goto(`http://localhost:${server.address().port}${FOLDER}`);
+    await page.goto(`http://localhost:${server.address().port}${FOLDER}?review`);
     await page.locator('#tickets [data-mode=letters]').click();
-    await page.waitForFunction(() => prototype.wanted());
+    await page.waitForFunction(() => game.wanted());
     await page.evaluate(() => document.fonts.ready);
     // Browsers fetch icons on their own, so the test asks for each of them.
     const icons = await page.evaluate(async () => {

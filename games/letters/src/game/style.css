@@ -90,10 +90,15 @@ body:not(.in-menu) #review { top: 200px; }
   #tickets button { width: min(28vw, 17vh); } #tickets .art { font-size: min(8.4vw, 5vh); }
   #progress { top: 80px; } #review { top: auto; bottom: 27vh; } body:not(.in-menu) #review { top: 134px; bottom: auto; } .in-menu #review { display: none; }
 }
-/* A phone held sideways: two rows of larger keys fit below the letters, three would cover them. */
+/* A phone held sideways: two alphabetical rows of large keys. The stage moves up to make room for them. */
 @media (max-height: 480px) and (orientation: landscape) {
-  #keys { grid-template-columns: repeat(13, 6.6vw); gap: 1vh .7vw; justify-content: center; justify-items: stretch; } #keys div { display: contents; }
-  #keys button { width: auto; height: 10vh; min-height: 0; font-size: 6.5vh; }
+  #keys { grid-template-columns: repeat(13, 1fr); gap: 1.6vh .6vw; padding: 0 1vw 1.8vh; right: 0; justify-items: stretch; } #keys div { display: contents; }
+  #keys button { order: var(--abc); width: auto; height: 15.5vh; min-height: 0; font-size: 8.5vh; }
   #goal { width: 116px; } #goal .dots { gap: 3px; margin-top: 6px; } #goal .dots i { width: 8px; height: 8px; } body:not(.in-menu) #review { top: 134px; }
+}
+/* A phone held upright: ten keys in a row would be too narrow for a finger, seven are not. */
+@media (max-width: 600px) and (orientation: portrait) {
+  #keys { grid-template-columns: repeat(14, 1fr); gap: .8vh 1.6vw; padding: 0 2vw 1.6vh; right: 0; justify-items: stretch; } #keys div { display: contents; }
+  #keys button { order: var(--abc); grid-column: span 2; width: auto; height: 6.6vh; min-height: 44px; font-size: 4vh; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }

@@ -9,28 +9,28 @@ for (const [lang, modes] of Object.entries(MODES)) for (const mode of modes) {
   test(`${lang}: ${mode} can be played with the keyboard`, async ({ page }) => {
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
-    await page.goto('/');
+    await page.goto('/?review');
     await page.locator(`#langs [data-lang=${lang}]`).click();
     await expect(page.locator('#tickets button')).toHaveCount(modes.length);
     await page.locator(`#tickets [data-mode=${mode}]`).click();
-    const solved = () => page.evaluate(() => prototype.solved());
+    const solved = () => page.evaluate(() => game.solved());
     expect(await solved()).toBe(0);
     // Types whatever the game waits for until the first task is done.
     await expect(async () => {
-      const key = await page.evaluate(() => prototype.wanted());
+      const key = await page.evaluate(() => game.wanted());
       if (key) await page.keyboard.press(key);
       expect(await solved()).toBeGreaterThan(0);
     }).toPass({ timeout: 40_000, intervals: [100] });
-    await page.screenshot({ path: `screenshots/prototype-${lang}-${mode}.png` });
+    await page.screenshot({ path: `screenshots/game-${lang}-${mode}.png` });
     expect(errors).toEqual([]);
   });
 }
 
 test('two mistakes bring up the keyboard with the right key marked', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?review');
   await page.locator('#tickets [data-mode=letters]').click();
-  await page.waitForFunction(() => prototype.wanted());
-  const key = await page.evaluate(() => prototype.wanted());
+  await page.waitForFunction(() => game.wanted());
+  const key = await page.evaluate(() => game.wanted());
   const wrong = key === 'A' ? 'B' : 'A';
   await page.keyboard.press(wrong);
   await page.keyboard.press(wrong);
@@ -39,37 +39,37 @@ test('two mistakes bring up the keyboard with the right key marked', async ({ pa
 });
 
 test('every new word stands in the middle of the screen', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?review');
   await page.locator('#tickets [data-mode=words]').click();
   for (let word = 0; word < 2; word++) {
-    await page.waitForFunction(() => prototype.wanted());
-    const { left, right } = await page.evaluate(() => prototype.edges());
+    await page.waitForFunction(() => game.wanted());
+    const { left, right } = await page.evaluate(() => game.edges());
     expect(Math.abs(left + right)).toBeLessThan(0.02);
-    const solved = await page.evaluate(() => prototype.solved());
+    const solved = await page.evaluate(() => game.solved());
     await expect(async () => {
-      const key = await page.evaluate(() => prototype.wanted());
+      const key = await page.evaluate(() => game.wanted());
       if (key) await page.keyboard.press(key);
-      expect(await page.evaluate(() => prototype.solved())).toBe(solved + 1);
+      expect(await page.evaluate(() => game.solved())).toBe(solved + 1);
     }).toPass({ timeout: 40_000, intervals: [100] });
   }
 });
 
 test('every task fills a dot and every fifth one drops a tile', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?review');
   await page.locator('#tickets [data-mode=letters]').click();
   await expect(page.locator('#goal .tiles i')).toHaveCount(4);
-  await page.waitForFunction(() => prototype.wanted());
-  await page.evaluate(() => prototype.demos['Kafelek']());
+  await page.waitForFunction(() => game.wanted());
+  await page.evaluate(() => game.demos['Kafelek']());
   await expect(page.locator('#goal .tiles .off')).toHaveCount(1);
-  await page.keyboard.press(await page.evaluate(() => prototype.wanted()));
+  await page.keyboard.press(await page.evaluate(() => game.wanted()));
   await expect(page.locator('#goal .dots .on')).toHaveCount(1);
 });
 
 test('a finished picture moves to the album, brings its theme and survives a reload', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?review');
   await page.locator('#tickets [data-mode=letters]').click();
-  await page.waitForFunction(() => prototype.wanted());
-  await page.evaluate(() => prototype.demos['Cały obrazek']());
+  await page.waitForFunction(() => game.wanted());
+  await page.evaluate(() => game.demos['Cały obrazek']());
   await expect(page.locator('#goal')).toHaveClass(/present/);
   await expect(page.locator('#goal .tiles i')).toHaveCount(6);
   await page.reload();
@@ -88,7 +88,7 @@ test('a finished picture moves to the album, brings its theme and survives a rel
   await expect(page.locator('#album')).not.toBeVisible();
 });
 test('balloons are free play without a picture', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?review');
   await page.locator('#tickets [data-mode=balloons]').click();
   await expect(page.locator('#progress')).toBeVisible();
   await expect(page.locator('#goal')).toBeHidden();
@@ -97,14 +97,14 @@ test('balloons are free play without a picture', async ({ page }) => {
 test('every theme can be played', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  await page.goto('/');
+  await page.goto('/?review');
   await page.locator('#tickets [data-mode=letters]').click();
   for (const theme of ['Disco', 'Kosmos', 'Podwodny świat', 'Sielanka']) {
-    await page.waitForFunction(() => prototype.wanted());
-    await page.evaluate((name) => prototype.demos[name](), theme);
-    const solved = await page.evaluate(() => prototype.solved());
-    await page.keyboard.press(await page.evaluate(() => prototype.wanted()));
-    expect(await page.evaluate(() => prototype.solved())).toBe(solved + 1);
+    await page.waitForFunction(() => game.wanted());
+    await page.evaluate((name) => game.demos[name](), theme);
+    const solved = await page.evaluate(() => game.solved());
+    await page.keyboard.press(await page.evaluate(() => game.wanted()));
+    expect(await page.evaluate(() => game.solved())).toBe(solved + 1);
   }
   expect(errors).toEqual([]);
 });
@@ -112,26 +112,26 @@ test('every theme can be played', async ({ page }) => {
 /** Two lights, the sky, the scraps, the scenery and one letter. */
 const AT_REST = 7;
 test('every exit clears the stage and frees its memory', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?review');
   await page.locator('#tickets [data-mode=letters]').click();
-  await page.waitForFunction(() => prototype.wanted());
-  const objects = () => page.evaluate(() => prototype.stage().objects);
+  await page.waitForFunction(() => game.wanted());
+  const objects = () => page.evaluate(() => game.stage().objects);
   for (const exit of ['Skok', 'Puzzle', 'Konfetti', 'Balonik', 'Fikołek']) {
-    await page.evaluate((name) => prototype.demos[name](), exit);
-    await page.waitForFunction(() => !prototype.wanted());
-    await page.waitForFunction(() => prototype.wanted());
+    await page.evaluate((name) => game.demos[name](), exit);
+    await page.waitForFunction(() => !game.wanted());
+    await page.waitForFunction(() => game.wanted());
     // One letter left and one came.
     await expect.poll(objects, exit).toBe(AT_REST);
   }
 });
 test('changing themes does not pile up memory', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?review');
   await page.locator('#tickets [data-mode=letters]').click();
-  await page.waitForFunction(() => prototype.wanted());
+  await page.waitForFunction(() => game.wanted());
   const visit = async (theme) => {
-    await page.evaluate((name) => prototype.demos[name](), theme);
-    await expect.poll(() => page.evaluate(() => prototype.stage().objects)).toBe(AT_REST);
-    return page.evaluate(() => prototype.stage().geometries);
+    await page.evaluate((name) => game.demos[name](), theme);
+    await expect.poll(() => page.evaluate(() => game.stage().objects)).toBe(AT_REST);
+    return page.evaluate(() => game.stage().geometries);
   };
   await visit('Kosmos');
   const first = await visit('Disco');
@@ -139,9 +139,9 @@ test('changing themes does not pile up memory', async ({ page }) => {
   expect(await visit('Disco')).toBeLessThanOrEqual(first + 3);
 });
 test('solids in a cut piece do not share space, so the cut does not flicker', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?review');
   for (const ch of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') {
-    const cuts = await page.evaluate((c) => prototype.cuts(c), ch);
+    const cuts = await page.evaluate((c) => game.cuts(c), ch);
     expect(cuts).toHaveLength(6);
     for (const solids of cuts) solids.slice(1).forEach(([back], i) => expect(back, ch).toBeGreaterThanOrEqual(solids[i][1] - 1e-6));
   }

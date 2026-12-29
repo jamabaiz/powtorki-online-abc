@@ -10,10 +10,10 @@ const browser = await chromium.launch({
   args: ['--ignore-gpu-blocklist', '--enable-gpu', '--use-angle=gl-egl'],
 });
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
-await page.goto('http://localhost:4180/');
+await page.goto('http://localhost:4180/?review');
 console.log(await page.evaluate(() => { const gl = document.createElement('canvas').getContext('webgl2'); return gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER); }));
 await page.locator('#tickets [data-mode=words]').click();
-await page.waitForFunction(() => prototype.wanted());
+await page.waitForFunction(() => game.wanted());
 
 const sample = (seconds) => page.evaluate((time) => new Promise((done) => {
   const times = [], began = performance.now();
@@ -27,12 +27,12 @@ const sample = (seconds) => page.evaluate((time) => new Promise((done) => {
 }), seconds);
 const show = ({ typical, slow }) => `${typical.toFixed(1)} ms (95 % under ${slow.toFixed(1)} ms)`;
 for (const theme of ['Sielanka', 'Disco', 'Kosmos', 'Podwodny świat']) {
-  await page.evaluate((name) => prototype.demos[name](), theme);
+  await page.evaluate((name) => game.demos[name](), theme);
   await page.waitForTimeout(2000);
   const play = await sample(3);
-  await page.evaluate(() => prototype.demos['Feta']());
+  await page.evaluate(() => game.demos['Feta']());
   console.log(`${theme}: play ${show(play)}, celebration ${show(await sample(2.5))}`);
 }
-console.log('quality', await page.evaluate(() => prototype.stage().quality));
+console.log('quality', await page.evaluate(() => game.stage().quality));
 await browser.close();
 await server.close();
