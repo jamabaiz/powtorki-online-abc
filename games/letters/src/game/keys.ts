@@ -1,7 +1,9 @@
 // The keyboard on the screen. On a touch screen it is always there, elsewhere it comes as a hint.
-import { baseLetter } from '../core/input.ts';
+import { baseLetter, keyOrder } from '../core/input.ts';
+import type { Mode } from '../core/languages.ts';
 import { flatLetter } from '../letters/flat.ts';
 import { lift } from '../theatre/index.ts';
+import { settings } from './storage.ts';
 
 const keys = document.querySelector<HTMLElement>('#keys')!;
 const touch = matchMedia('(pointer: coarse)').matches;
@@ -10,7 +12,7 @@ const HOLD = 350;
 
 /** `targets` are the letters that count now. */
 export function createKeys(press: (ch: string) => void, targets: () => string[]) {
-  // Laid out like a real keyboard. On a phone, where the rows are cut differently, --abc puts them in alphabetical order.
+  // Laid out like a real keyboard. --abc puts the keys in alphabetical order, where the style sheet cuts the rows differently.
   keys.innerHTML = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'].map((row) => `<div>${[...row].map((c) => `<button data-ch="${c}" style="--abc:${c.charCodeAt(0)}" tabindex="-1">${c}</button>`).join('')}</div>`).join('');
   let held: { pointer: number; ch: string; timer: number } | null = null, choice: HTMLElement | null = null;
   const close = () => { choice?.remove(); choice = null; };
@@ -68,7 +70,10 @@ export function makeRoom() { lift(touch && playing ? keys.offsetHeight / innerHe
 
 let playing = false;
 /** `help` marks the wanted key. */
-export function showKeys(inPlay: boolean, wanted: string | null, help: boolean) {
+export function showKeys(mode: Mode | null, wanted: string | null, help: boolean) {
+  const inPlay = !!mode;
+  // Without a touch screen the keys only show where to look on the real keyboard.
+  if (mode) keys.dataset.order = touch ? keyOrder(mode, settings.keys) : 'qwerty';
   if (playing !== inPlay) { playing = inPlay; makeRoom(); }
   keys.classList.toggle('on', inPlay && (touch || help));
   keys.querySelectorAll<HTMLElement>('div button').forEach((b) => b.classList.toggle('next', help && !!wanted && b.dataset.ch === baseLetter(wanted)));

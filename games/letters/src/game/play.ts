@@ -21,7 +21,7 @@ let mode: Mode | null = null;
 let session: Session;
 let album: Album | null = null;
 /** The task on the stage, or null while one leaves and the next one is on its way. */
-let round: { id: string; actors: Actor[]; picture?: THREE.Mesh; pegs: THREE.Mesh[] } | null = null;
+let round: { id: string; actors: Actor[]; picture?: THREE.Mesh; tall: number; pegs: THREE.Mesh[] } | null = null;
 let titles: Actor[] = [];
 let floating: { id: string; actor: Actor; balloon: THREE.Group; slot: number; phase: number; age: number }[] = [];
 /** Letters of a finished word that still bounce before they leave. */
@@ -36,12 +36,17 @@ export const targets = () => (mode === 'balloons' ? floating.map((f) => f.actor.
 const wanted = () => (mode === 'balloons' ? floating[0]?.actor.ch : round && session.wanted) ?? null;
 
 // ---------- layout ----------
+/** On a phone the letters are close to the eyes, so they need less of the screen. The same sizes as in style.css. */
+const lying = matchMedia('(max-height: 480px) and (orientation: landscape)');
+const standing = matchMedia('(max-width: 600px) and (orientation: portrait)');
 function layout(text: string, picture: boolean) {
   const widths = [...text].map((ch) => letterWidth(ch)), gap = 0.24;
   const total = widths.reduce((a, b) => a + b, 0) + gap * (text.length - 1);
   const reach = [...text].map((ch) => letterReach(ch)), above = Math.max(...reach.map((r) => r.above)), below = Math.max(...reach.map((r) => r.below));
   // With its marks a letter is as tall as a plain one, so it stays clear of the buttons and of the picture.
-  const size = Math.min((text.length === 1 ? 4.1 : picture ? 2.3 : 3.6) / (1 + above + below), (view.w * 0.88) / (total + 0.1));
+  const small = lying.matches || standing.matches, single = text.length === 1;
+  const height = single ? (standing.matches ? 2.4 : small ? 3.2 : 4.1) : picture ? (lying.matches ? 1.7 : 2.3) : small ? 2.9 : 3.6;
+  const size = Math.min(height / (1 + above + below), (view.w * (small && text.length < 3 ? 0.74 : 0.88)) / (total + 0.1));
   let x = (-total * size) / 2;
   // The tail of Ą would hide behind the strip, so the whole word stands higher.
   return { size, feet: GROUND + below * size, head: GROUND + (1 + above + below) * size, xs: widths.map((w) => { const c = x + (w * size) / 2; x += (w + gap) * size; return c; }) };
@@ -52,7 +57,7 @@ function place() {
   const { size, feet, head, xs } = layout(round.actors.map((a) => a.ch).join(''), !!round.picture);
   round.actors.forEach((a, i) => a.place(xs[i]!, feet, size));
   round.pegs.forEach((p, i) => { p.position.set(xs[i]!, feet + 0.12, 0); p.scale.set(size * 0.5, size * 0.5, 1); });
-  round.picture?.position.set(0, head + 1.95, 0);
+  round.picture?.position.set(0, head + 0.4 + round.tall / 2, 0);
 }
 whenResized(place);
 
@@ -104,8 +109,9 @@ function next() {
   const task = session.wanted ? session.tasks[0]! : session.next(), hidden = mode === 'pictures', single = task.text.length === 1;
   hue++;
   loadVoice(task.id);
+  const tall = lying.matches ? 2.1 : 3.1;
   const actors = [...task.text].map((ch, i) => new Actor(ch, hue + i, single || hidden));
-  round = { id: task.id, actors, pegs: [], picture: task.picture ? sticker(task.picture, 3.1) : undefined };
+  round = { id: task.id, actors, tall, pegs: [], picture: task.picture ? sticker(task.picture, tall) : undefined };
   if (hidden) round.pegs = actors.map(() => { const p = cut(polygon([[-0.7, -0.1], [0.7, -0.1], [0.7, 0.1], [-0.7, 0.1]]), '#ffffff', 0.04); addToStage(p); return p; });
   place();
   if (round.picture) { const p = round.picture; p.scale.setScalar(0.001); tween(0.45, (k) => p.scale.setScalar(Math.max(0.001, ease.back(k))), undefined, 0.1); }
@@ -287,7 +293,7 @@ function keyboard() {
   const want = wanted();
   helping = !!want && session.hint;
   if (helping && mode === 'pictures') reveal();
-  showKeys(!!mode, want, helping);
+  showKeys(mode, want, helping);
 }
 
 export function startStage() {

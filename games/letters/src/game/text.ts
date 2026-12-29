@@ -1,3 +1,4 @@
+import type { KeyOrder } from '../core/input.ts';
 import type { Language, Mode } from '../core/languages.ts';
 import type { Theme } from '../core/themes.ts';
 
@@ -16,6 +17,8 @@ const TEXTS = {
     marksInfo: 'Ą można wpisać też zwykłym A. Na telefonie wystarczy dłużej przytrzymać A.',
     ownWords: 'Własne słowa', ownWord: 'Nowe słowo', ownWordsInfo: 'Na przykład imię dziecka. W zabawie Słowa co trzecie słowo będzie z tej listy.', add: 'Dodaj', remove: (word: string) => `Usuń słowo ${word}`,
     wordError: (max: number) => `Wpisz jedno słowo z samych liter, od 2 do ${max}.`, wordTwice: 'To słowo już jest na liście.',
+    keys: 'Klawiatura na ekranie dotykowym', keyOrders: { auto: 'Zależnie od zabawy', abc: 'Alfabetyczna', qwerty: 'QWERTY' } satisfies Record<KeyOrder, string>,
+    keysInfo: { auto: 'W Słowach i Obrazkach układ QWERTY, w pozostałych zabawach alfabetyczny.', abc: 'Alfabetyczna we wszystkich zabawach.', qwerty: 'QWERTY we wszystkich zabawach.' } satisfies Record<KeyOrder, string>,
     voices: (source: string, licence: string) => `Litery i słowa czyta głos z komputera, nie żywa osoba. Nagrania powstały w programie ${source}, na licencji ${licence}.`,
     onDevice: 'Ustawienia zostają tylko na tym urządzeniu.', languages: { pl: 'Polski', en: 'Angielski' } satisfies Record<Language, string>,
     review: 'Pokaż ruch', miss: 'Pomyłka', celebration: 'Feta', tile: 'Kafelek', picture: 'Cały obrazek', forget: 'Wyczyść album',

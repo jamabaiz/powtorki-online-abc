@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { listen, spoken } from './listen.js';
 
 const MODES = { pl: ['letters', 'syllables', 'words', 'pictures', 'balloons'], en: ['letters', 'words', 'pictures', 'balloons'] };
 
@@ -6,7 +7,8 @@ const MODES = { pl: ['letters', 'syllables', 'words', 'pictures', 'balloons'], e
 test.use({ viewport: { width: 640, height: 400 } });
 
 for (const [lang, modes] of Object.entries(MODES)) for (const mode of modes) {
-  test(`${lang}: ${mode} can be played with the keyboard`, async ({ page }) => {
+  test(`${lang}: ${mode} can be played with the keyboard, and a voice reads it`, async ({ page }) => {
+    await listen(page);
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.goto('/?review');
@@ -15,12 +17,16 @@ for (const [lang, modes] of Object.entries(MODES)) for (const mode of modes) {
     await page.locator(`#tickets [data-mode=${mode}]`).click();
     const solved = () => page.evaluate(() => game.solved());
     expect(await solved()).toBe(0);
-    // Types whatever the game waits for until the first task is done.
+    // Types whatever the game waits for until a task is done and read. The very first one may be quicker than its recording.
     await expect(async () => {
       const key = await page.evaluate(() => game.wanted());
       if (key) await page.keyboard.press(key);
       expect(await solved()).toBeGreaterThan(0);
+      expect((await spoken(page)).length).toBeGreaterThan(0);
     }).toPass({ timeout: 40_000, intervals: [100] });
+    const [length] = await spoken(page);
+    expect(length).toBeGreaterThan(0.15);
+    expect(length).toBeLessThan(2.5);
     await page.screenshot({ path: `screenshots/game-${lang}-${mode}.png` });
     expect(errors).toEqual([]);
   });

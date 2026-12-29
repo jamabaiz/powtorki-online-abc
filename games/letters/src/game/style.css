@@ -6,9 +6,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #c4e9e4; use
 button { font: inherit; color: inherit; border: 0; padding: 0; background: none; cursor: pointer; }
 :focus-visible { outline: 4px solid #ffc94d; outline-offset: 3px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* In an app and on phones with a notch the page also lies under the system bars. */
+:root { --t: env(safe-area-inset-top, 0px); --r: env(safe-area-inset-right, 0px); --b: env(safe-area-inset-bottom, 0px); --l: env(safe-area-inset-left, 0px); }
 #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 
-#menu { position: fixed; inset: auto 0 0; padding: 0 3vw 5vh; display: grid; justify-items: center; transition: transform .4s cubic-bezier(.5, 0, .8, .4); }
+#menu { position: fixed; inset: auto 0 0; padding: 0 3vw calc(5vh + var(--b)); display: grid; justify-items: center; transition: transform .4s cubic-bezier(.5, 0, .8, .4); }
 body:not(.in-menu) #menu { transform: translateY(110%); visibility: hidden; transition: transform .4s cubic-bezier(.5, 0, .8, .4), visibility 0s .4s; }
 #tickets { display: flex; justify-content: center; flex-wrap: wrap; gap: clamp(10px, 1.6vw, 24px); }
 /* A ticket is a sheet of paper with a white cut edge, like every other sheet in the theatre. */
@@ -25,8 +27,8 @@ body:not(.in-menu) #menu { transform: translateY(110%); visibility: hidden; tran
 #tickets .pegs u { width: .5em; height: .16em; border-radius: 1em; background: #fff; }
 #tickets .label { position: absolute; inset: auto 0 0; height: 22%; display: grid; place-content: center; background: #fff; font-size: clamp(12px, 1.35vw, 19px); }
 
-#langs, #tools { position: fixed; top: 16px; display: flex; gap: 10px; }
-#langs { left: 16px; } #tools { right: 16px; }
+#langs, #tools { position: fixed; top: calc(16px + var(--t)); display: flex; gap: 10px; }
+#langs { left: calc(16px + var(--l)); } #tools { right: calc(16px + var(--r)); }
 body:not(.in-menu) #langs, body:not(.in-menu) #open-parent, .in-menu #home, .in-menu #progress, [hidden] { display: none !important; }
 #langs button, #tools button { width: 56px; height: 56px; border-radius: 10px; background: #fff; display: grid; place-content: center; box-shadow: 0 5px 10px -3px #14203f70; }
 #langs button { width: 72px; opacity: .55; transition: opacity .2s; }
@@ -42,16 +44,19 @@ body:not(.in-menu) #langs, body:not(.in-menu) #open-parent, .in-menu #home, .in-
 #open-parent.hint span { visibility: visible; }
 #sound[aria-pressed=false] .waves { display: none; }
 
-#progress { position: fixed; top: 0; left: 50%; translate: -50%; display: flex; gap: 5px; margin: 0; padding: 0; list-style: none; }
+#progress { position: fixed; top: var(--t); left: 50%; translate: -50%; display: flex; gap: 5px; margin: 0; padding: 0; list-style: none; }
 #progress li { width: clamp(14px, 2.2vw, 26px); aspect-ratio: 1 / 1.15; background: #ffffff8c; clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top; }
 #progress li.on { background: var(--c); animation: drop .35s; }
 @keyframes drop { 0% { transform: scaleY(.2); } 65% { transform: scaleY(1.25); } }
 
-#keys { position: fixed; inset: auto 0 0; display: grid; gap: .8vh; justify-items: center; padding: 0 4px 1.4vh; transform: translateY(110%); visibility: hidden; transition: transform .35s cubic-bezier(.2, .9, .3, 1.15), visibility 0s .35s; }
+#keys { position: fixed; inset: auto 0 0; display: grid; gap: .8vh; justify-items: center; padding: 14px 4px max(20px, 10px + var(--b)); transform: translateY(110%); visibility: hidden; transition: transform .35s cubic-bezier(.2, .9, .3, 1.15), visibility 0s .35s; }
 #keys.on { transform: none; visibility: visible; transition: transform .35s cubic-bezier(.2, .9, .3, 1.15); }
 .in-menu #keys { display: none; }
 #keys div { display: flex; gap: min(.8vh, .8vw); }
 #keys button { width: min(9.1vw, 9vh); height: 6.4vh; min-height: 34px; border-radius: 8px; background: #fff; box-shadow: 0 3px 0 #00000038; font-size: min(4.6vw, 3.6vh); }
+/* Alphabetical order: two rows of thirteen. Narrow phones cut it into rows of seven. */
+#keys[data-order=abc] { grid-template-columns: repeat(13, 1fr); gap: 1.2vh .8vw; justify-items: stretch; padding-inline: max(2vw, 50vw - 560px); } #keys[data-order=abc] div { display: contents; }
+#keys[data-order=abc] div button { order: var(--abc); width: auto; height: 7.5vh; }
 #keys button:active { transform: translateY(3px); box-shadow: none; }
 /* Letters with marks: small in the corner of their key, large above it when the finger stays on the key. */
 #keys div button { position: relative; } #keys small { position: absolute; right: 5%; top: 4%; display: flex; gap: 1px; opacity: .6; pointer-events: none; } #keys small svg { height: 1.05em; } #keys small { font-size: .42em; }
@@ -68,7 +73,7 @@ body:not(.in-menu) #langs, body:not(.in-menu) #open-parent, .in-menu #home, .in-
 #review div button:hover { text-decoration: underline; }
 body:not(.in-menu) #review { top: 200px; }
 /* The hidden picture: a framed sheet under paper tiles. */
-#goal { position: fixed; z-index: 2; left: 16px; top: 16px; width: 184px; transform-origin: 0 0; transition: transform .6s cubic-bezier(.5, 0, .2, 1); }
+#goal { position: fixed; z-index: 2; left: calc(16px + var(--l)); top: calc(16px + var(--t)); width: 184px; transform-origin: 0 0; transition: transform .6s cubic-bezier(.5, 0, .2, 1); }
 .picture { position: relative; aspect-ratio: 4 / 3; border: 6px solid #fff; border-radius: 10px; background: #fff; box-shadow: 0 10px 18px -6px #14203f80, 0 2px 3px #14203f40; }
 .picture svg { display: block; width: 100%; height: 100%; border-radius: 4px; }
 .tiles { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--columns), 1fr); grid-auto-rows: 1fr; }
@@ -95,7 +100,7 @@ body:not(.in-menu) #review { top: 200px; }
 #parent section { margin-top: 26px; } #parent h3 { margin: 0 0 10px; font-size: 19px; } #parent p { margin: 10px 0; max-width: 60ch; } #parent .note { margin: 26px 0 0; opacity: .8; } #parent a { color: inherit; }
 #parent .row { display: flex; flex-wrap: wrap; gap: 10px; }
 #parent div button, #parent form button { min-height: 48px; padding: 0 18px; border-radius: 10px; background: #fff; font-weight: 600; }
-#parent [data-language][aria-pressed=true] { box-shadow: 0 0 0 4px var(--ink); }
+#parent .row [aria-pressed=true] { box-shadow: 0 0 0 4px var(--ink); }
 #parent .letters { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px; margin-bottom: 14px; }
 #parent .letters button { height: 60px; padding: 0; display: grid; place-content: center; font-size: 46px; background: #ffffff70; color: #2b1a5a66; }
 #parent .letters [aria-pressed=true] { background: var(--ink); color: #fff; }
@@ -113,17 +118,19 @@ body:not(.in-menu) #review { top: 200px; }
 @media (max-width: 700px) {
   #goal { width: 116px; } #goal .dots { gap: 3px; margin-top: 6px; } #goal .dots i { width: 8px; height: 8px; } #goal.stow { transform: translate(calc(100vw - 200px), 14px) scale(.15); }
   #tickets button { width: min(28vw, 17vh); } #tickets .art { font-size: min(8.4vw, 5vh); }
-  #progress { top: 80px; } #review { top: auto; bottom: 27vh; } body:not(.in-menu) #review { top: 134px; bottom: auto; } .in-menu #review { display: none; }
+  #progress { top: calc(80px + var(--t)); } #review { top: auto; bottom: 27vh; } body:not(.in-menu) #review { top: 134px; bottom: auto; } .in-menu #review { display: none; }
 }
-/* A phone held sideways: two alphabetical rows of large keys. The stage moves up to make room for them. */
+/* A phone held sideways: large keys. The stage moves up to make room for them. */
 @media (max-height: 480px) and (orientation: landscape) {
-  #keys { grid-template-columns: repeat(13, 1fr); gap: 1.6vh .6vw; padding: 0 1vw 1.8vh; right: 0; justify-items: stretch; } #keys div { display: contents; }
-  #keys button { order: var(--abc); width: auto; height: 15.5vh; min-height: 0; font-size: 8.5vh; }
+  #keys, #keys[data-order=abc] { gap: 1.6vh .6vw; padding: 10px calc(1vw + var(--r)) max(12px, 6px + var(--b)) calc(1vw + var(--l)); }
+  #keys[data-order=abc] div button { height: 15.5vh; min-height: 0; font-size: 8.5vh; }
+  #keys div { gap: .6vw; } #keys div button { width: 8.6vw; height: 12.2vh; min-height: 0; font-size: 7.5vh; }
   #goal { width: 116px; } #goal .dots { gap: 3px; margin-top: 6px; } #goal .dots i { width: 8px; height: 8px; } body:not(.in-menu) #review { top: 134px; }
 }
-/* A phone held upright: ten keys in a row would be too narrow for a finger, seven are not. */
+/* A phone held upright: seven keys in a row are wide enough for a small finger. The ten of QWERTY are narrow, so they are taller. */
 @media (max-width: 600px) and (orientation: portrait) {
-  #keys { grid-template-columns: repeat(14, 1fr); gap: .8vh 1.6vw; padding: 0 2vw 1.6vh; right: 0; justify-items: stretch; } #keys div { display: contents; }
-  #keys button { order: var(--abc); grid-column: span 2; width: auto; height: 6.6vh; min-height: 44px; font-size: 4vh; }
+  #keys { gap: 1vh; } #keys div { gap: 1.2vw; } #keys div button { width: 8.6vw; height: 7.8vh; min-height: 48px; font-size: min(6vw, 4vh); }
+  #keys[data-order=abc] { grid-template-columns: repeat(7, 1fr); gap: .8vh 1.6vw; padding-inline: 2vw; }
+  #keys[data-order=abc] div button { height: 6.6vh; min-height: 44px; font-size: 4vh; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
