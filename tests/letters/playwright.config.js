@@ -7,7 +7,7 @@ const gpu = process.env.CI
 
 export default defineConfig({
   testMatch: '*.spec.js',
-  // The game runs in slow motion without a graphics card, so waiting takes several times longer there.
+  // Without a graphics card there are few pictures a second, so waiting takes several times longer there.
   timeout: process.env.CI ? 180_000 : 60_000,
   expect: { timeout: process.env.CI ? 100_000 : 10_000 },
   fullyParallel: true,

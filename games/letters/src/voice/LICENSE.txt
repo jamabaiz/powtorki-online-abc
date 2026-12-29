@@ -1,7 +1,7 @@
 The recordings in this folder are synthetic speech, not a real person.
 They were made with Wilga 1.5 by lion-ai, https://huggingface.co/lion-ai/wilga-1.5, with the voices
 "tomasz" (Polish) and "man_young" (English), then trimmed, set to one loudness and compressed.
-See tools/audio/speak.py. The JSON files say how each recording was made.
+See packages/shared/tools/audio/speak.py. The JSON files say how each recording was made.
 
 They are under the Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0),
 not under the licence of the code: https://creativecommons.org/licenses/by-nc/4.0/

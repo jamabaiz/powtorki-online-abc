@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@abc/letters": "*",
+    "@abc/numbers": "*",
     "@abc/shared": "*"
   },
   "devDependencies": {

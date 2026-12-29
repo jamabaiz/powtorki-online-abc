@@ -17,15 +17,52 @@ function draw(o: CanvasRenderingContext2D, image: HTMLImageElement) {
   }
   o.drawImage(art, 0, 0);
 }
+/** The same picture on the stage a few times needs one texture. */
+const maps = new Map<string, { map: THREE.CanvasTexture; users: number }>();
+function mapOf(emoji: string) {
+  let entry = maps.get(emoji);
+  if (!entry) {
+    const [out, o] = make();
+    const map = new THREE.CanvasTexture(out);
+    map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
+    loadPicture(emoji).then((image) => { draw(o, image); map.needsUpdate = true; }, () => { /* no connection: the task can be solved without it */ });
+    maps.set(emoji, entry = { map, users: 0 });
+  }
+  entry.users++;
+  return entry.map;
+}
+function letGo(emoji: string) {
+  const entry = maps.get(emoji)!;
+  if (--entry.users) return;
+  entry.map.dispose();
+  maps.delete(emoji);
+}
 /** A picture on the stage. It is empty for the moment in which its file loads. */
 export function sticker(emoji: string, size: number) {
-  const [out, o] = make();
-  const map = new THREE.CanvasTexture(out);
-  map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map, transparent: true, alphaTest: 0.4 }));
-  loadPicture(emoji).then((image) => { draw(o, image); map.needsUpdate = true; }, () => { /* no connection: the word can be typed without it */ });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: mapOf(emoji), transparent: true, alphaTest: 0.4 }));
   mesh.castShadow = true;
-  mesh.userData.own = mesh.userData.ownMap = true;
+  mesh.userData.own = true;
+  mesh.userData.release = () => letGo(emoji);
   scene.add(mesh);
+  return mesh;
+}
+
+const badges = new Map<number, THREE.CanvasTexture>();
+/** A round label with a number, for a thing that has been counted. */
+export function badge(n: number) {
+  let map = badges.get(n);
+  if (!map) {
+    const c = document.createElement('canvas'), x = c.getContext('2d')!;
+    c.width = c.height = 128;
+    for (const [color, r] of [['#ffffff', 63], ['#2b1a5a', 54]] as const) { x.fillStyle = color; x.beginPath(); x.arc(64, 64, r, 0, PI * 2); x.fill(); }
+    x.fillStyle = '#ffffff'; x.font = '600 78px Fredoka, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+    x.fillText(String(n), 64, 92);
+    map = new THREE.CanvasTexture(c);
+    map.colorSpace = THREE.SRGBColorSpace;
+    badges.set(n, map);
+  }
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false }));
+  mesh.renderOrder = 2;
+  mesh.userData.own = true;
   return mesh;
 }

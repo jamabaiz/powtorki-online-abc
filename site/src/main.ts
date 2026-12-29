@@ -23,19 +23,28 @@ addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { if (game.mode) leaveGame(); } else game.press(e.key);
 });
 createKeys((ch) => game.press(ch), () => game.targets());
+$('#stage').addEventListener('pointerdown', (e) => { if (game.mode) game.tap?.(e.clientX, e.clientY); });
+// A button that was clicked would otherwise take the space bar and Enter from the game.
+$('#tools').addEventListener('click', (e) => { if (e.detail) (e.target as HTMLElement).closest('button')?.blur(); });
 $('#home').addEventListener('click', leaveGame);
 
-const album = $<HTMLDialogElement>('#album');
+const album = $<HTMLDialogElement>('#album'), zoom = $<HTMLDialogElement>('#zoom');
 $('#open-album').addEventListener('click', () => { album.querySelector('div')!.innerHTML = game.albums.draw(game.mode); album.showModal(); });
 album.addEventListener('click', (e) => {
-  const t = e.target as HTMLElement, { album: name, theme } = t.closest<HTMLElement>('[data-theme]')?.dataset ?? {};
+  const t = e.target as HTMLElement, { album: name, theme, picture } = t.closest<HTMLElement>('[data-album]')?.dataset ?? {};
+  if (picture) { zoom.querySelector('button')!.innerHTML = game.albums.finished(name!, Number(picture)); zoom.showModal(); return; }
   if (theme) { if (name === game.mode) game.useTheme(theme as Theme); else game.albums.chooseTheme(name!, theme as Theme); }
   if (t === album || t.closest('button')) album.close();
 });
+// The whole enlarged picture is a button, so any touch puts it back.
+zoom.addEventListener('click', () => zoom.close());
 function showSound() { sound.on = settings.sound; $('#sound').setAttribute('aria-pressed', String(sound.on)); }
 $('#sound').addEventListener('click', () => { settings.sound = !settings.sound; saveSettings(); showSound(); });
 showSound();
 
-if (new URLSearchParams(location.search).has('review')) (await import('@abc/letters/game/review.ts')).openReview(startGame, leaveGame);
+if (new URLSearchParams(location.search).has('review')) {
+  const [{ openReview }] = await Promise.all([import('@abc/letters/game/review.ts'), import('@abc/numbers/game/review.ts')]);
+  openReview(startGame, leaveGame);
+}
 showMenu();
 start((dt) => { game.update(dt); updateTitle(dt); });

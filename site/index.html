@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Literki: nauka liter, sylab i słów</title>
-    <meta name="description" content="Gra dla najmłodszych: dziecko poznaje litery, sylaby oraz polskie i angielskie słowa, wciskając klawisze." />
+    <title>Literki i cyferki: nauka liter, słów i liczenia</title>
+    <meta name="description" content="Gra dla najmłodszych: dziecko poznaje litery, sylaby, polskie i angielskie słowa, cyfry i liczenie, wciskając klawisze." />
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -18,6 +18,7 @@
       <h1 class="sr" data-ui="title"></h1>
       <nav id="tickets" data-ui-label="chooseMode"></nav>
     </main>
+    <nav id="tabs" data-ui-label="games"></nav>
     <div id="langs" role="group" data-ui-label="learn">
       <button data-lang="pl" data-ui-label="learnPl"><svg viewBox="0 0 30 20"><path fill="#fff" d="M0 0h30v10H0z" /><path fill="#dc143c" d="M0 10h30v10H0z" /></svg></button>
       <button data-lang="en" data-ui-label="learnEn"><svg viewBox="0 0 30 20"><path fill="#1f3a8a" d="M0 0h30v20H0z" /><path stroke="#fff" stroke-width="4" d="m0 0 30 20M30 0 0 20" /><path stroke="#d0202e" stroke-width="1.6" d="m0 0 30 20M30 0 0 20" /><path stroke="#fff" stroke-width="7" d="M15 0v20M0 10h30" /><path stroke="#d0202e" stroke-width="4" d="M15 0v20M0 10h30" /></svg></button>
@@ -33,6 +34,7 @@
     </div>
     <div id="keys" data-ui-label="keyboard"></div>
     <dialog id="album" data-ui-label="album"><button data-ui-label="close"><svg viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="3.5" stroke-linecap="round" d="m6 6 12 12M18 6 6 18" /></svg></button><div></div></dialog>
+    <dialog id="zoom" data-ui-label="enlarged"><button data-ui-label="close"></button></dialog>
     <dialog id="parent" data-ui-label="parentTitle"><button data-ui-label="close"><svg viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="3.5" stroke-linecap="round" d="m6 6 12 12M18 6 6 18" /></svg></button><div></div></dialog>
     <details id="review" hidden><summary data-ui="review"></summary><div></div></details>
     <script type="module" src="/src/main.ts"></script>

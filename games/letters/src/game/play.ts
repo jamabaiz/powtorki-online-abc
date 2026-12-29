@@ -119,13 +119,7 @@ function finish() {
     r.pegs.forEach(removeFromStage);
     if (r.picture) { const p = r.picture; tween(0.25, (k) => p.scale.setScalar(Math.max(0.001, 1 - ease.in(k))), () => removeFromStage(p)); }
   });
-  const gone = beat + CLEARS[exit] + (r.actors.length - 1) * 0.07;
-  if (step.picture !== undefined) later(gone, () => goal.finishPicture(step.tile!, step.picture!));
-  else if (step.tile !== undefined) { later(beat, () => goal.uncover(step.tile!)); later(Math.max(gone, beat + 1.3), next); }
-  else {
-    if (step.celebration) later(beat + 0.2, party);
-    later(step.celebration ? beat + 1.8 : gone, next);
-  }
+  goal.goOn(step, beat, beat + CLEARS[exit] + (r.actors.length - 1) * 0.07);
 }
 function leave(a: Actor, exit: Exit) { lastExit = exit; a.mood = 'away'; finishing = finishing.filter((b) => b !== a); EXITS[exit](a); }
 

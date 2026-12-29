@@ -8,9 +8,9 @@ export const standing = matchMedia('(max-width: 600px) and (orientation: portrai
 export const onPhone = () => lying.matches || standing.matches;
 
 const GAP = 0.24;
-/** Fits a line of letters into the given height and width, in the middle of the stage: their size, the place of their feet and heads, and the middle of each. */
-export function lineUp(text: string, height: number, width: number) {
-  const widths = [...text].map((ch) => letterWidth(ch)), reach = [...text].map((ch) => letterReach(ch));
+/** Fits a line of letters into the given height and width, in the middle of the stage: their size, the place of their feet and heads, and the middle of each. `widths` may give a letter another width than its own. */
+export function lineUp(text: string, height: number, width: number, widths = [...text].map((ch) => letterWidth(ch))) {
+  const reach = [...text].map((ch) => letterReach(ch));
   const total = widths.reduce((a, b) => a + b, 0) + GAP * (text.length - 1);
   const above = Math.max(...reach.map((r) => r.above)), below = Math.max(...reach.map((r) => r.below));
   // With its marks a letter is as tall as a plain one, so it stays clear of the buttons and of the picture.

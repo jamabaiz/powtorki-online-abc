@@ -1,0 +1,107 @@
+{
+ "en/number/0": {
+  "say": "zero",
+  "voice": "man_young",
+  "speed": 0.85
+ },
+ "en/number/1": {
+  "say": "one",
+  "voice": "man_young",
+  "speed": 0.85
+ },
+ "en/number/2": {
+  "say": "two",
+  "voice": "man_young",
+  "speed": 0.85
+ },
+ "en/number/3": {
+  "say": "three",
+  "voice": "man_young",
+  "speed": 0.85
+ },
+ "en/number/4": {
+  "say": "four",
+  "voice": "man_young",
+  "speed": 0.85
+ },
+ "en/number/5": {
+  "say": "five",
+  "voice": "man_young",
+  "speed": 0.85
+ },
+ "en/number/6": {
+  "say": "six",
+  "voice": "man_young",
+  "speed": 0.85
+ },
+ "en/number/7": {
+  "say": "seven",
+  "voice": "man_young",
+  "speed": 0.85
+ },
+ "en/number/8": {
+  "say": "eight",
+  "voice": "man_young",
+  "speed": 0.85
+ },
+ "en/number/9": {
+  "say": "nine",
+  "voice": "man_young",
+  "speed": 0.85
+ },
+ "en/number/10": {
+  "say": "ten",
+  "voice": "man_young",
+  "speed": 0.85
+ },
+ "en/number/11": {
+  "say": "eleven",
+  "voice": "man_young",
+  "speed": 0.85
+ },
+ "en/number/12": {
+  "say": "twelve",
+  "voice": "man_young",
+  "speed": 0.85
+ },
+ "en/number/13": {
+  "say": "thirteen",
+  "voice": "man_young",
+  "speed": 0.85
+ },
+ "en/number/14": {
+  "say": "fourteen",
+  "voice": "man_young",
+  "speed": 0.85
+ },
+ "en/number/15": {
+  "say": "fifteen",
+  "voice": "man_young",
+  "speed": 0.85
+ },
+ "en/number/16": {
+  "say": "sixteen",
+  "voice": "man_young",
+  "speed": 0.85
+ },
+ "en/number/17": {
+  "say": "seventeen",
+  "voice": "man_young",
+  "speed": 0.85
+ },
+ "en/number/18": {
+  "say": "eighteen",
+  "voice": "man_young",
+  "speed": 0.85
+ },
+ "en/number/19": {
+  "say": "nineteen",
+  "voice": "man_young",
+  "speed": 0.85
+ },
+ "en/number/20": {
+  "say": "twenty",
+  "voice": "man_young",
+  "speed": 0.85
+ }
+}

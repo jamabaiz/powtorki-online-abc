@@ -3,10 +3,13 @@ import { FIRST_THEME } from '@abc/shared/core/themes.ts';
 import { Actor, lineUp, showScene, sound, view, whenResized } from '@abc/shared/theatre/index.ts';
 import type { Game } from '@abc/shared/page/game.ts';
 
+const [tabs, menu, tickets] = ['#tabs', '#menu', '#tickets'].map((s) => document.querySelector<HTMLElement>(s)!) as [HTMLElement, HTMLElement, HTMLElement];
 let titles: Actor[] = [];
 function place() {
-  const { size, xs } = lineUp(titles.map((a) => a.ch).join(''), 2.7, view.w * 0.88);
-  titles.forEach((a, i) => a.place(xs[i]!, 0.55, size));
+  // Between the tabs and the tickets.
+  const height = (px: number) => view.h / 2 - (px / innerHeight) * view.h, upper = height(tabs.offsetTop + tabs.offsetHeight) - 0.15, feet = Math.max(0.55, height(menu.offsetTop + tickets.offsetTop) + 0.2);
+  const { size, xs } = lineUp(titles.map((a) => a.ch).join(''), Math.min(2.7, upper - feet), view.w * 0.88);
+  titles.forEach((a, i) => a.place(xs[i]!, feet, size));
 }
 whenResized(place);
 export function showTitle({ title, scene }: Game) {

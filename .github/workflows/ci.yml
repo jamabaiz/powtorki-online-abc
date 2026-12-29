@@ -14,7 +14,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Each game has its own machine: without a graphics card its tests take minutes.
   test:
+    strategy:
+      fail-fast: false
+      matrix:
+        game: [letters, numbers]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -31,12 +36,12 @@ jobs:
       - name: Build the game
         run: npm run build
       - name: Test the built game
-        run: npm test --workspaces --if-present
+        run: npm test -w @abc/${{ matrix.game }}-tests
       - name: Keep the screenshots of failed tests
         uses: actions/upload-artifact@v7
         if: ${{ failure() }}
         with:
-          name: screenshots
+          name: screenshots-${{ matrix.game }}
           path: |
             tests/*/screenshots
             tests/*/test-results

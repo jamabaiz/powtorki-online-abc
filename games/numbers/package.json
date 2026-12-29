@@ -1,0 +1,11 @@
+{
+  "name": "@abc/numbers",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": { "./*": "./src/*" },
+  "dependencies": {
+    "@abc/shared": "*",
+    "three": "^0.188.0"
+  }
+}

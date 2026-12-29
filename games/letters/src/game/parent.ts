@@ -3,7 +3,7 @@ import { KEY_ORDERS, type KeyOrder } from '@abc/shared/core/input.ts';
 import { LANGUAGES, type Language } from '@abc/shared/core/languages.ts';
 import { flatLetter } from '@abc/shared/letters/flat.ts';
 import { saveSettings, settings } from '@abc/shared/page/storage.ts';
-import { common } from '@abc/shared/page/text.ts';
+import { common, smallPrint } from '@abc/shared/page/text.ts';
 import { MAX_OWN_WORD, readWord, type Choice } from '../core/choices.ts';
 import { PACKS } from '../core/languages.ts';
 import { syllablesInPlay } from '../core/tasks.ts';
@@ -28,10 +28,9 @@ function draw() {
     <section><h3>${common.keys}</h3>
       <div class="row" role="group" aria-label="${common.keys}">${KEY_ORDERS.map((order) => `<button type="button" data-keys="${order}">${common.keyOrders[order]}</button>`).join('')}</div>
       <p id="keys-info" aria-live="polite"></p></section>
-    <p class="note">${common.onDevice} ${ui.voices(link('Wilga 1.5 (lion-ai)', 'https://huggingface.co/lion-ai/wilga-1.5'), link('CC BY-NC 4.0', 'https://creativecommons.org/licenses/by-nc/4.0/deed.pl'))}</p>`;
+    ${smallPrint()}`;
   refresh();
 }
-const link = (text: string, address: string) => `<a href="${address}" target="_blank" rel="noopener">${text}</a>`;
 /** Whether the language has letters beyond those a child starts with. */
 const marked = () => PACKS[language].letters.length > PACKS[language].alphabet.length;
 /** Shows the choice without drawing the page again, so the focus stays where it is. */

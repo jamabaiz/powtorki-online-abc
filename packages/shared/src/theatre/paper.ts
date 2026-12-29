@@ -28,6 +28,19 @@ export function cut(shape: THREE.Shape, color: string, depth = 0.05) {
 }
 export const polygon = (p: Point[]) => new THREE.Shape(p.map(([x, y]) => new THREE.Vector2(x, y)));
 export const disc = (r: number) => { const s = new THREE.Shape(); s.absarc(0, 0, r, 0, Math.PI * 2, false); return s; };
+/** A sheet with round corners. With `rim` it is only a frame of that width. */
+export function sheet(w: number, h: number, r: number, rim = 0) {
+  const trace = <T extends THREE.Path>(p: T, w: number, h: number, r: number) => {
+    const [x, y] = [w / 2, h / 2];
+    p.absarc(x - r, y - r, r, 0, Math.PI / 2, false); p.absarc(r - x, y - r, r, Math.PI / 2, Math.PI, false);
+    p.absarc(r - x, r - y, r, Math.PI, Math.PI * 1.5, false); p.absarc(x - r, r - y, r, Math.PI * 1.5, Math.PI * 2, false);
+    p.closePath();
+    return p;
+  };
+  const shape = trace(new THREE.Shape(), w, h, r);
+  if (rim) shape.holes.push(trace(new THREE.Path(), w - 2 * rim, h - 2 * rim, Math.max(0.01, r - rim)));
+  return shape;
+}
 export function layerMesh(l: Layer) {
   const m = cut(polygon([...skyline(l, 19), [21, -12], [-21, -12]]), l.color);
   m.position.z = l.z;
