@@ -2,7 +2,7 @@
 import { PICTURE_SIZES, createAlbum, readAlbums, writeAlbums, type Album, type SavedAlbums } from '../core/album.ts';
 import type { Mode } from '../core/languages.ts';
 import { FIRST_THEME, THEMES, unlockedThemes, type Theme } from '../core/themes.ts';
-import { NEON, SCENES, sceneOf, skyline } from './paper';
+import { NEON, SCENES, sceneOf, skyline } from '../theatre/scenes.ts';
 import { ui } from './ui';
 
 type Item = [emoji: string, x: number, y: number, size: number];

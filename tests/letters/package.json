@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "test": "npm run test:core && npm run test:browser",
-    "test:core": "node --test core.test.js",
-    "test:browser": "playwright test"
+    "test:core": "node --test *.test.js",
+    "test:browser": "playwright test",
+    "measure": "node measure.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1"

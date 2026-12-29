@@ -108,3 +108,41 @@ test('every theme can be played', async ({ page }) => {
   }
   expect(errors).toEqual([]);
 });
+
+/** Two lights, the sky, the scraps, the scenery and one letter. */
+const AT_REST = 6;
+test('every exit clears the stage and frees its memory', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#tickets [data-mode=letters]').click();
+  await page.waitForFunction(() => prototype.wanted());
+  const objects = () => page.evaluate(() => prototype.stage().objects);
+  for (const exit of ['Skok', 'Puzzle', 'Konfetti', 'Balonik', 'Fikołek']) {
+    await page.evaluate((name) => prototype.demos[name](), exit);
+    await page.waitForFunction(() => !prototype.wanted());
+    await page.waitForFunction(() => prototype.wanted());
+    // One letter left and one came.
+    await expect.poll(objects, exit).toBe(AT_REST);
+  }
+});
+test('changing themes does not pile up memory', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#tickets [data-mode=letters]').click();
+  await page.waitForFunction(() => prototype.wanted());
+  const visit = async (theme) => {
+    await page.evaluate((name) => prototype.demos[name](), theme);
+    await expect.poll(() => page.evaluate(() => prototype.stage().objects)).toBe(AT_REST);
+    return page.evaluate(() => prototype.stage().geometries);
+  };
+  await visit('Kosmos');
+  const first = await visit('Disco');
+  await visit('Kosmos');
+  expect(await visit('Disco')).toBeLessThanOrEqual(first + 3);
+});
+test('solids in a cut piece do not share space, so the cut does not flicker', async ({ page }) => {
+  await page.goto('/');
+  for (const ch of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') {
+    const cuts = await page.evaluate((c) => prototype.cuts(c), ch);
+    expect(cuts).toHaveLength(6);
+    for (const solids of cuts) solids.slice(1).forEach(([back], i) => expect(back, ch).toBeGreaterThanOrEqual(solids[i][1] - 1e-6));
+  }
+});
