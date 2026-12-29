@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Literki: makieta gry</title>
+    <meta name="claude:search" content="Playable design prototype of a children's typing game. Colourful 3D letters rise in a cut-paper theatre and the player types them. Five modes (letters, syllables, words, pictures, balloons), Polish and English words, and a panel that replays each animation." />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/prototype/style.css" />
+  </head>
+  <body class="in-menu">
+    <canvas id="stage"></canvas>
+    <main id="menu">
+      <h1 class="sr" data-ui="title"></h1>
+      <nav id="tickets" data-ui-label="chooseMode"></nav>
+    </main>
+    <div id="langs" role="group" data-ui-label="learn">
+      <button data-lang="pl" data-ui-label="learnPl"><svg viewBox="0 0 30 20"><path fill="#fff" d="M0 0h30v10H0z" /><path fill="#dc143c" d="M0 10h30v10H0z" /></svg></button>
+      <button data-lang="en" data-ui-label="learnEn"><svg viewBox="0 0 30 20"><path fill="#1f3a8a" d="M0 0h30v20H0z" /><path stroke="#fff" stroke-width="4" d="m0 0 30 20M30 0 0 20" /><path stroke="#d0202e" stroke-width="1.6" d="m0 0 30 20M30 0 0 20" /><path stroke="#fff" stroke-width="7" d="M15 0v20M0 10h30" /><path stroke="#d0202e" stroke-width="4" d="M15 0v20M0 10h30" /></svg></button>
+    </div>
+    <ol id="progress" data-ui-label="progress"></ol>
+    <div id="tools">
+      <button id="home" data-ui-label="home"><svg viewBox="0 0 24 24"><path d="M12 3 2.5 11.5H5V21h5v-6h4v6h5v-9.5h2.5z" /></svg></button>
+      <button id="sound" data-ui-label="sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z" /><path class="waves" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M16.5 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13" /></svg></button>
+    </div>
+    <div id="keys" data-ui-label="keyboard"></div>
+    <details id="review"><summary data-ui="review"></summary><div></div></details>
+    <script type="module" src="/src/prototype/main.ts"></script>
+  </body>
+</html>

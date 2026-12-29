@@ -6,14 +6,14 @@ A collection of browser games that teach the youngest children letters, syllable
 |---|---|
 | `games/letters` | The first game (TypeScript, Three.js, Vite). Currently stage 1: a 3D letter gallery |
 | `tests/letters` | Its browser tests (Playwright), kept as a separate project |
-| `docs` | [Glossary](docs/glossary.md), and the [concept](docs/letters/concept.md) and [plan](docs/letters/plan.md) of the first game |
+| `docs` | [Glossary](docs/glossary.md), and the [design](docs/letters/design.md) and [plan](docs/letters/plan.md) of the first game |
 
 ## Run
 
     npm install
     npm run dev
 
-In the gallery a key enlarges its letter, and Esc shows all letters again.
+In the gallery a key enlarges its letter, and Esc shows all letters again. The playable design prototype is at `/prototype.html`.
 `npm run outlines -w @abc/letters` rebuilds the letter shapes from the Fredoka font.
 
 ## Test

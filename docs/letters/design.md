@@ -1,0 +1,132 @@
+# Letters: design
+
+A game for Polish children who are learning letters and their first Polish and English words. A letter, syllable or word appears, the child types it, and it leaves with a small show. On screen the game is called "Literki".
+
+Play the design: `npm run dev`, then open `/prototype.html`. The panel "Pokaż ruch" replays each motion.
+
+## Principles
+
+1. **Nobody can lose.** No timer, no error count, no sad sounds. A wrong key makes the letter shake its head and wait.
+2. **The letter is the star.** Letters are the only shiny, saturated, three-dimensional things on screen. Everything else is matt paper.
+3. **One thing moves at a time.** Scenery stands still while the child thinks.
+4. **Pictures before text.** The child cannot read yet, so the menu shows an example of each mode. Labels are there for the parent.
+5. **Light.** Static files, no server, no model, no physics engine.
+
+## The look: a paper theatre
+
+The prototype game had a gradient sky, balls, balloons and hills drifting behind the letters, and exits that did not belong together: white slabs, jagged halves, red beads, a sandy pile. The background competed with the letter and each effect had its own style.
+
+The new stage is a toy theatre cut from paper:
+
+- Each scene has a sky, a sun or moon and three cut layers, one colour family from light at the back to dark at the front. Real shadows fall between the sheets.
+- The dark **stage strip** in front hides a slot. Letters rise from it and pieces fall behind it, so nothing ever piles up or fades out in mid-air.
+- Letters keep the enamel-pin look approved in stage 1. Pictures get the same white and navy outline.
+
+| Mode | Scene | Colours, back to front |
+|---|---|---|
+| Letters | Forest hills | `#c4e9e4` `#a3dac6` `#74c3a6` `#3f9c86` `#17605f` |
+| Syllables | Sea at sunset | `#ffdccb` `#8fcbd3` `#5aa9c2` `#2f7ea6` `#17456b` |
+| Words | Lilac town | `#dcd8f7` `#bdb2ec` `#9486d8` `#6d5dba` `#3b2e80` |
+| Pictures | Mountains at night | `#34468c` `#4a63ad` `#30508f` `#223a70` `#121c45` |
+| Balloons | Above the clouds | `#a5d9f5` `#86c0e6` `#d6eefb` `#ffffff` `#2f78b0` |
+
+Ink is `#2b1a5a`, the hint colour is `#ffc94d`, and the typeface is Fredoka.
+
+## Motion
+
+Every move has a small wind-up, a clear action and one settle. The same five moments apply everywhere:
+
+| Moment | What happens | Time |
+|---|---|---|
+| Entrance | Rises from the slot, overshoots once | 0.55 s |
+| Idle | Still for about 2 s, then one small hop. Only the awaited letter hops | loop |
+| Hit | Presses down. Inside a word the blank letter gets its colour | 0.28 s |
+| Miss | Shakes its head once | 0.4 s |
+| Exit | One of five, never the same twice in a row | 0.2 to 1.9 s |
+
+| Exit | What the child sees |
+|---|---|
+| `leap` | Crouches and jumps out through the top |
+| `puzzle` | Comes apart into six large pieces that keep colour and outline |
+| `confetti` | Bursts into paper scraps of its own colours |
+| `balloon` | A paper balloon carries it away |
+| `flip` | One somersault and a dive into the slot |
+
+A whole word leaves with one exit, letter after letter. After ten tasks comes the **celebration**: a garland drops and two paper cannons fire once. With `prefers-reduced-motion` letters do not hop, the camera stands still and there is a quarter of the confetti.
+
+## Screens
+
+- **Menu.** ABC in 3D, and one paper ticket per mode with its scene and an example. Two flags choose the learning language.
+- **Game.** The task, ten pennants that count towards the celebration, and two buttons: home and sound. Esc also goes home.
+- **Hint.** After 6 seconds or two misses a paper keyboard slides up from the stage strip with the right key hopping. On touch screens the keyboard is always there and works, so a tablet needs no hardware keyboard.
+- **For the parent** (stage 5). Choose which letters are in play, and add a child's own words, such as a name. Kept only in the browser.
+
+| Mode | On screen | The child types |
+|---|---|---|
+| Letters | `K` | K |
+| Syllables | blank `MA` | M, A |
+| Words | 🐱 and blank `KOT` | K, O, T |
+| Pictures | 🐱 and three pegs. Help shows the next letter unpainted | K, O, T |
+| Balloons | five letters on balloons | any of them, in any order |
+
+## Languages
+
+Two settings that never mix:
+
+- **Interface language**: Polish. All interface texts live in one file, so another language is one more entry.
+- **Learning language**: Polish or English, chosen with a flag.
+
+A word is one **concept**: one picture and a word per learning language.
+
+    { picture: '🐱', pl: 'KOT', en: 'CAT' }
+
+Each language pack says which alphabet and which modes it has:
+
+| | Polish | English |
+|---|---|---|
+| Alphabet | 23 letters, no diacritics yet | 26 letters |
+| Syllables | yes | no: English spelling does not split into regular typed syllables, short words do that job |
+| Words | short, spelled without diacritics | short, everyday |
+
+Adding German later means a third word per concept and an alphabet. Keys such as Ä will also accept A, because Polish keyboards do not have them. The same rule will serve Ą or Ł.
+
+### English before there is sound
+
+Text alone cannot teach how CAT sounds, and a Polish child would read it the Polish way. Until recordings exist, English mode teaches the picture and the written word, and a parent reads it aloud. The game already leaves a **voice beat**: after the last letter, the whole word and its picture stay on stage for about a second. A recording drops into that beat with no redesign.
+
+For this reason the plan adds recordings before the public release, right after the keyboard version.
+
+## Sound and recordings
+
+Effects are short synthesised notes: no files. Voice is recorded ahead of time and shipped as plain audio. No model ever runs in the game or on the hosting.
+
+`tools/audio` is a script for the author's computer:
+
+1. It reads the same language data as the game, so nothing is listed twice.
+2. It generates only clips that are missing or whose text, voice or settings changed.
+3. It checks words with speech recognition and lists the doubtful ones. Letters and syllables are too short for that and need a human ear.
+4. It writes compressed MP3 files and a `manifest.json`. The game finds clips only through the manifest, and stays playable when one is missing.
+
+**Where the audio lives: in the repository.** The current content is 194 clips. At about 5 KB each that is roughly 1 MB, an estimate until the first real batch. Every version of the game then has matching sound, and a change is visible in a pull request. Raw recordings stay out of git. If the audio passes about 30 MB, for example with more voices, it moves to release packs, and only the address in the manifest changes.
+
+Audio sits in its own folder with its own licence and author, because some voices allow non-commercial use only. Voice and recognition candidates are in [speech.md](speech.md).
+
+## Technology
+
+| Area | Choice | Why |
+|---|---|---|
+| Language, build | TypeScript, Vite | types guard the language packs |
+| Graphics | Three.js | letters are real solids |
+| Physics | none | the slot swallows everything, simple arcs are enough. Rapier is dropped |
+| Pictures | one drawn set, shipped as files | system emoji look different on every computer. The prototype still uses them |
+| Hosting | static files on ordinary hosting | nothing to run or maintain |
+
+### Limits
+
+| | Limit | Prototype |
+|---|---|---|
+| Download before the first letter, compressed | 500 KB | 290 KB |
+| Frame rate on integrated graphics at 1920 × 1080 | 60 fps in play, 30 at worst in a celebration | see below |
+| Whole game with pictures and audio | 5 MB | not there yet |
+
+Measured on an Intel UHD laptop chip without a frame limit, a frame in play takes about 4 to 8 ms and about 18 ms in a celebration, against 16.7 ms for 60 fps. Weaker machines still have to be tried. When frames get slow the game first lowers its resolution, then turns off shadows.

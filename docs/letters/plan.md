@@ -1,27 +1,36 @@
-# Plan
+# Letters: plan
 
-Każdy etap kończy się czymś, co można uruchomić i ocenić. Następny zaczyna się po akceptacji poprzedniego.
+Each stage ends with something to run and judge, and arrives as a pull request. The next one starts when the previous one is accepted.
 
-| Etap | Co powstaje | Gotowe, gdy |
+## First version: keyboard
+
+| Stage | What is built | Done when |
 |---|---|---|
-| **1. Litera** (do oceny) | galeria 26 liter, generator obrysów, projekt testów | bryły są szczelne, a litery podobają się z każdego kąta |
-| **2. Scena** | niebo, trawa, światło, piłki z fizyką, cząsteczki | 60 kl./s i żadna litera nie jest zasłonięta |
-| **3. Rdzeń gry** | pakiety językowe, talia, zadania, wejście z klawiatury; bez grafiki | testy logiki dla polskiego i angielskiego |
-| **4. Tryby** | litery, sylaby, słowa, balony, obrazki, menu | wszystkie tryby działają z klawiaturą |
-| **5. Efekty** | wejścia, 8 zniknięć, feta, dźwięki | scena się sprząta, feta trzyma płynność |
-| **6. Głos gry** | próbki z 2-3 modeli TTS, wybór, nagrania obu języków | każde nagranie odsłuchane i zaakceptowane |
-| **7. Próba STT** | strona testowa: Web Speech i Vosk na tych samych słowach | wiadomo, który lepiej rozumie dziecko |
-| **8. Odpowiadanie głosem** | najpierw słowa, potem sylaby, na końcu litery | dziecko przechodzi 10 słów bez pomocy klawiatury |
-| **9. Publikacja** | PWA bez internetu, wybór języka, ekran dla rodzica, `LICENSE`, `CREDITS.md`, hosting | działa pod publicznym adresem i po odłączeniu sieci |
+| **1. Letter** (done) | 26 letters, outline generator, tests | solids are watertight and the letters are approved |
+| **2. Design** (in review) | this design and a playable prototype | the look, motion and modes are approved |
+| **3. Core** | language packs, concepts, deck, tasks, input. No graphics | rules are tested for Polish and English, including every word against its alphabet |
+| **4. Theatre** | scenes, letters, the five exits, celebration, sounds, rebuilt from the prototype | all motions work within the performance limits |
+| **5. Game** | menu, five modes, hints, touch keyboard, parent screen, picture set | every mode can be played from start to celebration in both languages |
 
-Etap 7 nie zależy od grafiki, więc można go zrobić wcześniej, jeśli głos jest ważniejszy.
+The prototype is deleted once stage 5 replaces it.
 
-## Ustalone
+## Then
 
-- Kod trafia na GitHuba, a gra jest udostępniana niekomercyjnie na stronie. Zasoby z licencją niekomercyjną są dozwolone, oddzielone od kodu.
+| Stage | What is built | Done when |
+|---|---|---|
+| **6. Recordings** | `tools/audio`, voice samples to choose from, clips for both languages | every clip has been listened to and accepted |
+| **7. Release** | start page for choosing a game, works offline, credits, upload to the hosting | the game runs at its public address and without a network |
+| **8. Answering by voice** | a trial of the speech recognition built into browsers, then words, syllables, letters | a child gets through ten words without the keyboard |
 
-## Do decyzji
+## Settled
 
-- **Licencja kodu:** proponowana MIT (przed publikacją repo).
-- **Czyj głos ma czytać:** syntetyczny czy nagrany przez rodzica (przed etapem 6).
-- **Firefox:** rozpoznawanie mowy wymaga wersji 160 lub nowszej (przed etapem 7).
+- One repository for all games, each in `games/`. Shared code moves to `packages/` when a second game needs it.
+- Names and documents in English, interface in Polish, Polish and English to learn.
+- Keyboard first. Reading aloud and speech recognition come later.
+- Ordinary static hosting: no models on the server, little work in the browser.
+- Code under MIT, the game shared non-commercially. Assets with other licences are kept apart.
+
+## To decide
+
+- **Picture set** (before stage 5): a ready set with an open licence, or drawn for this game.
+- **Voice** (before stage 6): synthetic, or recorded by a parent.

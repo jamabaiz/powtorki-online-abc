@@ -1,0 +1,62 @@
+@font-face { font-family: Fredoka; font-weight: 600; src: url('@fontsource/fredoka/files/fredoka-latin-600-normal.woff2') format('woff2'); unicode-range: U+0000-00FF; }
+@font-face { font-family: Fredoka; font-weight: 600; src: url('@fontsource/fredoka/files/fredoka-latin-ext-600-normal.woff2') format('woff2'); unicode-range: U+0100-02FF; }
+:root { --ink: #2b1a5a; --strip: #17605f; color-scheme: light; font: 600 16px/1.2 Fredoka, sans-serif; color: var(--ink); }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #c4e9e4; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+button { font: inherit; color: inherit; border: 0; padding: 0; background: none; cursor: pointer; }
+:focus-visible { outline: 4px solid #ffc94d; outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+#menu { position: fixed; inset: auto 0 0; padding: 0 3vw 5vh; display: grid; justify-items: center; transition: transform .4s cubic-bezier(.5, 0, .8, .4); }
+body:not(.in-menu) #menu { transform: translateY(110%); visibility: hidden; transition: transform .4s cubic-bezier(.5, 0, .8, .4), visibility 0s .4s; }
+#tickets { display: flex; justify-content: center; flex-wrap: wrap; gap: clamp(10px, 1.6vw, 24px); }
+/* A ticket is a sheet of paper with a white cut edge, like every other sheet in the theatre. */
+#tickets button { position: relative; width: min(calc((94vw - 6.4vw) / var(--n)), 25vh * 1.05, 232px); aspect-ratio: 5 / 6; border: 6px solid #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 10px 18px -6px #14203f80, 0 2px 3px #14203f40; transition: transform .16s, box-shadow .16s; }
+#tickets button:hover { transform: translateY(-8px); box-shadow: 0 22px 26px -10px #14203f80, 0 2px 3px #14203f40; }
+#tickets button:active { transform: translateY(2px); box-shadow: 0 3px 6px -2px #14203f80; }
+#tickets svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#tickets .art { position: absolute; inset: 0 0 24%; display: grid; place-content: center; justify-items: center; font-size: calc(min(88vw / var(--n), 26vh, 232px) * .3); line-height: 1; }
+#tickets .art b, #tickets .art i { font-style: normal; }
+#tickets .art b { color: #fff; -webkit-text-stroke: .2em var(--ink); paint-order: stroke fill; letter-spacing: .04em; }
+#tickets .art .big { font-size: 1.9em; }
+#tickets .art .pair { font-size: 1.45em; }
+#tickets .pegs { display: flex; gap: .18em; margin-top: .3em; }
+#tickets .pegs u { width: .5em; height: .16em; border-radius: 1em; background: #fff; }
+#tickets .label { position: absolute; inset: auto 0 0; height: 22%; display: grid; place-content: center; background: #fff; font-size: clamp(12px, 1.35vw, 19px); }
+
+#langs, #tools { position: fixed; top: 16px; display: flex; gap: 10px; }
+#langs { left: 16px; } #tools { right: 16px; }
+body:not(.in-menu) #langs, .in-menu #home, .in-menu #progress { display: none; }
+#langs button, #tools button { width: 56px; height: 56px; border-radius: 10px; background: #fff; display: grid; place-content: center; box-shadow: 0 5px 10px -3px #14203f70; }
+#langs button { width: 72px; opacity: .55; transition: opacity .2s; }
+#langs svg { width: 52px; display: block; border-radius: 4px; box-shadow: 0 0 0 1px #2b1a5a30; }
+#langs [aria-pressed=true] { opacity: 1; box-shadow: 0 0 0 4px var(--ink), 0 5px 10px -3px #14203f70; }
+#tools svg { width: 30px; fill: currentColor; display: block; }
+#sound[aria-pressed=false] .waves { display: none; }
+
+#progress { position: fixed; top: 0; left: 50%; translate: -50%; display: flex; gap: 5px; margin: 0; padding: 0; list-style: none; }
+#progress li { width: clamp(14px, 2.2vw, 26px); aspect-ratio: 1 / 1.15; background: #ffffff8c; clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top; }
+#progress li.on { background: var(--c); animation: drop .35s; }
+@keyframes drop { 0% { transform: scaleY(.2); } 65% { transform: scaleY(1.25); } }
+
+#keys { position: fixed; inset: auto 0 0; display: grid; gap: .8vh; justify-items: center; padding: 0 4px 1.4vh; transform: translateY(110%); visibility: hidden; transition: transform .35s cubic-bezier(.2, .9, .3, 1.15), visibility 0s .35s; }
+#keys.on { transform: none; visibility: visible; transition: transform .35s cubic-bezier(.2, .9, .3, 1.15); }
+.in-menu #keys { display: none; }
+#keys div { display: flex; gap: min(.8vh, .8vw); }
+#keys button { width: min(9.1vw, 9vh); height: 6.4vh; min-height: 34px; border-radius: 8px; background: #fff; box-shadow: 0 3px 0 #00000038; font-size: min(4.6vw, 3.6vh); }
+#keys button:active { transform: translateY(3px); box-shadow: none; }
+#keys button.next { background: #ffc94d; animation: call 1.1s infinite; }
+@keyframes call { 50% { transform: translateY(-12%) scale(1.12); } }
+
+#review { position: fixed; left: 16px; top: 88px; max-width: 200px; background: #fff; border-radius: 10px; padding: 0 14px; box-shadow: 0 5px 10px -3px #14203f70; font-size: 15px; }
+#review summary { min-height: 44px; display: grid; align-content: center; cursor: pointer; }
+#review div { display: grid; padding-bottom: 8px; }
+#review div button { min-height: 38px; text-align: start; }
+#review div button:hover { text-decoration: underline; }
+body:not(.in-menu) #review { top: 16px; }
+@media (max-width: 700px) {
+  #tickets button { width: min(28vw, 17vh); } #tickets .art { font-size: min(8.4vw, 5vh); }
+  #progress { top: 80px; } #review { top: auto; bottom: 27vh; } body:not(.in-menu) #review { top: 16px; bottom: auto; } .in-menu #review { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
