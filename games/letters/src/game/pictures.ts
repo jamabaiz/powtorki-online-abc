@@ -1,14 +1,12 @@
-// The hidden picture in the corner and the album. The rules live in core/album.ts.
-import { PICTURE_SIZES, createAlbum, readAlbums, writeAlbums, type Album, type SavedAlbums } from '../core/album.ts';
+// Album pictures: stickers on a paper scene. They stand in for drawn pictures.
 import type { Mode } from '../core/languages.ts';
-import { FIRST_THEME, THEMES, unlockedThemes, type Theme } from '../core/themes.ts';
+import { FIRST_THEME, type Theme } from '../core/themes.ts';
 import { NEON, SCENES, sceneOf, skyline } from '../theatre/scenes.ts';
-import { ui } from './ui';
 
 type Item = [emoji: string, x: number, y: number, size: number];
-/** Stand-ins for the drawn pictures: stickers on a paper scene, 8 by 6 units, y pointing down.
+/** 8 by 6 units, y pointing down.
  * The first three pictures of each album bring disco, space and the underwater world. The fourth has no theme yet. */
-const PICTURES: Partial<Record<Mode, { scene: Mode; items: Item[]; theme?: Theme }[]>> = {
+export const PICTURES: Partial<Record<Mode, { scene: Mode; items: Item[]; theme?: Theme }[]>> = {
   letters: [
     { scene: 'letters', theme: 'disco', items: [['🐻', -0.4, 0.7, 3.4], ['🎵', 2.5, 0.3, 1.2]] },
     { scene: 'letters', theme: 'space', items: [['🚀', -0.6, 0.3, 3.4], ['⭐', -3, 0.4, 1.1]] },
@@ -40,7 +38,7 @@ function pictureSvg(mode: Mode, picture: number) {
   const { scene, items, theme } = PICTURES[mode]![picture]!;
   return sceneSvg(scene, theme ?? FIRST_THEME, items);
 }
-function sceneSvg(scene: Mode, theme: Theme, items: Item[]) {
+export function sceneSvg(scene: Mode, theme: Theme, items: Item[]) {
   const s = sceneOf(scene, theme);
   const layers = s.layers.map((l, i) => `<path fill="${l.color}"${theme === 'disco' ? ` stroke="${NEON[i]}" stroke-width=".09"` : ''} d="M${skyline(l, 6).map(([x, y]) => `${x.toFixed(2)} ${(0.4 - y).toFixed(2)}`).join('L')}L7 5L-7 5Z"/>`).join('');
   const stickers = items.map(([e, x, y, size]) => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" dominant-baseline="central" filter="url(#cut)">${e}</text>`).join('');
@@ -55,70 +53,11 @@ const EXTRAS: Record<Theme, (x: number) => string> = {
   underwater: () => dots([[-3.2, -0.6, 0.18], [-2.9, -1.4, 0.12], [0.3, -2.1, 0.15], [3.4, 0.3, 0.17], [3.1, -0.6, 0.1], [0.6, -1.4, 0.09]], 'fill="none" stroke="#fff" stroke-width=".06"'),
 };
 /** A picture under its tiles. Tiles go in a scattered order, so the subject stays a surprise. */
-function card(mode: Mode, picture: number, tiles = 0, uncovered = 0) {
+export function card(mode: Mode, picture: number, tiles = 0, uncovered = 0) {
   const [columns, step] = GRIDS[tiles] ?? [1, 1], { layers } = SCENES[mode];
   const covers = Array.from({ length: tiles }, (_, place) => {
     const order = Array.from({ length: tiles }, (_, i) => (i * step) % tiles).indexOf(place);
     return `<i data-tile="${order}"${order < uncovered ? ' class="off"' : ''} style="background:${layers[((place % columns) + Math.floor(place / columns)) % 2]!.color}"></i>`;
   }).join('');
   return `<div class="picture">${pictureSvg(mode, picture)}<div class="tiles" style="--columns:${columns}">${covers}</div></div>`;
-}
-
-const goal = document.querySelector<HTMLElement>('#goal')!;
-const dialog = document.querySelector<HTMLDialogElement>('#album')!;
-const KEY = 'letters.albums';
-let saved: SavedAlbums = {};
-// Storage can be blocked, for example inside a shared preview. Then progress lasts until the page closes.
-try { saved = readAlbums(localStorage.getItem(KEY)); } catch { /* blocked */ }
-
-const THEME_KEY = 'letters.themes';
-let chosen: Partial<Record<Mode, Theme>> = {};
-try { chosen = JSON.parse(localStorage.getItem(THEME_KEY) ?? '{}') ?? {}; } catch { /* blocked or damaged */ }
-export const themeOf = (mode: Mode): Theme => THEMES.find((t) => t === chosen[mode]) ?? FIRST_THEME;
-export function chooseTheme(mode: Mode, theme: Theme) {
-  chosen[mode] = theme;
-  try { localStorage.setItem(THEME_KEY, JSON.stringify(chosen)); } catch { /* blocked */ }
-}
-/** The theme that a picture brings, if it has one. */
-export const themeFrom = (mode: Mode, picture: number) => PICTURES[mode]?.[picture]?.theme;
-
-export const openAlbum = (mode: Mode): Album => createAlbum(PICTURES[mode]?.length ?? 0, saved[mode]);
-export function save(mode: Mode, album: Album) {
-  if (PICTURES[mode]) saved[mode] = album.progress;
-  try { localStorage.setItem(KEY, writeAlbums(saved)); } catch { /* blocked */ }
-}
-export function forget() { saved = {}; chosen = {}; try { localStorage.removeItem(KEY); localStorage.removeItem(THEME_KEY); } catch { /* blocked */ } }
-
-export function showGoal(mode: Mode | null, album: Album | null) {
-  const c = album?.current;
-  goal.className = '';
-  goal.hidden = !c;
-  if (!mode || !c) return;
-  const { tasksPerTile } = PICTURE_SIZES[Math.min(c.picture, PICTURE_SIZES.length - 1)]!;
-  goal.setAttribute('aria-label', ui.tiles(c.uncovered, c.tiles));
-  goal.innerHTML = card(mode, c.picture, c.tiles, c.uncovered) + `<div class="dots">${Array.from({ length: tasksPerTile }, (_, i) => `<i${i < tasksPerTile - c.tasksToNextTile ? ' class="on"' : ''}></i>`).join('')}</div>`;
-}
-/** Fills the last dot and drops a tile. */
-export function dropTile(tile: number) {
-  goal.querySelectorAll('.dots i').forEach((d) => d.classList.add('on'));
-  goal.classList.add('look');
-  goal.querySelector(`[data-tile="${tile}"]`)?.classList.add('fall');
-}
-/** Brings the finished picture to the middle of the screen. */
-export function present() {
-  const w = goal.offsetWidth, h = goal.offsetHeight;
-  goal.style.setProperty('--s', String(Math.min((innerWidth * 0.8) / w, (innerHeight * 0.7) / h)));
-  goal.classList.add('present');
-}
-/** Sends it to the album button. */
-export const stow = () => goal.classList.replace('present', 'stow');
-
-export function openDialog(mode: Mode | null) {
-  const modes = (Object.keys(PICTURES) as Mode[]).filter((m) => !mode || !PICTURES[mode] || m === mode);
-  dialog.querySelector('div')!.innerHTML = modes.map((m) => {
-    const album = openAlbum(m), { pictures } = album.progress, c = album.current;
-    const themes = unlockedThemes(PICTURES[m]!, pictures).map((t) => `<button data-mode="${m}" data-theme="${t}" aria-pressed="${t === themeOf(m)}" aria-label="${ui.chooseTheme(ui.themes[t])}">${sceneSvg(m, t, [])}<span>${ui.themes[t]}</span></button>`).join('');
-    return `<section><h2>${ui.modes[m]}</h2><div class="themes">${themes}</div><div class="shelf">${PICTURES[m]!.map((_, i) => (i < pictures ? card(m, i) : i === c?.picture ? card(m, i, c.tiles, c.uncovered) : '<div class="picture empty"></div>')).join('')}</div></section>`;
-  }).join('');
-  dialog.showModal();
 }

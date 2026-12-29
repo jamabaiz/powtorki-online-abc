@@ -8,32 +8,32 @@ const SETS = {
   space: ['slab metal', 'flip'], underwater: ['plump jelly', 'leap'],
 };
 const open = async (page) => {
-  await page.goto('/');
+  await page.goto('/?review');
   await page.locator('#tickets [data-mode=balloons]').click();
 };
 const pop = async (page, count) => {
   for (let i = 0; i < count; i++) {
-    const before = await page.evaluate(() => prototype.solved());
+    const before = await page.evaluate(() => game.solved());
     await expect(async () => {
-      const key = await page.evaluate(() => prototype.wanted());
+      const key = await page.evaluate(() => game.wanted());
       if (key) await page.keyboard.press(key);
-      expect(await page.evaluate(() => prototype.solved())).toBe(before + 1);
+      expect(await page.evaluate(() => game.solved())).toBe(before + 1);
     }).toPass({ timeout: 40_000, intervals: [100] });
   }
 };
-const theme = (page) => page.evaluate(() => prototype.balloonTheme());
-const dresses = (page) => page.evaluate(() => prototype.dresses());
+const theme = (page) => page.evaluate(() => game.balloonTheme());
+const dresses = (page) => page.evaluate(() => game.dresses());
 
 test('every theme has its own letters and its own way of leaving', async ({ page }) => {
   await open(page);
   for (const [name, [dress, exit]] of Object.entries(SETS)) {
-    if (name !== 'pastoral') await page.evaluate((label) => prototype.demos[label](), { disco: 'Balony: Disco', space: 'Balony: Kosmos', underwater: 'Balony: Podwodny świat' }[name]);
+    if (name !== 'pastoral') await page.evaluate((label) => game.demos[label](), { disco: 'Balony: Disco', space: 'Balony: Kosmos', underwater: 'Balony: Podwodny świat' }[name]);
     await expect.poll(() => dresses(page), name).toEqual(Array(5).fill(dress));
     await pop(page, 1);
-    expect(await page.evaluate(() => prototype.lastExit()), name).toBe(exit);
+    expect(await page.evaluate(() => game.lastExit()), name).toBe(exit);
   }
   // Two lights, the sky, two kinds of scraps, the scenery and five balloons: nothing stays behind.
-  await expect.poll(() => page.evaluate(() => prototype.stage().objects)).toBe(11);
+  await expect.poll(() => page.evaluate(() => game.stage().objects)).toBe(11);
 });
 test('ten hits bring the next theme, without any finished picture', async ({ page }) => {
   await open(page);
@@ -46,15 +46,15 @@ test('ten hits bring the next theme, without any finished picture', async ({ pag
 test('balloons work without the extra fonts', async ({ page }) => {
   await page.route(/(block|plump|slab)-.*\.js/, (route) => route.abort());
   await open(page);
-  await page.evaluate(() => prototype.demos['Balony: Disco']());
+  await page.evaluate(() => game.demos['Balony: Disco']());
   await expect.poll(() => dresses(page)).toEqual(Array(5).fill('fredoka neon'));
   await pop(page, 1);
 });
 test('the extra fonts load only for balloons', async ({ page }) => {
   const files = [];
   page.on('request', (r) => files.push(r.url()));
-  await page.goto('/');
+  await page.goto('/?review');
   await page.locator('#tickets [data-mode=words]').click();
-  await page.waitForFunction(() => prototype.wanted());
+  await page.waitForFunction(() => game.wanted());
   expect(files.filter((f) => /(block|plump|slab)-/.test(f))).toEqual([]);
 });

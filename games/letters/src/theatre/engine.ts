@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { calm, runTweens } from './motion.ts';
 import { createQuality } from './quality.ts';
+import { GROUND } from './scenes.ts';
 
 const renderer = new THREE.WebGLRenderer({ canvas: document.querySelector<HTMLCanvasElement>('#stage')!, antialias: true });
 renderer.shadowMap.enabled = true;
@@ -44,10 +45,14 @@ export const onFrame = (part: (typeof parts)[number]) => { parts.push(part); };
 
 const DISTANCE = 14;
 let distance = DISTANCE;
+let raised = 0;
+/** Lifts the picture so that the letters stand above `share` of the screen, counted from its lower edge. */
+export function lift(share: number) { raised = share && Math.min(1.35, Math.max(0, share * view.h + 0.12 - (GROUND + view.h / 2))); }
 /** The only camera move: a slow, slight zoom. Short tasks bring it closer, long ones take it back. */
 export function frame(letters?: number) { distance = calm || !letters ? DISTANCE : DISTANCE - 0.9 + Math.min(6, letters - 1) * 0.28; }
 /** Where a point of the stage lands on screen: -1 is the left edge, 1 the right. */
 export const screenX = (x: number) => new THREE.Vector3(x, 0, 0).project(camera).x;
+export const screenY = (y: number) => new THREE.Vector3(0, y, 0).project(camera).y;
 export function start(update: (dt: number) => void) {
   resize();
   let last = performance.now();
@@ -59,6 +64,7 @@ export function start(update: (dt: number) => void) {
     update(dt);
     parts.forEach((part) => part(dt, now / 1000));
     camera.position.z += (distance - camera.position.z) * (1 - Math.exp(-dt * 2.2));
+    camera.position.y -= (camera.position.y + raised) * (1 - Math.exp(-dt * 5));
     renderer.render(scene, camera);
   });
 }

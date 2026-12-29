@@ -19,6 +19,8 @@ export interface Session {
   readonly tasks: readonly Task[];
   /** The letter the hint should point at, or null while a finished task leaves the stage. */
   readonly wanted: string | null;
+  /** The letter of the task that comes next. Balloons have no order. */
+  readonly position: number;
   readonly solved: number;
   /** Whether help should be on the screen now. */
   readonly hint: boolean;
@@ -55,6 +57,7 @@ export function createSession(mode: Mode, language: Language, random?: Random): 
 
   return {
     get tasks() { return current; },
+    get position() { return position; },
     get solved() { return solved; },
     get wanted() {
       if (!active()) return null;

@@ -1,0 +1,16 @@
+// What this browser remembers. Storage can be blocked, for example in a private window or inside
+// another page. Then progress lasts until the page closes.
+import { LANGUAGES, type Language } from '../core/languages.ts';
+
+export function load(key: string) { try { return localStorage.getItem(key); } catch { return null; } }
+export function store(key: string, text: string) { try { localStorage.setItem(key, text); } catch { /* blocked */ } }
+export function erase(key: string) { try { localStorage.removeItem(key); } catch { /* blocked */ } }
+
+const KEY = 'letters.settings';
+export const settings: { language: Language; sound: boolean } = { language: 'pl', sound: true };
+try {
+  const saved = JSON.parse(load(KEY) ?? '{}');
+  settings.language = LANGUAGES.find((l) => l === saved.language) ?? 'pl';
+  settings.sound = saved.sound !== false;
+} catch { /* damaged */ }
+export const saveSettings = () => store(KEY, JSON.stringify(settings));

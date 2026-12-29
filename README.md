@@ -8,7 +8,7 @@ Planned work is in the [issues](https://github.com/jamabaiz/powtorki-online-abc/
 
 | Path | What it holds |
 |---|---|
-| `games/letters` | The first game (TypeScript, Three.js, Vite). Currently a playable prototype and a 3D letter gallery |
+| `games/letters` | The first game (TypeScript, Three.js, Vite). `src/core` holds the rules, `src/theatre` the stage, `src/game` the page. The build also has a 3D letter gallery |
 | `tests/letters` | Its browser tests (Playwright), kept as a separate project |
 
 ## Run
@@ -16,7 +16,7 @@ Planned work is in the [issues](https://github.com/jamabaiz/powtorki-online-abc/
     npm install
     npm run dev
 
-This opens the playable prototype. Add `?review` to the address for a panel that replays each motion. At `/gallery.html` a key enlarges its letter, and Esc shows all letters again.
+This opens the game. Add `?review` to the address for a panel that replays each motion. At `/gallery.html` a key enlarges its letter, and Esc shows all letters again.
 `npm run outlines -w @abc/letters` rebuilds the letter shapes from the Fredoka font.
 
 ## Test
