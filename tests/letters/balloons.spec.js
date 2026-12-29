@@ -35,11 +35,16 @@ test('every theme has its own letters and its own way of leaving', async ({ page
   // Two lights, the sky, two kinds of scraps, the scenery and five balloons: nothing stays behind.
   await expect.poll(() => page.evaluate(() => game.stage().objects)).toBe(11);
 });
-test('ten hits bring the next theme, without any finished picture', async ({ page }) => {
+test('ten hits bring the next theme, and no balloon is left over', async ({ page }) => {
   await open(page);
-  await pop(page, 9);
+  await pop(page, 7);
+  // Only the balloons that the series still needs go up.
+  await expect.poll(async () => (await dresses(page)).length).toBe(3);
+  await pop(page, 2);
+  expect(await dresses(page)).toHaveLength(1);
   expect(await theme(page)).toBe('pastoral');
   await pop(page, 1);
+  expect(await dresses(page)).toHaveLength(0);
   await expect.poll(() => theme(page)).toBe('disco');
   await expect.poll(() => dresses(page)).toEqual(Array(5).fill('block neon'));
 });
