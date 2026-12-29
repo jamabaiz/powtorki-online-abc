@@ -5,8 +5,9 @@ import { tasks, type Task } from '../core/tasks.ts';
 import { SCENES, cut, polygon, sceneSvg } from './paper';
 import { letterWidth } from '../letters/letter';
 import { Actor, CLEARS, EXITS, EXIT_NAMES, GROUND, addToStage, after, burst, celebrate, colorsOf, ease, frame, paperBalloon, removeFromStage, screenX, showScene, start, sticker, tween, view, whenResized, type Exit } from './stage';
-import { dropTile, forget, openAlbum, openDialog, present, save, showGoal, stow } from './album';
+import { chooseTheme, themeFrom, themeOf, dropTile, forget, openAlbum, openDialog, present, save, showGoal, stow } from './album';
 import { TASKS_PER_CELEBRATION, type Album, type Step } from '../core/album.ts';
+import { THEMES, type Theme } from '../core/themes.ts';
 import { ui } from './ui';
 import { play, sound } from './sound';
 
@@ -76,6 +77,7 @@ function menu() {
   $('#tickets').style.setProperty('--n', String(PACKS[lang].modes.length));
   $('#tickets').innerHTML = PACKS[lang].modes.map((m) => `<button data-mode="${m}">${sceneSvg(SCENES[m])}<span class="art">${EXAMPLES[m](lang)}</span><span class="label">${ui.modes[m]}</span></button>`).join('');
   document.querySelectorAll<HTMLButtonElement>('#langs button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+  sound.theme = 'pastoral';
   showScene('letters');
   titles = [...'ABC'].map((ch, i) => new Actor(ch, [0, 1, 3][i]!));
   place();
@@ -87,7 +89,8 @@ function play_(m: Mode) {
   document.body.classList.remove('in-menu');
   solved = 0; album = openAlbum(m); showGoal(m, album); progress();
   draw = deck(tasks(m, lang));
-  showScene(m);
+  sound.theme = themeOf(m);
+  showScene(m, themeOf(m));
   if (m === 'balloons') { for (let i = 0; i < 5; i++) floatUp(i, 0.7 + i * 0.18); keyboard(); } else later(0.75, next);
 }
 function next() {
@@ -123,7 +126,7 @@ function finish() {
     if (r.picture) { const p = r.picture; tween(0.25, (k) => p.scale.setScalar(Math.max(0.001, 1 - ease.in(k))), () => removeFromStage(p)); }
   });
   const gone = beat + CLEARS[exit] + (r.actors.length - 1) * 0.07;
-  if (step.picture !== undefined) later(gone, () => finishPicture(step.tile!));
+  if (step.picture !== undefined) later(gone, () => finishPicture(step.tile!, step.picture!));
   else if (step.tile !== undefined) { later(beat, () => uncover(step.tile!)); later(Math.max(gone, beat + 1.3), next); }
   else {
     if (step.celebration) later(beat + 0.2, () => { celebrate(); play.party(); });
@@ -141,12 +144,21 @@ function count(): Step {
   return step;
 }
 function uncover(tile: number) { dropTile(tile); play.tile(); later(1.1, () => showGoal(mode, album)); }
-function finishPicture(tile: number) {
+function useTheme(theme: Theme) {
+  if (!mode || theme === themeOf(mode)) return;
+  chooseTheme(mode, theme);
+  sound.theme = theme;
+  showScene(mode, theme);
+}
+function finishPicture(tile: number, picture: number) {
+  const theme = themeFrom(mode!, picture), turns = !!theme && theme !== themeOf(mode!);
   present();
   later(0.7, () => { dropTile(tile); play.tile(); });
   later(1.3, () => { celebrate(); play.party(); });
   later(5, stow);
-  later(5.6, () => { showGoal(mode, album); progress(); next(); });
+  // The scenery changes while the stage is empty, then the game goes on in the new theme.
+  if (turns) later(5.2, () => useTheme(theme));
+  later(turns ? 6.6 : 5.6, () => { showGoal(mode, album); progress(); next(); });
 }
 function leave(a: Actor, exit: Exit) { a.mood = 'away'; finishing = finishing.filter((b) => b !== a); EXITS[exit](a); }
 
@@ -240,7 +252,7 @@ $('#keys').addEventListener('pointerdown', (e) => { const ch = (e.target as HTML
 $('#tickets').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('button'); if (b) { play.unlock(); b.blur(); play_(b.dataset.mode as Mode); } });
 $('#langs').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('button'); if (b) { lang = b.dataset.lang as Lang; menu(); } });
 $('#open-album').addEventListener('click', () => openDialog(mode));
-$('#album').addEventListener('click', (e) => { const t = e.target as HTMLElement; if (t.id === 'album' || t.closest('button')) $<HTMLDialogElement>('#album').close(); });
+$('#album').addEventListener('click', (e) => { const t = e.target as HTMLElement, b = t.closest<HTMLElement>('[data-theme]'); if (b) { chooseTheme(b.dataset.mode as Mode, b.dataset.theme as Theme); if (mode === b.dataset.mode) { sound.theme = themeOf(mode); showScene(mode, sound.theme); } } if (t.id === 'album' || t.closest('button')) $<HTMLDialogElement>('#album').close(); });
 $('#home').addEventListener('click', menu);
 $('#sound').addEventListener('click', () => { sound.on = !sound.on; $('#sound').setAttribute('aria-pressed', String(sound.on)); });
 
@@ -249,6 +261,7 @@ const demos: Record<string, () => void> = {
   [ui.miss]: () => demo((a) => a.miss()),
   ...Object.fromEntries(EXIT_NAMES.map((n) => [ui.exits[n], () => demo((a) => leave(a, n), CLEARS[n])])),
   [ui.celebration]: () => { celebrate(); play.party(); },
+  ...Object.fromEntries(THEMES.map((t) => [ui.themes[t], () => { if (!mode) play_('letters'); useTheme(t); }])),
   [ui.tile]: () => skip(false),
   [ui.picture]: () => skip(true),
   [ui.forget]: () => { forget(); menu(); },
@@ -263,7 +276,7 @@ function skip(whole: boolean) {
   const { actors, pegs, picture } = round;
   round = null;
   actors.forEach((a) => a.remove()); pegs.forEach(removeFromStage); if (picture) removeFromStage(picture);
-  finishPicture(step.tile!);
+  finishPicture(step.tile!, step.picture);
 }
 function demo(act: (a: Actor) => void, gone = 0) {
   if (mode !== 'letters' || !round || !round.actors[0]?.root.visible) { if (mode !== 'letters') play_('letters'); return later(1.6, () => demo(act, gone)); }

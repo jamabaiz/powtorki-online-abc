@@ -18,6 +18,7 @@ Everything in the repository is named in English: folders, files, code, branches
 | **entrance**, **idle**, **hit**, **miss**, **exit** | The five moments of a letter: it appears, waits, is typed correctly, is mistyped, leaves |
 | **celebration** | The show after a finished picture. In free play, after every tenth task |
 | **album** | The finished pictures of one mode |
+| **theme** | How a mode looks, moves and sounds, such as `pastoral` or `disco`. Not a mode |
 | **tile** | One piece of paper that hides a part of a picture |
 | **scrap** | One piece of paper confetti |
 | **ticket** | A menu button that shows a mode |

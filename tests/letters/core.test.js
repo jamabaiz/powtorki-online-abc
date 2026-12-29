@@ -7,6 +7,7 @@ import { letterOf, matches } from '../../games/letters/src/core/input.ts';
 import { LANGUAGES, PACKS } from '../../games/letters/src/core/languages.ts';
 import { BALLOONS, HINT, createSession } from '../../games/letters/src/core/session.ts';
 import { tasks } from '../../games/letters/src/core/tasks.ts';
+import { unlockedThemes } from '../../games/letters/src/core/themes.ts';
 
 /** Repeatable random numbers. */
 const seeded = (seed) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -162,4 +163,10 @@ test('damaged or outdated saves never break the game', () => {
   assert.equal(album.current.uncovered, PICTURE_SIZES[0].tiles - 1);
   assert.equal(album.advance().celebration, true);
   assert.equal(createAlbum(1, { pictures: 50, tasks: 3 }).current, null);
+});
+test('finished pictures unlock their themes and the first theme is always there', () => {
+  const pictures = [{ theme: 'disco' }, {}, { theme: 'disco' }];
+  assert.deepEqual(unlockedThemes(pictures, 0), ['pastoral']);
+  assert.deepEqual(unlockedThemes(pictures, 1), ['pastoral', 'disco']);
+  assert.deepEqual(unlockedThemes(pictures, 3), ['pastoral', 'disco']);
 });

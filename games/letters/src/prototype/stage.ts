@@ -4,7 +4,8 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import ClipperLib from 'clipper-lib';
 import data from '../letters/outlines.json';
 import { LAYERS, PALETTE, letterWidth, makeLetter } from '../letters/letter';
-import { LIT, SCENES, cloudMesh, cut, disc, layerMesh, paper, polygon, star } from './paper';
+import { LIT, NEON, SCENES, cloudMesh, cut, disc, edgeGeometry, layerMesh, paper, polygon, sceneOf, spot, star } from './paper';
+import type { Theme } from '../core/themes.ts';
 import type { Mode } from '../core/languages.ts';
 
 export const GROUND = -2.05;
@@ -61,9 +62,41 @@ const sky = new THREE.Mesh(new THREE.ShapeGeometry(polygon([[-30, -17], [30, -17
 sky.position.z = -7;
 sky.receiveShadow = true;
 scene.add(sky);
-let decor: { group: THREE.Group; drifting: THREE.Object3D[] } | undefined;
-export function showScene(mode: Mode) {
-  const s = SCENES[mode];
+let decor: { group: THREE.Group; drifting: THREE.Object3D[]; lights: ((time: number) => void)[] } | undefined;
+let neon = false;
+/** Neon edges, a turning mirror ball and spots of light. Everything changes slowly: nothing flashes. */
+function discoLights(add: (m: THREE.Object3D, wait: number, from?: number) => void, s: (typeof SCENES)[Mode], x: number) {
+  const lights: ((time: number) => void)[] = [];
+  s.layers.forEach((l, i) => {
+    const line = new THREE.MeshBasicMaterial(), glow = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.22, depthFunc: THREE.LessDepth });
+    const edge = new THREE.Group().add(new THREE.Mesh(edgeGeometry(l, 0.34), glow), new THREE.Mesh(edgeGeometry(l, 0.07), line));
+    edge.children[1]!.position.z = 0.01;
+    edge.position.z = l.z + 0.07;
+    add(edge, 0.12 + i * 0.1);
+    const from = new THREE.Color(NEON[i]!), to = new THREE.Color(NEON[(i + 1) % NEON.length]!);
+    lights.push((t) => { line.color.lerpColors(from, to, 0.5 - 0.5 * cos(t * 0.35 + i)); glow.color.copy(line.color); });
+  });
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(1, 22, 13), new THREE.MeshStandardMaterial({ color: s.sun, metalness: 1, roughness: 0.18, flatShading: true, envMapIntensity: 2.4 }));
+  const cord = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 5), new THREE.MeshBasicMaterial({ color: s.sun }));
+  cord.position.y = 3.4;
+  const hung = new THREE.Group().add(ball, cord);
+  hung.position.set(x, s.sunY, -5.7);
+  add(hung, 0.3, 8);
+  lights.push((t) => { ball.rotation.y = t * 0.35; });
+  for (let i = 0; i < 9; i++) {
+    const m = spot(), a = rand(0, 6), r = rand(1.1, 2.2);
+    m.material.color.set(NEON[i % NEON.length]!);
+    m.scale.setScalar(r);
+    const wrap = new THREE.Group().add(m);
+    wrap.position.z = -6.7;
+    add(wrap, 0.4);
+    lights.push((t) => m.position.set((i - 4) * 2.4 + sin(t * 0.22 + a) * 1.6, 2.4 + sin(t * 0.17 + a * 2) * 2, 0));
+  }
+  return lights;
+}
+export function showScene(mode: Mode, theme: Theme = 'pastoral') {
+  const s = sceneOf(mode, theme);
+  neon = !!s.neon;
   const old = decor;
   old?.group.children.forEach((m, i) => { const y = m.position.y; tween(0.45, (k) => { m.position.y = y - 13 * ease.in(k); }, undefined, i * 0.04); });
   if (old) after(0.9, () => { scene.remove(old.group); old.group.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); });
@@ -82,7 +115,7 @@ export function showScene(mode: Mode) {
   face.position.z = 0.25;
   sun.add(halo, face);
   sun.position.set(s.sunX * side, s.sunY, -6);
-  add(sun, 0.1);
+  if (!neon) add(sun, 0.1);
   s.layers.forEach((l, i) => add(layerMesh(l), 0.12 + i * 0.1));
   if (s.clouds) for (const [x, y, k] of [[-6, 2.7, 0.9], [1.6, 4, 0.6], [8.5, 1.5, 0.7]] as const) {
     const c = cloudMesh('#ffffff');
@@ -98,7 +131,8 @@ export function showScene(mode: Mode) {
   strip.position.set(0, GROUND - 0.02, 0.7);
   add(strip, 0);
   scene.add(group);
-  decor = { group, drifting };
+  decor = { group, drifting, lights: neon ? discoLights(add, s, s.sunX * side) : [] };
+  decor.lights.forEach((f) => f(0));
   skyColor.set(s.sky).multiplyScalar(LIT);
   document.documentElement.style.setProperty('--strip', s.strip);
 }
@@ -112,6 +146,7 @@ const scraps = Array.from({ length: SCRAPS }, () => ({ life: 0, p: new THREE.Vec
 let nextScrap = 0;
 const tint = new THREE.Color();
 export function burst(at: THREE.Vector3, count: number, colors: string[], speed: number, spread = 0.3, up = 2) {
+  if (neon) colors = [...colors, ...NEON];
   for (let i = 0; i < (calm ? count / 4 : count); i++) {
     const n = nextScrap++ % SCRAPS, c = scraps[n]!, a = rand(0, PI * 2), v = speed * rand(0.35, 1);
     c.life = 3;
@@ -183,17 +218,21 @@ export class Actor {
     this.shake = max(0, this.shake - dt / 0.4);
     if (this.mood === 'away') return;
     this.clock += dt;
-    let y = 0, sq = 0;
-    if (this.mood === 'waiting') {
+    let y = 0, sq = 0, lean = 0;
+    if (this.mood === 'waiting' && neon) {
+      // Disco: two steps to the side and back instead of a hop.
+      const t = (this.clock % 2.6) - 1.4;
+      if (t > 0) { const k = (t / 1.2) * PI * 2; lean = -sin(k) * 0.1; y = Math.abs(sin(k)) * 0.05; }
+    } else if (this.mood === 'waiting') {
       const t = (this.clock % 2.6) - 1.8;
       if (t > 0 && t < 0.14) sq = sin((t / 0.14) * PI) * 0.09;
       else if (t >= 0.14 && t < 0.5) { const h = (t - 0.14) / 0.36; y = sin(h * PI) * 0.1; sq = -sin(h * PI) * 0.05; }
       else if (t >= 0.5 && t < 0.68) sq = sin(((t - 0.5) / 0.18) * PI) * 0.06;
     }
-    if (calm) y = sq = 0;
+    if (calm) y = sq = lean = 0;
     this.root.position.set(this.home.x, this.home.y + y * this.size, this.home.z);
     this.pivot.scale.set(this.size * (1 + sq), this.size * (1 - sq), this.size);
-    this.pivot.rotation.z = sin(this.shake * PI * 4) * 0.09 * this.shake;
+    this.pivot.rotation.z = lean + sin(this.shake * PI * 4) * 0.09 * this.shake;
     this.letter.rotation.y = sin(this.clock * 0.9) * (this.mood === 'waiting' ? 0.22 : 0.08);
   }
   /** Shows the letter unpainted, as a hint. */
@@ -408,6 +447,7 @@ export function start(update: (dt: number) => void) {
     updateScraps(dt);
     sky.material.color.lerp(skyColor, 1 - Math.exp(-dt * 6));
     if (!calm) decor?.drifting.forEach((c, i) => { c.position.x += dt * (0.12 + i * 0.04); if (c.position.x > 13) c.position.x = -13; });
+    if (!calm) decor?.lights.forEach((f) => f(now / 1000));
     camera.position.z += (distance - camera.position.z) * (1 - Math.exp(-dt * 2.2));
     renderer.render(scene, camera);
   });

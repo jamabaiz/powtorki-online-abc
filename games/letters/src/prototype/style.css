@@ -74,11 +74,16 @@ body:not(.in-menu) #review { top: 200px; }
 
 #album { width: min(1040px, 94vw); max-height: 90vh; padding: 26px clamp(16px, 3vw, 36px) 32px; border: 0; border-radius: 10px; background: #ece7fb; color: inherit; box-shadow: 0 24px 60px -12px #14203fb0; }
 #album::backdrop { background: #2b1a5a99; }
+#album h2 { padding-right: 60px; }
 #album > button { position: sticky; margin: 0 0 -52px auto; top: 0; z-index: 1; width: 52px; height: 52px; display: grid; place-content: center; border-radius: 10px; background: #fff; }
 #album > button svg { width: 26px; }
 #album h2 { margin: 0 0 12px; font-size: 24px; }
 #album section + section { margin-top: 28px; }
 .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 42%), 1fr)); gap: 16px; }
+.themes { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+.themes button { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 5px 16px 5px 5px; border-radius: 10px; background: #fff; }
+.themes svg { width: 58px; border-radius: 6px; display: block; }
+.themes [aria-pressed=true] { box-shadow: 0 0 0 4px var(--ink); }
 .picture.empty { background: #ffffff59; border-color: #ffffff80; box-shadow: none; }
 @media (max-width: 700px) {
   #goal { width: 116px; } #goal .dots { gap: 3px; margin-top: 6px; } #goal .dots i { width: 8px; height: 8px; } #goal.stow { transform: translate(calc(100vw - 200px), 14px) scale(.15); }

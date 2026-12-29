@@ -20,7 +20,7 @@ The new stage is a toy theatre cut from paper:
 
 - Each scene has a sky, a sun or moon and three cut layers, one colour family from light at the back to dark at the front. Real shadows fall between the sheets.
 - The dark **stage strip** in front hides a slot. Letters rise from it and pieces fall behind it, so nothing ever piles up or fades out in mid-air.
-- Letters keep the enamel-pin look approved in stage 1. The white and navy lines are equally wide and run around the outside and inside every opening, so the scene shows through A, B and O. Small openings are enlarged to make room for them. Pictures get the same white and navy outline.
+- Letters keep the enamel-pin look approved in stage 1: a white and a navy plate behind the whole letter, so openings such as those in A and O are white inside. Pictures get the same white and navy outline.
 
 | Mode | Scene | Colours, back to front |
 |---|---|---|
@@ -87,6 +87,25 @@ The child needs a reason to play one more word. Each mode except balloons hides 
 - **Nothing is lost.** Mistakes take nothing away, and an unfinished picture waits for the next visit. Progress is kept only in this browser, without an account, so clearing browser data clears it too.
 
 In play the hidden picture sits in the top left corner, with a dot for each task until the next tile. A finished picture comes to the middle of the stage, stays for the celebration and flies to the album button. The prototype shows all of this with stickers as stand-ins for the drawn pictures. Its review panel can drop a tile, finish a picture or clear the album at once.
+
+### Themes
+
+A finished picture also changes how its mode looks, moves and sounds. The picture shows what is coming: a disco picture brings disco. The theme stays until a later picture brings another one.
+
+| | Pastoral, from the start | Disco |
+|---|---|---|
+| Scenery | the paper scene of the mode by day | the same landscape after dark, with neon edges, a mirror ball and drifting spots of light |
+| Awaited letter | one small hop | two dance steps to the side |
+| Scraps | colours of the letter | neon colours join in |
+| Sound | short soft notes | the same tune on a synthesiser with a soft beat |
+
+- **A theme is not a mode.** It changes no rules and closes nothing.
+- **The child can go back.** The album lists the unlocked themes of each mode.
+- **Calm on the eyes.** Lights only drift and change colour slowly, nothing flashes. With `prefers-reduced-motion` they stand still.
+- **The letter stays the star.** Letters keep their colours, light and outline in every theme.
+- **Light.** A theme is colours, a few shapes, small changes of motion and synthesised sounds. It adds no files.
+
+The prototype has pastoral and disco. The first picture of every album brings disco, the others have no theme yet.
 
 ## Languages
 

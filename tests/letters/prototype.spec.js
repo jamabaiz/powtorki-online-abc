@@ -71,6 +71,14 @@ test('tasks uncover a picture that moves to the album and survives a reload', as
   await page.locator('#open-album').click();
   await expect(page.locator('#album section').first().locator('.picture')).toHaveCount(4);
   await expect(page.locator('#album section').first().locator('.tiles').first().locator('i')).toHaveCount(0);
+  // The first picture switched on its theme. The first theme can be chosen again.
+  const themes = page.locator('#album section').first().locator('.themes button');
+  await expect(themes).toHaveText(['Sielanka', 'Disco']);
+  await expect(themes.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await themes.nth(0).click();
+  await expect(page.locator('#album')).not.toBeVisible();
+  await page.locator('#open-album').click();
+  await expect(themes.nth(0)).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
   await expect(page.locator('#album')).not.toBeVisible();
 });
