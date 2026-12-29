@@ -5,7 +5,7 @@ import { letterOf } from '../core/input.ts';
 import { sound } from '../theatre/index.ts';
 import { chooseTheme, openDialog } from './album.ts';
 import { createKeys } from './keys.ts';
-import { showMenu } from './menu.ts';
+import { leaveGame, showMenu } from './menu.ts';
 import './parent.ts';
 import { currentMode, press, startStage, targets, useTheme } from './play.ts';
 import { saveSettings, settings } from './storage.ts';
@@ -23,10 +23,10 @@ addEventListener('keydown', (e) => {
   // Polish letters are typed with AltGr, which some systems report as Ctrl and Alt together.
   const shortcut = (e.ctrlKey || e.altKey || e.metaKey) && !e.getModifierState('AltGraph');
   if (shortcut || e.repeat || document.querySelector('dialog[open]')) return;
-  if (e.key === 'Escape') { if (currentMode()) showMenu(); } else if (letterOf(e.key)) press(e.key);
+  if (e.key === 'Escape') { if (currentMode()) leaveGame(); } else if (letterOf(e.key)) press(e.key);
 });
 createKeys(press, targets);
-$('#home').addEventListener('click', showMenu);
+$('#home').addEventListener('click', leaveGame);
 $('#open-album').addEventListener('click', () => openDialog(currentMode()));
 album.addEventListener('click', (e) => {
   const t = e.target as HTMLElement, { mode, theme } = t.closest<HTMLElement>('[data-theme]')?.dataset ?? {};

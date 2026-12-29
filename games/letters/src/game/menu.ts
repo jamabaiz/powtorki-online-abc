@@ -2,7 +2,7 @@
 import { PACKS, type Language, type Mode } from '../core/languages.ts';
 import { SCENES, play, sceneSvg } from '../theatre/index.ts';
 import { pictureUrl } from '../pictures/index.ts';
-import { showTitle, startMode } from './play.ts';
+import { currentMode, showTitle, startMode } from './play.ts';
 import { saveSettings, settings } from './storage.ts';
 import { ui } from './text.ts';
 
@@ -23,10 +23,30 @@ export function showMenu() {
   langs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === language)));
   showTitle();
 }
-export function startGame(mode: Mode) {
+function enter(mode: Mode) {
   document.body.classList.remove('in-menu');
   startMode(mode);
 }
+// A game is one step in the history of the browser, so its back button, or the back gesture of a phone, returns to the menu.
+export function startGame(mode: Mode) {
+  if (currentMode()) history.replaceState({ mode }, ''); else history.pushState({ mode }, '');
+  enter(mode);
+}
+let leaving = false;
+/** Goes back in the history, so the way out of the game does not grow with every visit to the menu. */
+export function leaveGame() {
+  if (!history.state?.mode) return showMenu();
+  if (!leaving) history.back();
+  leaving = true;
+}
+addEventListener('popstate', () => {
+  leaving = false;
+  document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((d) => d.close());
+  const mode = PACKS[settings.language].modes.find((m) => m === history.state?.mode);
+  if (mode) enter(mode); else showMenu();
+});
+/** After a reload the page shows the menu, while the history is still in the game. */
+if (history.state?.mode) leaveGame();
 tickets.addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest('button');
   if (b) { play.unlock(); b.blur(); startGame(b.dataset.mode as Mode); }

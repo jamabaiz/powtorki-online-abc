@@ -30,6 +30,32 @@ test('Escape leaves a mode', async ({ page }) => {
 });
 test.describe('a phone', () => {
   test.use({ hasTouch: true, isMobile: true });
+  test('back leaves a mode for the menu, and only then the website', async ({ page }) => {
+    const inMenu = () => expect(page.locator('body')).toHaveClass('in-menu'), inGame = () => expect(page.locator('body')).not.toHaveClass('in-menu');
+    const play = async (mode) => { await page.locator(`#tickets [data-mode=${mode}]`).click(); await inGame(); };
+    await page.goto('/gallery.html');
+    await page.goto('/');
+    await play('letters');
+    await page.goBack();
+    await inMenu();
+    await page.goForward();
+    await inGame();
+    await expect(page.locator('#goal')).toBeVisible();
+    // The button on the screen, also pressed twice, takes the same step back.
+    await page.locator('#home').evaluate((home) => { home.click(); home.click(); });
+    await inMenu();
+    await play('words');
+    await page.locator('#open-album').click();
+    await page.evaluate(() => history.back());
+    await inMenu();
+    await expect(page.locator('#album')).toBeHidden();
+    await play('syllables');
+    await page.reload();
+    await inMenu();
+    await page.waitForFunction(() => !history.state);
+    await page.goBack();
+    await expect(page).toHaveURL(/gallery/);
+  });
   for (const [width, height] of [[915, 412], [667, 375], [568, 320], [390, 844], [360, 640]]) test(`keys fit a finger and stay below the letters at ${width} x ${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto('/?review');
