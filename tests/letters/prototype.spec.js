@@ -109,30 +109,30 @@ test('every theme can be played', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+/** Two lights, the sky, the scraps, the scenery and one letter. */
+const AT_REST = 6;
 test('every exit clears the stage and frees its memory', async ({ page }) => {
-  await page.goto('/prototype.html');
+  await page.goto('/');
   await page.locator('#tickets [data-mode=letters]').click();
   await page.waitForFunction(() => prototype.wanted());
   const objects = () => page.evaluate(() => prototype.stage().objects);
-  const before = await objects();
   for (const exit of ['Skok', 'Puzzle', 'Konfetti', 'Balonik', 'Fikołek']) {
     await page.evaluate((name) => prototype.demos[name](), exit);
     await page.waitForFunction(() => !prototype.wanted());
     await page.waitForFunction(() => prototype.wanted());
     // One letter left and one came.
-    await expect.poll(objects, exit).toBe(before);
+    await expect.poll(objects, exit).toBe(AT_REST);
   }
 });
 test('changing themes does not pile up memory', async ({ page }) => {
-  await page.goto('/prototype.html');
+  await page.goto('/');
   await page.locator('#tickets [data-mode=letters]').click();
   await page.waitForFunction(() => prototype.wanted());
   const visit = async (theme) => {
     await page.evaluate((name) => prototype.demos[name](), theme);
-    await expect.poll(() => page.evaluate(() => prototype.stage().objects)).toBe(settled);
+    await expect.poll(() => page.evaluate(() => prototype.stage().objects)).toBe(AT_REST);
     return page.evaluate(() => prototype.stage().geometries);
   };
-  const settled = await page.evaluate(() => prototype.stage().objects);
   await visit('Kosmos');
   const first = await visit('Disco');
   await visit('Kosmos');

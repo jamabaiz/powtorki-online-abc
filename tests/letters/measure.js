@@ -10,7 +10,7 @@ const browser = await chromium.launch({
   args: ['--ignore-gpu-blocklist', '--enable-gpu', '--use-angle=gl-egl'],
 });
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
-await page.goto('http://localhost:4180/prototype.html');
+await page.goto('http://localhost:4180/');
 console.log(await page.evaluate(() => { const gl = document.createElement('canvas').getContext('webgl2'); return gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER); }));
 await page.locator('#tickets [data-mode=words]').click();
 await page.waitForFunction(() => prototype.wanted());

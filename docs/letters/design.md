@@ -170,4 +170,6 @@ Audio sits in its own folder with its own licence and author, because some voice
 | Frame rate on integrated graphics at 1920 × 1080 | 60 fps in play, 30 at worst in a celebration | see below |
 | Whole game with pictures and audio | 5 MB | not there yet |
 
-Measured on an Intel UHD laptop chip without a frame limit, a frame in play takes about 4 to 8 ms and about 18 ms in a celebration, against 16.7 ms for 60 fps. Weaker machines still have to be tried. When frames get slow the game first lowers its resolution, then turns off shadows.
+`npm run measure -w @abc/letters-tests` measures every theme. On an Intel UHD laptop chip the typical time between frames is 16.7 ms, so 60 fps, in play and in a celebration. Some frames, more than one in twenty, take twice as long. Weaker computers still have to be tried.
+
+When most frames are slow, the game lowers its resolution step by step and then turns off shadows. A change that does not help is taken back. Themes and letters stay the same.

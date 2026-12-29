@@ -8,8 +8,8 @@ Each stage ends with something to run and judge, and arrives as a pull request. 
 |---|---|---|
 | **1. Letter** (done) | 26 letters, outline generator, tests | solids are watertight and the letters are approved |
 | **2. Design** (done) | this design and a playable prototype | the look, motion and modes are approved |
-| **3. Core** (in review) | language packs, concepts, deck, tasks, input, album, themes. No graphics | rules are tested for Polish and English, including every word against its alphabet |
-| **4. Theatre** | scenes in all four themes, letters, the five exits, celebration, sounds, rebuilt from the prototype | all motions work within the performance limits |
+| **3. Core** (done) | language packs, concepts, deck, tasks, input, album, themes. No graphics | rules are tested for Polish and English, including every word against its alphabet |
+| **4. Theatre** (in review) | scenes in all four themes, letters, the five exits, celebration, sounds, rebuilt from the prototype | all motions work within the performance limits |
 | **5. Game** | menu, five modes, hints, touch keyboard, parent screen, picture set, albums with their pictures | every mode can be played from start to celebration in both languages |
 
 The prototype is deleted once stage 5 replaces it.
