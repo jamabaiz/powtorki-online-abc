@@ -7,23 +7,26 @@ import { baseLetter, keyOrder, letterOf, matches } from '@abc/shared/core/input.
 import { FIRST_THEME, nextTheme, type Theme } from '@abc/shared/core/themes.ts';
 import { fetchFonts, fontNamed } from '@abc/shared/letters/fonts.ts';
 import { letterWidth } from '@abc/shared/letters/letter.ts';
+import { freeArea, heightOf } from '@abc/shared/page/area.ts';
 import { createGoal, party } from '@abc/shared/page/goal.ts';
 import { offerMarks, showKeys } from '@abc/shared/page/keys.ts';
 import { settings } from '@abc/shared/page/storage.ts';
 import { createVisits } from '@abc/shared/page/visit.ts';
 import { loadPicture } from '@abc/shared/pictures/index.ts';
-import { Actor, CLEARS, EXITS, EXIT_NAMES, addToStage, after, burst, colorsOf, cut, ease, frame, lineUp, look, lying, onPhone, paperBalloon, paperBubble, play, polygon, removeFromStage, showScene, sound, standing, sticker, tween, view, whenResized, type Exit } from '@abc/shared/theatre/index.ts';
+import { Actor, CLEARS, EXITS, EXIT_NAMES, LoadedTrain, addToStage, after, burst, colorsOf, cut, ease, frame, lineUp, look, lying, onPhone, paperBalloon, paperBubble, play, polygon, removeFromStage, showScene, sound, standing, sticker, tween, view, whenResized, type Exit } from '@abc/shared/theatre/index.ts';
 import type { Mode } from '../core/languages.ts';
 import { createSession, type Session } from '../core/session.ts';
-import { tasks } from '../core/tasks.ts';
+import { letterId, tasks } from '../core/tasks.ts';
 import { voices } from '../voice/index.ts';
-import { albums } from './albums.ts';
+import { albums, sceneFor } from './albums.ts';
 import { choiceFor } from './storage.ts';
 
 let mode: Mode | null = null;
 let session: Session;
 /** The task on the stage, or null while one leaves and the next one is on its way. */
 let round: { id: string; actors: Actor[]; picture?: THREE.Mesh; tall: number; pegs: THREE.Mesh[] } | null = null;
+/** The train at the stop, or null while one leaves, and those on their way out. */
+let train: LoadedTrain | null = null, leaving: LoadedTrain[] = [];
 let floating: { id: string; actor: Actor; balloon: THREE.Group; slot: number; phase: number; age: number }[] = [];
 /** Letters of a finished word that still bounce before they leave. */
 let finishing: Actor[] = [];
@@ -35,8 +38,8 @@ const goal = createGoal({ albums, later, useTheme: (theme) => useTheme(theme), n
 
 export const currentMode = () => mode;
 /** The letters that a key may type now. */
-export const targets = () => (mode === 'balloons' ? floating.map((f) => f.actor.ch) : round && session.wanted ? [session.wanted] : []);
-const wanted = () => (mode === 'balloons' ? floating[0]?.actor.ch : round && session.wanted) ?? null;
+export const targets = () => (mode === 'balloons' ? floating.map((f) => f.actor.ch) : (round || train) && session.wanted ? [session.wanted] : []);
+const wanted = () => (mode === 'balloons' ? floating[0]?.actor.ch : round || train ? session.wanted : null) ?? null;
 
 // ---------- layout ----------
 function layout(text: string, picture: boolean) {
@@ -45,6 +48,7 @@ function layout(text: string, picture: boolean) {
   return lineUp(text, height, view.w * (small && text.length < 3 ? 0.74 : 0.88));
 }
 function place() {
+  train?.place(heightOf(freeArea()) * 0.42);
   if (!round) return;
   const { size, feet, head, xs } = layout(round.actors.map((a) => a.ch).join(''), !!round.picture);
   round.actors.forEach((a, i) => a.place(xs[i]!, feet, size));
@@ -59,6 +63,7 @@ function clear() {
   frame();
   if (round) dismiss(round);
   floating.forEach((f) => f.actor.remove()); floating = [];
+  [train, ...leaving].forEach((t) => t?.remove()); train = null; leaving = [];
   round = null;
 }
 function dismiss({ actors, pegs, picture }: NonNullable<typeof round>) {
@@ -81,14 +86,15 @@ export function startMode(m: Mode) {
   balloonTheme = FIRST_THEME;
   const theme = m === 'balloons' ? balloonTheme : albums.themeOf(m);
   sound.theme = theme;
-  showScene(m, theme);
+  showScene(sceneFor(m), theme);
   if (m === 'balloons') { fetchFonts(); sendUp(0.7); } else later(0.75, next);
   // A mode has about 200 KB of recordings. A quick child would be ahead of one that loads with its task.
-  all.forEach((t) => voices.load(t.id));
+  all.forEach((t) => (t.wagons?.map((ch) => letterId(settings.language, ch)) ?? [t.id]).forEach(voices.load));
   // The other pictures load while the child is busy with the first.
   if (m === 'words' || m === 'pictures') later(2, () => all.forEach((t) => t.picture && void loadPicture(t.picture).catch(() => {})));
 }
 function next() {
+  if (mode === 'train') return nextTrain();
   const task = session.wanted ? session.tasks[0]! : session.next(), hidden = mode === 'pictures', single = task.text.length === 1;
   hue++;
   voices.load(task.id);
@@ -129,7 +135,43 @@ export function useTheme(theme: Theme) {
   if (!mode || theme === albums.themeOf(mode)) return;
   albums.chooseTheme(mode, theme);
   sound.theme = theme;
-  showScene(mode, theme);
+  showScene(sceneFor(mode), theme);
+}
+
+// ---------- the train ----------
+function nextTrain() {
+  const { wagons, gaps } = session.wanted ? session.tasks[0]! : session.next();
+  hue++;
+  train = new LoadedTrain(wagons!, gaps!, hue);
+  place();
+  train.arrive();
+  train.await(session.position);
+  keyboard();
+}
+function pressTrain(t: LoadedTrain, key: string) {
+  const result = session.press(key);
+  if (result.type === 'miss') { play.miss(); t.miss(session.position); }
+  if (result.type !== 'hit') return;
+  play.hit(result.index);
+  t.hit(result.index);
+  if (result.finished) depart(t); else t.await(session.position);
+}
+/** The wagons say their letters one after another, so the child hears the order. Then the train leaves. */
+function depart(t: LoadedTrain) {
+  const step = goal.count();
+  train = null;
+  leaving.push(t);
+  later(0.3, play.done);
+  let end = 0.5;
+  session.tasks[0]!.wagons!.forEach((ch, i) => {
+    const id = letterId(settings.language, ch);
+    later(end, () => { t.hop(i); voices.say(id, 0); });
+    end += Math.max(0.3, voices.length(id) + 0.08);
+  });
+  const beat = end + 0.1;
+  later(beat, () => t.depart());
+  later(beat + t.clears + 0.5, () => { t.remove(); leaving = leaving.filter((other) => other !== t); });
+  goal.goOn(step, beat, beat + t.clears);
 }
 
 // ---------- balloons ----------
@@ -214,7 +256,7 @@ function pop(f: (typeof floating)[number]) {
 export function press(key: string) {
   if (!letterOf(key)) return;
   play.unlock();
-  if (mode === 'balloons') pressBalloon(key); else if (round) pressLetter(round, key);
+  if (mode === 'balloons') pressBalloon(key); else if (train) pressTrain(train, key); else if (round) pressLetter(round, key);
   keyboard();
 }
 function pressLetter({ actors, pegs }: NonNullable<typeof round>, key: string) {
@@ -238,8 +280,11 @@ function reveal() {
 let helping = false;
 function keyboard() {
   const want = wanted();
+  const before = helping;
   helping = !!want && session.hint;
   if (helping && mode === 'pictures') reveal();
+  // The wagons jump one after another, so the child looks along the alphabet.
+  if (helping && !before && train) { const t = train; t.rows.forEach((_, i) => later(i * 0.4, () => { if (t === train) t.hop(i); })); }
   // Whoever writes words gets to know a real keyboard.
   showKeys(mode && keyOrder(mode === 'words' || mode === 'pictures', settings.keys), want, helping);
 }
@@ -247,13 +292,14 @@ function keyboard() {
 export function update(dt: number) {
   if (wanted()) { session.wait(dt); if (session.hint !== helping) keyboard(); }
   updateBalloons(dt);
+  for (const t of [train, ...leaving]) t?.update(dt);
   for (const a of [...floating.map((f) => f.actor), ...(round?.actors ?? []), ...finishing]) a.update(dt);
 }
 
 /** What the review panel and the tests need: a look at the stage and ways to skip ahead. */
 export const backstage = {
   wanted, later, leave, next, goal,
-  get mode() { return mode; }, get round() { return round; }, get floating() { return floating; },
+  get mode() { return mode; }, get round() { return round; }, get train() { return train; }, get floating() { return floating; },
   get lastExit() { return lastExit; }, get balloonTheme() { return balloonTheme; },
   /** Takes the task off the stage without finishing it. */
   drop(remove = true) { if (round && remove) dismiss(round); round = null; keyboard(); },

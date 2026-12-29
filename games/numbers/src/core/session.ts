@@ -1,8 +1,9 @@
 import type { Random } from '@abc/shared/core/deck.ts';
 import { letterOf, matches } from '@abc/shared/core/input.ts';
+import { createLevel } from '@abc/shared/core/level.ts';
 import type { Language } from '@abc/shared/core/languages.ts';
 import type { Choice } from './choices.ts';
-import { HARDER_AFTER, createTasks, type Mode, type Task } from './tasks.ts';
+import { createTasks, type Mode, type Task } from './tasks.ts';
 
 export const HINT = { afterSeconds: 6, afterMisses: 2 } as const;
 /** An animal can get this many pieces of food. */
@@ -51,10 +52,10 @@ const countable = (task: Task, choice: Choice) => {
 export function createSession(mode: Mode, language: Language, choice: Choice, random?: Random): Session {
   const make = createTasks(mode, language, choice, random);
   let task: Task, position: number, given: number, hint: 0 | 1 | 2, misses: number, quiet: number, done: boolean, helped: boolean, counted: Map<number, number>;
-  /** Trains since the last change of the level, and how many of the last ones needed help. */
-  let trains = 0, hard = false, helpedInARow = 0;
+  /** Only trains get harder. */
+  const level = createLevel();
   const bring = () => {
-    task = make(hard);
+    task = make(level.hard);
     position = given = hint = misses = quiet = 0;
     done = helped = false;
     counted = new Map();
@@ -67,11 +68,7 @@ export function createSession(mode: Mode, language: Language, choice: Choice, ra
     calmDown();
     if (hint === 2) hint = countable(task, choice) ? 1 : 0;
     if (finished) { done = true; hint = 0; }
-    if (finished && mode === 'train') {
-      helpedInARow = helped ? helpedInARow + 1 : 0;
-      if (++trains >= HARDER_AFTER && !hard) { hard = true; trains = helpedInARow = 0; }
-      if (hard && helpedInARow >= 2) { hard = false; trains = helpedInARow = 0; }
-    }
+    if (finished && mode === 'train') level.finish(helped);
     return { type: 'hit', index, finished };
   };
   const feed = (key: string): Result => {

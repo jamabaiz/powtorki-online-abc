@@ -66,7 +66,7 @@ Everything in the repository is in English: files, code, branches, commits, issu
 | Term | Meaning |
 |---|---|
 | **game** | One playable title in `games/`, such as `letters` and `numbers`. Each has a tab in the menu, ABC and 123 |
-| **mode** | A way to play. In `letters`: `letters`, `syllables`, `words`, `pictures`, `balloons`. In `numbers`: `digits`, `words`, `numerals`, `count`, `find`, `sums`, `feed`, `train`, `ten` |
+| **mode** | A way to play. In `letters`: `letters`, `syllables`, `words`, `pictures`, `balloons`, `train`. In `numbers`: `digits`, `words`, `numerals`, `count`, `find`, `sums`, `feed`, `train`, `ten` |
 | **thing** | A picture to count |
 | **board** | A task of the numbers game on the stage, with its help and what follows the answer |
 | **choice** | What a parent set: for each learning language the letters in play and own words, for numbers the range and the sums |

@@ -12,11 +12,11 @@ test('the review panel opens only at its own address', async ({ page }) => {
 });
 test('the chosen language and silence are remembered', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('#tickets button')).toHaveCount(5);
+  await expect(page.locator('#tickets button')).toHaveCount(6);
   await page.locator('#langs [data-lang=en]').click();
   await page.locator('#sound').click();
   await page.reload();
-  await expect(page.locator('#tickets button')).toHaveCount(4);
+  await expect(page.locator('#tickets button')).toHaveCount(5);
   await expect(page.locator('#langs [data-lang=en]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#sound')).toHaveAttribute('aria-pressed', 'false');
 });

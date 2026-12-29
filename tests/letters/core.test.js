@@ -7,9 +7,10 @@ import { CONCEPTS, MAX_WORD_LENGTH } from '../../games/letters/src/core/concepts
 import { deck } from '@abc/shared/core/deck.ts';
 import { keyOrder, letterOf, matches } from '@abc/shared/core/input.ts';
 import { LANGUAGES } from '@abc/shared/core/languages.ts';
+import { HARDER_AFTER } from '@abc/shared/core/level.ts';
 import { PACKS } from '../../games/letters/src/core/languages.ts';
 import { BALLOONS, HINT, OWN_WORD_EVERY, createSession } from '../../games/letters/src/core/session.ts';
-import { MIN_SYLLABLES, tasks } from '../../games/letters/src/core/tasks.ts';
+import { MIN_SYLLABLES, WAGONS, tasks } from '../../games/letters/src/core/tasks.ts';
 import { nextTheme, unlockedThemes } from '@abc/shared/core/themes.ts';
 
 /** Repeatable random numbers. */
@@ -229,4 +230,29 @@ test('balloons go through all themes and start again', () => {
 test('the keys follow the alphabet for letters and a keyboard for words, unless the parent chose otherwise', () => {
   assert.deepEqual([keyOrder(false, 'auto'), keyOrder(true, 'auto')], ['abc', 'qwerty']);
   assert.deepEqual([keyOrder(true, 'abc'), keyOrder(false, 'qwerty')], ['abc', 'qwerty']);
+});
+
+test('trains carry a piece of the alphabet in its order, and only letters in play are missing', () => {
+  const choices = [{ letters: [], words: [] }, { letters: ['A', 'Ł'], words: [] }];
+  for (const language of LANGUAGES) for (const choice of language === 'pl' ? choices : choices.slice(0, 1)) {
+    const { alphabet, letters } = PACKS[language], all = tasks('train', language, choice), inPlay = choice.letters.length ? choice.letters : alphabet;
+    assert.ok(unique(all.map((t) => t.id)));
+    for (const { wagons, gaps, text } of all) {
+      const places = wagons.map((ch) => letters.indexOf(ch));
+      assert.equal(wagons.length, WAGONS);
+      assert.deepEqual(places, places.toSorted((a, b) => a - b));
+      assert.equal(text, gaps.map((i) => wagons[i]).join(''));
+      assert.ok([...text].every((ch) => inPlay.includes(ch)));
+    }
+    assert.deepEqual(new Set(all.map((t) => t.text).filter((t) => t.length === 1)), new Set(inPlay));
+    // A letter with a mark stands in the alphabet only once it is in play.
+    if (language === 'pl') assert.equal(all.some((t) => t.wagons.join('') === 'KLŁM'), inPlay.includes('Ł'));
+  }
+});
+test('trains lose a second letter after a while, and get it back when a child needs help', () => {
+  const session = createSession('train', 'pl', seeded(31)), gaps = () => session.tasks[0].gaps.length;
+  for (let i = 0; i < HARDER_AFTER; i++) { assert.equal(gaps(), 1); solve(session); session.next(); }
+  assert.equal(gaps(), 2);
+  for (let i = 0; i < 2; i++) { session.wait(HINT.afterSeconds); solve(session); session.next(); }
+  assert.equal(gaps(), 1);
 });

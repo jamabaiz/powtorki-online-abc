@@ -5,10 +5,10 @@ import type { Mode } from '../core/languages.ts';
 const TEXTS = {
   pl: {
     game: 'Litery',
-    modes: { letters: 'Litery', syllables: 'Sylaby', words: 'Słowa', pictures: 'Obrazki', balloons: 'Balony' } satisfies Record<Mode, string>,
+    modes: { letters: 'Litery', syllables: 'Sylaby', words: 'Słowa', pictures: 'Obrazki', balloons: 'Balony', train: 'Pociąg' } satisfies Record<Mode, string>,
     letters: 'Litery w zabawie', letterSets: { start: 'Podstawowe', all: 'Wszystkie', none: 'Odznacz wszystkie' },
     lettersNone: 'Nic nie zaznaczono, więc w zabawie są podstawowe litery.',
-    lettersInfo: 'Dotyczy zabaw Litery i Balony.', syllablesFrom: (n: number) => `Sylaby też układają się z tych liter: ${n}.`, syllablesAll: 'Z tych liter wychodzi za mało sylab, więc w Sylabach są wszystkie.',
+    lettersInfo: 'Dotyczy zabaw Litery, Balony i Pociąg.', syllablesFrom: (n: number) => `Sylaby też układają się z tych liter: ${n}.`, syllablesAll: 'Z tych liter wychodzi za mało sylab, więc w Sylabach są wszystkie.',
     marksInfo: 'Ą można wpisać też zwykłym A. Na telefonie wystarczy dłużej przytrzymać A.',
     ownWords: 'Własne słowa', ownWord: 'Nowe słowo', ownWordsInfo: 'Na przykład imię dziecka. W zabawie Słowa co trzecie słowo będzie z tej listy.', add: 'Dodaj', remove: (word: string) => `Usuń słowo ${word}`,
     wordError: (max: number) => `Wpisz jedno słowo z samych liter, od 2 do ${max}.`, wordTwice: 'To słowo już jest na liście.',
