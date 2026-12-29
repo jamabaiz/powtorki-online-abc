@@ -80,7 +80,7 @@ test.describe('a phone', () => {
     await expect.poll(() => page.evaluate(() => game.ground())).toBeLessThan(top);
     await page.screenshot({ path: `screenshots/phone-${mode}-${width}.png` });
   });
-  test('a single letter leaves most of the screen free', async ({ page }) => {
+  test('a single letter leaves most of the screen free and stands in the middle of it', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/?review');
     await page.locator('#tickets [data-mode=letters]').click();
@@ -88,5 +88,9 @@ test.describe('a phone', () => {
     const { left, right } = await page.evaluate(() => game.edges());
     // The whole width of the screen is 2.
     expect(right - left).toBeLessThan(1.5);
+    // As much room above the letter, up to the buttons, as below it, down to the keys.
+    const low = (id) => page.locator(id).evaluate((e) => e.offsetTop + e.offsetHeight), keys = await page.locator('#keys button').first().evaluate((e) => innerHeight - e.closest('#keys').offsetHeight + 10);
+    const ceiling = Math.max(await low('#goal'), await low('#tools'));
+    await expect.poll(async () => { const { top, bottom } = await page.evaluate(() => game.heights()); return Math.abs((top * 844 - ceiling) - (keys - bottom * 844)); }).toBeLessThan(25);
   });
 });

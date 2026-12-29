@@ -1,5 +1,7 @@
-@font-face { font-family: Fredoka; font-weight: 600; src: url('@fontsource/fredoka/files/fredoka-latin-600-normal.woff2') format('woff2'); unicode-range: U+0000-00FF; }
-@font-face { font-family: Fredoka; font-weight: 600; src: url('@fontsource/fredoka/files/fredoka-latin-ext-600-normal.woff2') format('woff2'); unicode-range: U+0100-02FF; }
+@font-face { font-family: Fredoka; font-weight: 600; src: url('@fontsource/fredoka/files/fredoka-latin-600-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2010-2026; }
+@font-face { font-family: Fredoka; font-weight: 600; src: url('@fontsource/fredoka/files/fredoka-latin-ext-600-normal.woff2') format('woff2'); unicode-range: U+0141-0142; }
+/* The Polish letters that Fredoka lacks. */
+@font-face { font-family: Fredoka; font-weight: 600; src: url('@abc/shared/letters/marks.otf') format('opentype'); unicode-range: U+0104-0107, U+0118-0119, U+0143-0144, U+015A-015B, U+0179-017C; }
 :root { --ink: #2b1a5a; --strip: #17605f; color-scheme: light; font: 600 16px/1.2 Fredoka, sans-serif; color: var(--ink); }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #c4e9e4; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
@@ -111,7 +113,7 @@ body:not(.in-menu) #review { top: 200px; }
 #album > button, #parent > button { position: sticky; margin: 0 0 -52px auto; top: 0; z-index: 1; width: 52px; height: 52px; display: grid; place-content: center; border-radius: 10px; background: #fff; }
 #album > button svg, #parent > button svg { width: 26px; }
 #album h2, #parent h2 { margin: 0 0 12px; font-size: 24px; }
-/* The parent screen has much text to read, and Fredoka lacks most Polish letters with marks. */
+/* The parent screen has much text to read. */
 #parent { width: min(720px, 94vw); font: 500 17px/1.5 system-ui, sans-serif; user-select: text; -webkit-user-select: text; }
 #parent section { margin-top: 26px; } #parent h3 { margin: 0 0 10px; font-size: 19px; } #parent p { margin: 10px 0; max-width: 60ch; } #parent .note { margin: 26px 0 0; opacity: .8; } #parent a { color: inherit; }
 #parent .row { display: flex; flex-wrap: wrap; gap: 10px; }

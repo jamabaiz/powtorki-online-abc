@@ -1,5 +1,5 @@
 import { deck, type Random } from '@abc/shared/core/deck.ts';
-import { letterOf, matches } from '@abc/shared/core/input.ts';
+import { baseLetter, letterOf, matches } from '@abc/shared/core/input.ts';
 import { createLevel } from '@abc/shared/core/level.ts';
 import type { Language } from '@abc/shared/core/languages.ts';
 import { NO_CHOICE, type Choice } from './choices.ts';
@@ -54,6 +54,8 @@ export function createSession(mode: Mode, language: Language, random?: Random, c
 
   const active = () => (balloons ? !!current.length && popped.size < current.length : position < current[0]!.text.length);
   const helping = () => active() && (quiet >= HINT.afterSeconds || misses >= HINT.afterMisses);
+  /** A alone also counts for Ą. In a train the child would then put a second A after A, so there it counts only once help shows that key. */
+  const fits = (expected: string, typed: string) => expected === typed || (matches(expected, typed) && (mode !== 'train' || expected === baseLetter(expected) || helping()));
   const calmDown = () => { misses = 0; quiet = 0; };
   const drawBalloon = () => {
     let task = draw();
@@ -83,10 +85,10 @@ export function createSession(mode: Mode, language: Language, random?: Random, c
       if (!typed || !active()) return { type: 'ignored' };
       if (balloons) {
         // With both A and Ą in the air, A pops A.
-        const find = (fits: (text: string) => boolean) => current.findIndex((task, i) => !popped.has(i) && fits(task.text));
+        const find = (good: (text: string) => boolean) => current.findIndex((task, i) => !popped.has(i) && good(task.text));
         const exact = find((text) => text === typed), index = exact >= 0 ? exact : find((text) => matches(text, typed));
         if (index >= 0) { popped.add(index); return hit(index, current[index]); }
-      } else if (matches(current[0]!.text[position]!, typed)) {
+      } else if (fits(current[0]!.text[position]!, typed)) {
         helped ||= helping();
         position++;
         return hit(position - 1, active() ? undefined : current[0]);

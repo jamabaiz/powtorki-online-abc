@@ -1,7 +1,7 @@
 // How each mode looks: what stands on the stage, how it helps to count, and what happens after the answer.
 import * as THREE from 'three';
 import { freeArea, heightOf, middle, widthOf, type Area } from '@abc/shared/page/area.ts';
-import { EXIT_NAMES, LoadedTrain, Row, cells, cut, lying, play, polygon, sheet, view, type Exit } from '@abc/shared/theatre/index.ts';
+import { EXIT_NAMES, LoadedTrain, Row, cells, cut, lying, play, polygon, sheet, silence, view, type Exit } from '@abc/shared/theatre/index.ts';
 import { deck } from '@abc/shared/core/deck.ts';
 import { numbers } from '../core/numbers.ts';
 import { LARGEST, places, rowsFor } from '../core/places.ts';
@@ -37,6 +37,8 @@ export abstract class Board {
   /** Counts aloud from 1. Each number waits for the last one to end. It returns the seconds until the end. */
   protected tell(count: number, show: (i: number) => void, wait = 0.3) {
     const { later, say, length } = this.stage;
+    // Two rows of numbers at once would teach nobody to count.
+    silence();
     for (let i = 0; i < count; i++) {
       later(wait, () => { show(i); play.count(i + 1); if (count <= SPOKEN) say(i + 1); });
       wait += count > SPOKEN ? 0.26 : max(0.42, length(i + 1) + 0.04);

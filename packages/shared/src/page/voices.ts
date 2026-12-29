@@ -1,5 +1,5 @@
 import { voiceFile } from '../core/voice.ts';
-import { audible, speak } from '../theatre/index.ts';
+import { audible, silence, speak } from '../theatre/index.ts';
 
 /** The recordings of a game. `files` has the address of each by its path, as import.meta.glob gives it. */
 export function createVoices(files: Record<string, string>) {
@@ -26,7 +26,7 @@ export function createVoices(files: Record<string, string>) {
       return wait + voice.duration;
     },
     /** Says one recording as soon as it is here, so that a parent hears how loud the voice is. */
-    sample(id: string) { voices.load(id); recordings.get(id)?.then(() => voices.say(id, 0), () => { /* no recording */ }); },
+    sample(id: string) { voices.load(id); recordings.get(id)?.then(() => { silence(); voices.say(id, 0); }, () => { /* no recording */ }); },
   };
   return voices;
 }

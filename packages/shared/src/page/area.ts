@@ -16,3 +16,5 @@ export function freeArea(): Area {
   return { left: (max(left, side) - innerWidth / 2) * unit, right: (min(right, innerWidth - side) - innerWidth / 2) * unit, top: view.h / 2 - view.raised - top * unit, bottom: GROUND };
 }
 export const widthOf = (a: Area) => a.right - a.left, heightOf = (a: Area) => a.top - a.bottom, middle = (a: Area) => (a.left + a.right) / 2;
+/** The height halfway up. */
+export const halfway = (a: Area) => (a.top + a.bottom) / 2;
