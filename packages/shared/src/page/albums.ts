@@ -34,13 +34,15 @@ export function createAlbums(game: string, shelves: Readonly<Record<string, Shel
       const { cover, pictures } = shelves[name]!, { picture, tiles, uncovered } = album.current!;
       return card(pictures[picture]!, cover, tiles, uncovered);
     },
+    /** A finished picture on its own. */
+    finished: (name: string, picture: number) => card(shelves[name]!.pictures[picture]!, shelves[name]!.cover),
     /** One album, or all when the name has none. */
     draw(name: string | null) {
       const shown = Object.entries(shelves).filter(([other]) => !name || !shelves[name] || other === name);
       return shown.map(([name, { title, cover, pictures }]) => {
         const album = open(name), finished = album.progress.pictures, c = album.current;
         const themes = unlockedThemes(pictures, finished).map((theme) => `<button data-album="${name}" data-theme="${theme}" aria-pressed="${theme === themeOf(name)}" aria-label="${common.chooseTheme(common.themes[theme])}">${pictureSvg({ scene: cover, theme, items: [] })}<span>${common.themes[theme]}</span></button>`).join('');
-        return `<section><h2>${title}</h2><div class="themes">${themes}</div><div class="shelf">${pictures.map((picture, i) => (i < finished ? card(picture, cover) : i === c?.picture ? card(picture, cover, c.tiles, c.uncovered) : '<div class="picture empty"></div>')).join('')}</div></section>`;
+        return `<section><h2>${title}</h2><div class="themes">${themes}</div><div class="shelf">${pictures.map((picture, i) => (i < finished ? `<button data-picture="${i}" data-album="${name}" aria-label="${common.enlarge(i + 1)}">${card(picture, cover)}</button>` : i === c?.picture ? card(picture, cover, c.tiles, c.uncovered) : '<div class="picture empty"></div>')).join('')}</div></section>`;
       }).join('');
     },
   };

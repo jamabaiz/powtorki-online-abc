@@ -71,10 +71,11 @@ export function start(update: (dt: number) => void) {
   resize();
   let last = performance.now();
   renderer.setAnimationLoop((now) => {
-    const time = now - last, dt = Math.min(0.05, time / 1000);
+    const time = now - last;
     last = now;
     quality.frame(time);
-    pass(dt, now / 1000);
+    // A slow machine draws fewer pictures, but the game keeps its pace. After a longer break it does not jump ahead.
+    for (let left = Math.min(0.25, time / 1000); left > 0; left -= 0.05) pass(Math.min(0.05, left), now / 1000 - left);
     renderer.render(scene, camera);
   });
 }

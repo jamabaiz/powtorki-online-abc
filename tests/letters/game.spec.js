@@ -82,6 +82,17 @@ test('a finished picture moves to the album, brings its theme and survives a rel
   await page.locator('#open-album').click();
   await expect(page.locator('#album section').first().locator('.picture')).toHaveCount(4);
   await expect(page.locator('#album section').first().locator('.tiles').first().locator('i')).toHaveCount(0);
+  // Only a finished picture can be enlarged, and any touch puts it back.
+  const small = page.locator('#album section').first().locator('button[data-picture]');
+  await expect(small).toHaveCount(1);
+  const before = await small.boundingBox();
+  await small.click();
+  await expect(page.locator('#zoom')).toBeVisible();
+  await expect.poll(async () => (await page.locator('#zoom .picture').boundingBox()).width).toBeGreaterThan(before.width * 1.5);
+  await page.screenshot({ path: 'screenshots/enlarged.png' });
+  await page.locator('#zoom button').click();
+  await expect(page.locator('#zoom')).toBeHidden();
+  await expect(page.locator('#album')).toBeVisible();
   // The first picture switched on its theme. The first theme can be chosen again.
   const themes = page.locator('#album section').first().locator('.themes button');
   await expect(themes).toHaveText(['Sielanka', 'Disco']);
@@ -146,6 +157,7 @@ test('changing themes does not pile up memory', async ({ page }) => {
 });
 test('solids in a cut piece do not share space, so the cut does not flicker', async ({ page }) => {
   await page.goto('/?review');
+  await page.waitForFunction(() => window.game);
   for (const ch of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') {
     const cuts = await page.evaluate((c) => game.cuts(c), ch);
     expect(cuts).toHaveLength(6);
