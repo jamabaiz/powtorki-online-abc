@@ -33,9 +33,9 @@ jobs:
         run: npm run build
         env:
           GH_TOKEN: ''
-      # One package for each game. The names stay the same, so the address of the newest one does too.
+      # The name stays the same, so the address of the newest package does too.
       - name: Pack the game
-        run: cd games/letters/dist && zip -r "$RUNNER_TEMP/letters-site.zip" .
+        run: cd site/dist && zip -r "$RUNNER_TEMP/letters-site.zip" .
       - name: Publish the release
         run: |
           if gh release view "$TAG" > /dev/null 2>&1; then

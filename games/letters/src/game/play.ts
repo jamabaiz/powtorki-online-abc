@@ -1,34 +1,36 @@
 // The play: brings the tasks of a mode on the stage and turns every key into motion and sound.
 // What a key means is decided in core/session.ts.
 import * as THREE from 'three';
-import { TASKS_PER_CELEBRATION, type Album, type Step } from '../core/album.ts';
-import { deck } from '../core/deck.ts';
-import { baseLetter, matches } from '../core/input.ts';
-import { tasks } from '../core/tasks.ts';
+import { deck } from '@abc/shared/core/deck.ts';
+import { baseLetter, keyOrder, letterOf, matches } from '@abc/shared/core/input.ts';
+import { FIRST_THEME, nextTheme, type Theme } from '@abc/shared/core/themes.ts';
+import { fetchFonts, fontNamed } from '@abc/shared/letters/fonts.ts';
+import { letterWidth } from '@abc/shared/letters/letter.ts';
+import { createGoal, party } from '@abc/shared/page/goal.ts';
+import { offerMarks, showKeys } from '@abc/shared/page/keys.ts';
+import { settings } from '@abc/shared/page/storage.ts';
+import { createVisits } from '@abc/shared/page/visit.ts';
+import { loadPicture } from '@abc/shared/pictures/index.ts';
+import { Actor, CLEARS, EXITS, EXIT_NAMES, addToStage, after, burst, colorsOf, cut, ease, frame, lineUp, look, lying, onPhone, paperBalloon, paperBubble, play, polygon, removeFromStage, showScene, sound, standing, sticker, tween, view, whenResized, type Exit } from '@abc/shared/theatre/index.ts';
 import type { Mode } from '../core/languages.ts';
 import { createSession, type Session } from '../core/session.ts';
-import { FIRST_THEME, nextTheme, type Theme } from '../core/themes.ts';
-import { fetchFonts, fontNamed } from '../letters/fonts.ts';
-import { letterReach, letterWidth } from '../letters/letter';
-import { loadPicture } from '../pictures/index.ts';
-import { Actor, CLEARS, EXITS, EXIT_NAMES, GROUND, addToStage, after, burst, celebrate, colorsOf, cut, ease, frame, look, paperBalloon, paperBubble, play, polygon, removeFromStage, showScene, sound, speak, start, sticker, tween, view, whenResized, type Exit } from '../theatre/index.ts';
-import { chooseTheme, dropTile, openAlbum, present, save, showGoal, stow, themeFrom, themeOf } from './album.ts';
-import { offerMarks, showKeys } from './keys.ts';
-import { choiceFor, settings } from './storage.ts';
-import { loadVoice, voiceOf } from '../voice/index.ts';
+import { tasks } from '../core/tasks.ts';
+import { voices } from '../voice/index.ts';
+import { albums } from './albums.ts';
+import { choiceFor } from './storage.ts';
 
 let mode: Mode | null = null;
 let session: Session;
-let album: Album | null = null;
 /** The task on the stage, or null while one leaves and the next one is on its way. */
 let round: { id: string; actors: Actor[]; picture?: THREE.Mesh; tall: number; pegs: THREE.Mesh[] } | null = null;
-let titles: Actor[] = [];
 let floating: { id: string; actor: Actor; balloon: THREE.Group; slot: number; phase: number; age: number }[] = [];
 /** Letters of a finished word that still bounce before they leave. */
 let finishing: Actor[] = [];
-let solved = 0, hue = 0, visit = 0;
+let hue = 0;
 let lastExit: Exit | undefined;
 const exits = deck(EXIT_NAMES);
+const { later, leave: leaveVisit } = createVisits();
+const goal = createGoal({ albums, later, useTheme: (theme) => useTheme(theme), next: () => next() });
 
 export const currentMode = () => mode;
 /** The letters that a key may type now. */
@@ -36,23 +38,12 @@ export const targets = () => (mode === 'balloons' ? floating.map((f) => f.actor.
 const wanted = () => (mode === 'balloons' ? floating[0]?.actor.ch : round && session.wanted) ?? null;
 
 // ---------- layout ----------
-/** On a phone the letters are close to the eyes, so they need less of the screen. The same sizes as in style.css. */
-const lying = matchMedia('(max-height: 480px) and (orientation: landscape)');
-const standing = matchMedia('(max-width: 600px) and (orientation: portrait)');
 function layout(text: string, picture: boolean) {
-  const widths = [...text].map((ch) => letterWidth(ch)), gap = 0.24;
-  const total = widths.reduce((a, b) => a + b, 0) + gap * (text.length - 1);
-  const reach = [...text].map((ch) => letterReach(ch)), above = Math.max(...reach.map((r) => r.above)), below = Math.max(...reach.map((r) => r.below));
-  // With its marks a letter is as tall as a plain one, so it stays clear of the buttons and of the picture.
-  const small = lying.matches || standing.matches, single = text.length === 1;
+  const small = onPhone(), single = text.length === 1;
   const height = single ? (standing.matches ? 2.4 : small ? 3.2 : 4.1) : picture ? (lying.matches ? 1.7 : 2.3) : small ? 2.9 : 3.6;
-  const size = Math.min(height / (1 + above + below), (view.w * (small && text.length < 3 ? 0.74 : 0.88)) / (total + 0.1));
-  let x = (-total * size) / 2;
-  // The tail of Ą would hide behind the strip, so the whole word stands higher.
-  return { size, feet: GROUND + below * size, head: GROUND + (1 + above + below) * size, xs: widths.map((w) => { const c = x + (w * size) / 2; x += (w + gap) * size; return c; }) };
+  return lineUp(text, height, view.w * (small && text.length < 3 ? 0.74 : 0.88));
 }
 function place() {
-  titles.forEach((a, i) => { const { size, xs } = layout('ABC', false); const s = Math.min(size, 2.7); a.place((xs[i]! / size) * s, 0.55, s); });
   if (!round) return;
   const { size, feet, head, xs } = layout(round.actors.map((a) => a.ch).join(''), !!round.picture);
   round.actors.forEach((a, i) => a.place(xs[i]!, feet, size));
@@ -63,9 +54,8 @@ whenResized(place);
 
 // ---------- modes ----------
 function clear() {
-  visit++;
+  leaveVisit();
   frame();
-  titles.forEach((a) => a.remove()); titles = [];
   if (round) dismiss(round);
   floating.forEach((f) => f.actor.remove()); floating = [];
   round = null;
@@ -74,41 +64,33 @@ function dismiss({ actors, pegs, picture }: NonNullable<typeof round>) {
   actors.forEach((a) => a.remove()); pegs.forEach(removeFromStage);
   if (picture) removeFromStage(picture);
 }
-/** Runs later only if the child has not left the mode meanwhile. */
-const later = (wait: number, f: () => void) => { const v = visit; after(wait, () => { if (v === visit) f(); }); };
 
-export function showTitle() {
+export function stopMode() {
   clear();
-  mode = null; album = null;
-  showGoal(null, null); keyboard();
-  sound.theme = FIRST_THEME;
-  showScene('letters');
-  titles = [...'ABC'].map((ch, i) => new Actor(ch, [0, 1, 3][i]!));
-  place();
-  titles.forEach((a, i) => a.enter(0.5 + i * 0.12, 'resting'));
+  mode = null;
+  goal.close(); keyboard();
 }
 export function startMode(m: Mode) {
   clear();
-  mode = m; solved = 0;
+  mode = m;
   const choice = choiceFor(settings.language), all = tasks(m, settings.language, choice);
   session = createSession(m, settings.language, undefined, choice);
   offerMarks(new Set(all.flatMap((t) => [...t.text]).filter((ch) => ch !== baseLetter(ch))));
-  album = openAlbum(m);
-  showGoal(m, album); progress(); keyboard();
+  goal.open(m); keyboard();
   balloonTheme = FIRST_THEME;
-  const theme = m === 'balloons' ? balloonTheme : themeOf(m);
+  const theme = m === 'balloons' ? balloonTheme : albums.themeOf(m);
   sound.theme = theme;
   showScene(m, theme);
   if (m === 'balloons') { fetchFonts(); sendUp(0.7); } else later(0.75, next);
   // A mode has about 200 KB of recordings. A quick child would be ahead of one that loads with its task.
-  all.forEach((t) => loadVoice(t.id));
+  all.forEach((t) => voices.load(t.id));
   // The other pictures load while the child is busy with the first.
   if (m === 'words' || m === 'pictures') later(2, () => all.forEach((t) => t.picture && void loadPicture(t.picture).catch(() => {})));
 }
 function next() {
   const task = session.wanted ? session.tasks[0]! : session.next(), hidden = mode === 'pictures', single = task.text.length === 1;
   hue++;
-  loadVoice(task.id);
+  voices.load(task.id);
   const tall = lying.matches ? 2.1 : 3.1;
   const actors = [...task.text].map((ch, i) => new Actor(ch, hue + i, single || hidden));
   round = { id: task.id, actors, tall, pegs: [], picture: task.picture ? sticker(task.picture, tall) : undefined };
@@ -123,12 +105,11 @@ function next() {
 function finish() {
   const r = round!;
   round = null;
-  solved++;
-  const step = count(), word = r.actors.length > 1;
+  const step = goal.count(), word = r.actors.length > 1;
   finishing.push(...r.actors);
   if (word) play.done();
   // The voice beat: the letters stay until the recording has said them.
-  const beat = Math.max(r.picture ? 1.25 : word ? 0.7 : 0.12, say(r.id, word ? 0.35 : 0.1));
+  const beat = Math.max(r.picture ? 1.25 : word ? 0.7 : 0.12, voices.say(r.id, word ? 0.35 : 0.1));
   if (word) r.actors.forEach((a, i) => { const y = a.home.y; tween(0.42, (k) => { a.home.y = y + Math.sin(k * Math.PI) * 0.35; }, () => { a.home.y = y; }, 0.3 + i * 0.06); });
   if (r.picture) { const p = r.picture; tween(0.5, (k) => { p.scale.setScalar(1 + Math.sin(k * Math.PI) * 0.16); p.rotation.z = Math.sin(k * Math.PI * 2) * 0.07; }, undefined, 0.3); }
   const exit = exits();
@@ -138,57 +119,22 @@ function finish() {
     if (r.picture) { const p = r.picture; tween(0.25, (k) => p.scale.setScalar(Math.max(0.001, 1 - ease.in(k))), () => removeFromStage(p)); }
   });
   const gone = beat + CLEARS[exit] + (r.actors.length - 1) * 0.07;
-  if (step.picture !== undefined) later(gone, () => finishPicture(step.tile!, step.picture!));
-  else if (step.tile !== undefined) { later(beat, () => uncover(step.tile!)); later(Math.max(gone, beat + 1.3), next); }
+  if (step.picture !== undefined) later(gone, () => goal.finishPicture(step.tile!, step.picture!));
+  else if (step.tile !== undefined) { later(beat, () => goal.uncover(step.tile!)); later(Math.max(gone, beat + 1.3), next); }
   else {
     if (step.celebration) later(beat + 0.2, party);
     later(step.celebration ? beat + 1.8 : gone, next);
   }
 }
-/** Says a task and returns the seconds until its end. Without a sound there is nothing to wait for. */
-function say(id: string, wait: number) {
-  const voice = voiceOf(id);
-  if (!voice || !sound.on) return 0;
-  speak(voice, wait);
-  return wait + voice.duration;
-}
 function leave(a: Actor, exit: Exit) { lastExit = exit; a.mood = 'away'; finishing = finishing.filter((b) => b !== a); EXITS[exit](a); }
 
-// ---------- the goal ----------
-export function party() { celebrate(); play.party(); }
-/** Counts a finished task and saves it. The tile itself falls a moment later. */
-function count(): Step {
-  const step = album!.advance();
-  save(mode!, album!);
-  if (step.tile === undefined) showGoal(mode, album);
-  progress();
-  return step;
-}
-function uncover(tile: number) { dropTile(tile); play.tile(); later(1.1, () => showGoal(mode, album)); }
 /** Changes the scenery under the letters. A chosen theme is remembered, except in balloons. */
 export function useTheme(theme: Theme) {
   if (mode === 'balloons') return changeBalloons(theme);
-  if (!mode || theme === themeOf(mode)) return;
-  chooseTheme(mode, theme);
+  if (!mode || theme === albums.themeOf(mode)) return;
+  albums.chooseTheme(mode, theme);
   sound.theme = theme;
   showScene(mode, theme);
-}
-function finishPicture(tile: number, picture: number) {
-  const theme = themeFrom(mode!, picture), turns = !!theme && theme !== themeOf(mode!);
-  present();
-  later(0.7, () => { dropTile(tile); play.tile(); });
-  later(1.3, party);
-  later(5, stow);
-  // The scenery changes while the stage is empty, then the game goes on in the new theme.
-  if (turns) later(5.2, () => useTheme(theme));
-  later(turns ? 6.6 : 5.6, () => { showGoal(mode, album); progress(); next(); });
-}
-/** The garland at the top, for modes without a picture. */
-function progress() {
-  const on = solved && solved % TASKS_PER_CELEBRATION === 0 ? TASKS_PER_CELEBRATION : solved % TASKS_PER_CELEBRATION, list = document.querySelector<HTMLElement>('#progress')!;
-  list.hidden = !!album?.current;
-  list.innerHTML ||= Array.from({ length: TASKS_PER_CELEBRATION }, (_, i) => `<li style="--c:${colorsOf(i)[1]}"></li>`).join('');
-  [...list.children].forEach((li, i) => li.classList.toggle('on', i < on));
 }
 
 // ---------- balloons ----------
@@ -217,7 +163,7 @@ function floatUp(slot: number, wait: number, again = false) {
   later(wait, () => {
     if (mine !== wave) return;
     const { id, text: ch } = again ? session.next(slot) : session.tasks[slot]!;
-    loadVoice(id);
+    voices.load(id);
     const size = Math.min(1.35, view.w / 5 / 1.9), { balloons } = look(), dress = { font: fontNamed(balloons.font), finish: balloons.finish }, actor = new Actor(ch, hue++, true, dress);
     // A wide letter is made smaller, so it stays inside its balloon.
     const letterSize = size * Math.min(1, 1.1 / letterWidth(ch, dress.font));
@@ -250,22 +196,22 @@ function pressBalloon(ch: string) {
   if (!floating.length || (waiting && !here)) return;
   const result = session.press(ch);
   if (result.type === 'miss') { play.miss(); floating.forEach((b) => b.actor.miss()); }
-  if (result.type === 'hit') { play.hit(solved); pop(floating.find((f) => f.slot === result.index)!); }
+  if (result.type === 'hit') { play.hit(goal.solved); pop(floating.find((f) => f.slot === result.index)!); }
 }
 function pop(f: (typeof floating)[number]) {
   floating.splice(floating.indexOf(f), 1);
   removeFromStage(f.balloon);
   burst(f.actor.center(), 20, [...colorsOf(hue), '#ffffff'], 8, 0.6, 1);
-  say(f.id, 0.1);
+  voices.say(f.id, 0.1);
   const { exit } = look().balloons;
   leave(f.actor, exit);
-  solved++;
-  if (count().celebration) { party(); later(2, () => changeBalloons(nextTheme(balloonTheme))); }
+  if (goal.count().celebration) { party(); later(2, () => changeBalloons(nextTheme(balloonTheme))); }
   floatUp(f.slot, Math.max(0.5, CLEARS[exit]), true);
 }
 
 // ---------- keys ----------
 export function press(key: string) {
+  if (!letterOf(key)) return;
   play.unlock();
   if (mode === 'balloons') pressBalloon(key); else if (round) pressLetter(round, key);
   keyboard();
@@ -293,23 +239,21 @@ function keyboard() {
   const want = wanted();
   helping = !!want && session.hint;
   if (helping && mode === 'pictures') reveal();
-  showKeys(mode, want, helping);
+  // Whoever writes words gets to know a real keyboard.
+  showKeys(mode && keyOrder(mode === 'words' || mode === 'pictures', settings.keys), want, helping);
 }
 
-export function startStage() {
-  start((dt) => {
-    if (wanted()) { session.wait(dt); if (session.hint !== helping) keyboard(); }
-    updateBalloons(dt);
-    for (const a of [...titles, ...floating.map((f) => f.actor), ...(round?.actors ?? []), ...finishing]) a.update(dt);
-  });
+export function update(dt: number) {
+  if (wanted()) { session.wait(dt); if (session.hint !== helping) keyboard(); }
+  updateBalloons(dt);
+  for (const a of [...floating.map((f) => f.actor), ...(round?.actors ?? []), ...finishing]) a.update(dt);
 }
 
 /** What the review panel and the tests need: a look at the stage and ways to skip ahead. */
 export const backstage = {
-  wanted, later, leave, next, uncover, finishPicture,
-  get mode() { return mode; }, get album() { return album; }, get round() { return round; }, get floating() { return floating; },
-  get solved() { return solved; }, get lastExit() { return lastExit; }, get balloonTheme() { return balloonTheme; },
-  save: () => save(mode!, album!),
+  wanted, later, leave, next, goal,
+  get mode() { return mode; }, get round() { return round; }, get floating() { return floating; },
+  get lastExit() { return lastExit; }, get balloonTheme() { return balloonTheme; },
   /** Takes the task off the stage without finishing it. */
   drop(remove = true) { if (round && remove) dismiss(round); round = null; keyboard(); },
 };

@@ -1,15 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
-import { PICTURE_SIZES, TASKS_PER_CELEBRATION, createAlbum, readAlbums, writeAlbums } from '../../games/letters/src/core/album.ts';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { PICTURE_SIZES, TASKS_PER_CELEBRATION, createAlbum, readAlbums, writeAlbums } from '@abc/shared/core/album.ts';
 import { MAX_OWN_WORD, readChoices, readWord, writeChoices } from '../../games/letters/src/core/choices.ts';
 import { CONCEPTS, MAX_WORD_LENGTH } from '../../games/letters/src/core/concepts.ts';
-import { deck } from '../../games/letters/src/core/deck.ts';
-import { keyOrder, letterOf, matches } from '../../games/letters/src/core/input.ts';
-import { LANGUAGES, PACKS } from '../../games/letters/src/core/languages.ts';
+import { deck } from '@abc/shared/core/deck.ts';
+import { keyOrder, letterOf, matches } from '@abc/shared/core/input.ts';
+import { LANGUAGES } from '@abc/shared/core/languages.ts';
+import { PACKS } from '../../games/letters/src/core/languages.ts';
 import { BALLOONS, HINT, OWN_WORD_EVERY, createSession } from '../../games/letters/src/core/session.ts';
 import { MIN_SYLLABLES, tasks } from '../../games/letters/src/core/tasks.ts';
-import { nextTheme, unlockedThemes } from '../../games/letters/src/core/themes.ts';
+import { nextTheme, unlockedThemes } from '@abc/shared/core/themes.ts';
 
 /** Repeatable random numbers. */
 const seeded = (seed) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -38,9 +39,11 @@ test('concepts have unique names and pictures and at least one word', () => {
   for (const { id, words } of CONCEPTS) assert.ok(Object.keys(words).length, id);
 });
 test('every picture has a file', () => {
-  const src = new URL('../../games/letters/src/', import.meta.url);
-  const code = ['core/concepts.ts', 'game/pictures.ts', 'game/menu.ts'].map((file) => readFileSync(new URL(file, src), 'utf8')).join('');
-  for (const emoji of code.match(/\p{Extended_Pictographic}/gu)) assert.ok(existsSync(new URL(`pictures/${emoji.codePointAt(0).toString(16)}.svg`, src)), emoji);
+  const root = new URL('../../', import.meta.url);
+  for (const folder of ['games/', 'packages/', 'site/']) for (const file of readdirSync(new URL(folder, root), { recursive: true })) {
+    if (!file.endsWith('.ts') || file.includes('node_modules')) continue;
+    for (const emoji of readFileSync(new URL(folder + file, root), 'utf8').match(/\p{Extended_Pictographic}/gu) ?? []) assert.ok(existsSync(new URL(`packages/shared/src/pictures/${emoji.codePointAt(0).toString(16)}.svg`, root)), `${emoji} in ${file}`);
+  }
 });
 test('a word with the same meaning keeps its picture in both languages', () => {
   const cat = (language) => tasks('words', language).find((task) => task.id === `${language}/word/cat`);
@@ -202,12 +205,12 @@ test('free play and a full album celebrate every tenth task', () => {
 test('an unfinished picture waits for the next visit', () => {
   const album = createAlbum(3);
   for (let i = 0; i < 27; i++) album.advance();
-  const saved = readAlbums(writeAlbums({ words: album.progress }));
+  const saved = readAlbums(writeAlbums({ words: album.progress }), ['words']);
   assert.deepEqual(saved, { words: { pictures: 1, tasks: 7 } });
   assert.deepEqual(createAlbum(3, saved.words).current, album.current);
 });
 test('damaged or outdated saves never break the game', () => {
-  for (const text of [null, '', '{', 'null', '7', '{"version":99}', '{"version":1}', '{"version":1,"albums":{"words":{"pictures":-1,"tasks":2},"letters":null}}']) assert.deepEqual(readAlbums(text), {});
+  for (const text of [null, '', '{', 'null', '7', '{"version":99}', '{"version":1}', '{"version":1,"albums":{"words":{"pictures":-1,"tasks":2},"letters":null}}']) assert.deepEqual(readAlbums(text, ['letters', 'words']), {});
   const album = createAlbum(1, { pictures: 0, tasks: 9999 });
   assert.equal(album.current.uncovered, PICTURE_SIZES[0].tiles - 1);
   assert.equal(album.advance().celebration, true);
@@ -224,7 +227,6 @@ test('balloons go through all themes and start again', () => {
 });
 
 test('the keys follow the alphabet for letters and a keyboard for words, unless the parent chose otherwise', () => {
-  assert.deepEqual(['letters', 'syllables', 'balloons', 'words', 'pictures'].map((mode) => keyOrder(mode, 'auto')), ['abc', 'abc', 'abc', 'qwerty', 'qwerty']);
-  assert.equal(keyOrder('words', 'abc'), 'abc');
-  assert.equal(keyOrder('letters', 'qwerty'), 'qwerty');
+  assert.deepEqual([keyOrder(false, 'auto'), keyOrder(true, 'auto')], ['abc', 'qwerty']);
+  assert.deepEqual([keyOrder(true, 'abc'), keyOrder(false, 'qwerty')], ['abc', 'qwerty']);
 });

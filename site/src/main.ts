@@ -1,0 +1,41 @@
+// Starts the website and connects the page with the game in play.
+import type { Theme } from '@abc/shared/core/themes.ts';
+import { createKeys } from '@abc/shared/page/keys.ts';
+import { saveSettings, settings } from '@abc/shared/page/storage.ts';
+import { common } from '@abc/shared/page/text.ts';
+import { sound, start } from '@abc/shared/theatre/index.ts';
+import { game } from './games.ts';
+import { leaveGame, showMenu, startGame } from './menu.ts';
+import './parent.ts';
+import { updateTitle } from './title.ts';
+
+const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+for (const e of document.querySelectorAll<HTMLElement>('[data-ui], [data-ui-label]')) {
+  const { ui: text, uiLabel } = e.dataset;
+  if (text) e.textContent = String(common[text as keyof typeof common]);
+  if (uiLabel) e.setAttribute('aria-label', String(common[uiLabel as keyof typeof common]));
+}
+
+addEventListener('keydown', (e) => {
+  // Polish letters are typed with AltGr, which some systems report as Ctrl and Alt together.
+  const shortcut = (e.ctrlKey || e.altKey || e.metaKey) && !e.getModifierState('AltGraph');
+  if (shortcut || e.repeat || document.querySelector('dialog[open]')) return;
+  if (e.key === 'Escape') { if (game.mode) leaveGame(); } else game.press(e.key);
+});
+createKeys((ch) => game.press(ch), () => game.targets());
+$('#home').addEventListener('click', leaveGame);
+
+const album = $<HTMLDialogElement>('#album');
+$('#open-album').addEventListener('click', () => { album.querySelector('div')!.innerHTML = game.albums.draw(game.mode); album.showModal(); });
+album.addEventListener('click', (e) => {
+  const t = e.target as HTMLElement, { album: name, theme } = t.closest<HTMLElement>('[data-theme]')?.dataset ?? {};
+  if (theme) { if (name === game.mode) game.useTheme(theme as Theme); else game.albums.chooseTheme(name!, theme as Theme); }
+  if (t === album || t.closest('button')) album.close();
+});
+function showSound() { sound.on = settings.sound; $('#sound').setAttribute('aria-pressed', String(sound.on)); }
+$('#sound').addEventListener('click', () => { settings.sound = !settings.sound; saveSettings(); showSound(); });
+showSound();
+
+if (new URLSearchParams(location.search).has('review')) (await import('@abc/letters/game/review.ts')).openReview(startGame, leaveGame);
+showMenu();
+start((dt) => { game.update(dt); updateTitle(dt); });

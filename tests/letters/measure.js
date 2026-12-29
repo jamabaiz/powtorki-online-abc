@@ -3,7 +3,7 @@
 import { chromium } from '@playwright/test';
 import { preview } from 'vite';
 
-const root = new URL('../../games/letters', import.meta.url).pathname;
+const root = new URL('../../site', import.meta.url).pathname;
 const server = await preview({ root, preview: { port: 4180, strictPort: true }, logLevel: 'error' });
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM || undefined,

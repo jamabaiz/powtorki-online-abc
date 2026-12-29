@@ -1,4 +1,5 @@
-import { LANGUAGES, PACKS, type Language } from './languages.ts';
+import { LANGUAGES, type Language } from '@abc/shared/core/languages.ts';
+import { PACKS } from './languages.ts';
 
 /** The longest own word. Longer ones would be too small to read on a phone. */
 export const MAX_OWN_WORD = 12;

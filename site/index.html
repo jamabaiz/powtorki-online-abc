@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Literki: nauka liter, sylab i słów</title>
+    <meta name="description" content="Gra dla najmłodszych: dziecko poznaje litery, sylaby oraz polskie i angielskie słowa, wciskając klawisze." />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#c4e9e4" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body class="in-menu">
+    <canvas id="stage"></canvas>
+    <main id="menu">
+      <h1 class="sr" data-ui="title"></h1>
+      <nav id="tickets" data-ui-label="chooseMode"></nav>
+    </main>
+    <div id="langs" role="group" data-ui-label="learn">
+      <button data-lang="pl" data-ui-label="learnPl"><svg viewBox="0 0 30 20"><path fill="#fff" d="M0 0h30v10H0z" /><path fill="#dc143c" d="M0 10h30v10H0z" /></svg></button>
+      <button data-lang="en" data-ui-label="learnEn"><svg viewBox="0 0 30 20"><path fill="#1f3a8a" d="M0 0h30v20H0z" /><path stroke="#fff" stroke-width="4" d="m0 0 30 20M30 0 0 20" /><path stroke="#d0202e" stroke-width="1.6" d="m0 0 30 20M30 0 0 20" /><path stroke="#fff" stroke-width="7" d="M15 0v20M0 10h30" /><path stroke="#d0202e" stroke-width="4" d="M15 0v20M0 10h30" /></svg></button>
+    </div>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="cut" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius=".08" result="a" /><feMorphology in="SourceAlpha" operator="dilate" radius=".13" result="b" /><feFlood flood-color="#2b1a5a" /><feComposite in2="b" operator="in" result="ink" /><feFlood flood-color="#fff" /><feComposite in2="a" operator="in" result="white" /><feMerge><feMergeNode in="ink" /><feMergeNode in="white" /><feMergeNode in="SourceGraphic" /></feMerge></filter></svg>
+    <div id="goal" role="img" hidden></div>
+    <ol id="progress" data-ui-label="progress"></ol>
+    <div id="tools">
+      <button id="open-parent" data-ui-label="parent"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="m10 2-.6 2.7-1.9 1.1L4.9 5l-2 3.5 2 1.9v2.2l-2 1.9 2 3.5 2.6-.8 1.9 1.1L10 22h4l.6-2.7 1.9-1.1 2.6.8 2-3.5-2-1.9v-2.2l2-1.9-2-3.5-2.6.8-1.9-1.1L14 2zm2 6.500a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z" /></svg><svg class="ring" viewBox="0 0 56 56"><rect x="2" y="2" width="52" height="52" rx="9" pathLength="1" /></svg><span data-ui="parentHint"></span></button>
+      <button id="open-album" data-ui-label="album"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 3h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm.5 2.5v11L9 11l4 4.5 2.5-2.5 4 4V5.5zM16 7a1.8 1.8 0 1 1 0 3.6A1.8 1.8 0 0 1 16 7z" /></svg></button>
+      <button id="home" data-ui-label="home"><svg viewBox="0 0 24 24"><path d="M12 3 2.5 11.5H5V21h5v-6h4v6h5v-9.5h2.5z" /></svg></button>
+      <button id="sound" data-ui-label="sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z" /><path class="waves" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M16.5 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13" /></svg></button>
+    </div>
+    <div id="keys" data-ui-label="keyboard"></div>
+    <dialog id="album" data-ui-label="album"><button data-ui-label="close"><svg viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="3.5" stroke-linecap="round" d="m6 6 12 12M18 6 6 18" /></svg></button><div></div></dialog>
+    <dialog id="parent" data-ui-label="parentTitle"><button data-ui-label="close"><svg viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="3.5" stroke-linecap="round" d="m6 6 12 12M18 6 6 18" /></svg></button><div></div></dialog>
+    <details id="review" hidden><summary data-ui="review"></summary><div></div></details>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

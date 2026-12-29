@@ -1,4 +1,4 @@
-import type { Language } from './languages.ts';
+import type { Language } from '@abc/shared/core/languages.ts';
 
 /** The longest word that stays readable on a phone. */
 export const MAX_WORD_LENGTH = 8;
@@ -9,7 +9,7 @@ export const MAX_WORD_LENGTH = 8;
  */
 export interface Concept {
   id: string;
-  /** The emoji that names a file in src/pictures. */
+  /** The emoji that names a file in the pictures of the shared package. */
   picture: string;
   words: Partial<Record<Language, string>>;
 }

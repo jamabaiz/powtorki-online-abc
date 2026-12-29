@@ -1,0 +1,84 @@
+// The renderer, the light, the camera and the clock. Everything on the stage goes through here.
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { calm, runTweens } from './motion.ts';
+import { createQuality } from './quality.ts';
+import { GROUND } from './scenes.ts';
+
+const renderer = new THREE.WebGLRenderer({ canvas: document.querySelector<HTMLCanvasElement>('#stage')!, antialias: true });
+renderer.shadowMap.enabled = true;
+export const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+const sunLight = new THREE.DirectionalLight('#fff6e6', 1.5);
+sunLight.position.set(-5, 8, 12);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(1024, 1024);
+sunLight.shadow.radius = 3;
+sunLight.shadow.intensity = 0.5;
+sunLight.shadow.bias = -0.0006;
+sunLight.shadow.normalBias = 0.02;
+Object.assign(sunLight.shadow.camera, { left: -13, right: 13, top: 9, bottom: -9, near: 1, far: 34 });
+scene.add(sunLight, new THREE.HemisphereLight('#ffffff', '#e4e8ff', 0.5));
+const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 60);
+camera.position.z = 14;
+export const view = { w: 1, h: 2 * 14 * Math.tan(THREE.MathUtils.degToRad(17.5)) };
+const onResize: (() => void)[] = [];
+export const whenResized = (f: () => void) => { onResize.push(f); };
+const quality = createQuality(Math.min(devicePixelRatio, 1.5), ({ pixelRatio, shadows }) => {
+  sunLight.castShadow = shadows;
+  renderer.setPixelRatio(pixelRatio);
+});
+function resize() {
+  renderer.setPixelRatio(quality.settings.pixelRatio);
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  view.w = view.h * camera.aspect;
+  onResize.forEach((f) => f());
+}
+addEventListener('resize', resize);
+
+const parts: ((dt: number, time: number) => void)[] = [];
+/** Calls `part` before every frame. */
+export const onFrame = (part: (typeof parts)[number]) => { parts.push(part); };
+
+const DISTANCE = 14;
+let distance = DISTANCE;
+let raised = 0;
+/** Lifts the picture so that the letters stand above `share` of the screen, counted from its lower edge. */
+export function lift(share: number) { raised = share && Math.min(2, Math.max(0, share * view.h + 0.12 - (GROUND + view.h / 2))); }
+/** The only camera move: a slow, slight zoom. Short tasks bring it closer, long ones take it back. */
+export function frame(letters?: number) { distance = calm || !letters ? DISTANCE : DISTANCE - 0.9 + Math.min(6, letters - 1) * 0.28; }
+/** Where a point of the stage lands on screen: -1 is the left edge, 1 the right. */
+export const screenX = (x: number) => new THREE.Vector3(x, 0, 0).project(camera).x;
+export const screenY = (y: number) => new THREE.Vector3(0, y, 0).project(camera).y;
+export function start(update: (dt: number) => void) {
+  resize();
+  let last = performance.now();
+  renderer.setAnimationLoop((now) => {
+    const time = now - last, dt = Math.min(0.05, time / 1000);
+    last = now;
+    quality.frame(time);
+    runTweens(dt);
+    update(dt);
+    parts.forEach((part) => part(dt, now / 1000));
+    camera.position.z += (distance - camera.position.z) * (1 - Math.exp(-dt * 2.2));
+    camera.position.y -= (camera.position.y + raised) * (1 - Math.exp(-dt * 5));
+    renderer.render(scene, camera);
+  });
+}
+
+export const addToStage = (o: THREE.Object3D) => { scene.add(o); };
+/** Takes an object off the stage and frees the memory of everything that was cut only for it. */
+export function removeFromStage(o: THREE.Object3D) {
+  o.removeFromParent();
+  o.traverse((part) => {
+    const { geometry, material } = part as THREE.Mesh;
+    if (!part.userData.own) return;
+    geometry.dispose();
+    for (const m of [material].flat()) { if (part.userData.ownMap) (m as THREE.MeshBasicMaterial).map?.dispose(); m.dispose(); }
+  });
+}
+/** For tests and measurements. */
+export const stageInfo = () => ({ objects: scene.children.length, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, quality: quality.settings });
