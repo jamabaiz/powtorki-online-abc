@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
 import { test, expect } from '@playwright/test';
 
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webmanifest': 'application/manifest+json' };
 const FOLDER = '/games/abc/';
 
 test('the built game works in a subfolder of an ordinary website', async ({ page }) => {
@@ -23,6 +23,15 @@ test('the built game works in a subfolder of an ordinary website', async ({ page
     await page.locator('#tickets [data-mode=letters]').click();
     await page.waitForFunction(() => prototype.wanted());
     await page.evaluate(() => document.fonts.ready);
+    // Browsers fetch icons on their own, so the test asks for each of them.
+    const icons = await page.evaluate(async () => {
+      const links = [...document.querySelectorAll('link[rel~=icon], link[rel=apple-touch-icon], link[rel=manifest]')].map((l) => l.href);
+      const manifest = document.querySelector('link[rel=manifest]').href, { icons } = await (await fetch(manifest)).json();
+      const all = [...links, ...icons.map((i) => new URL(i.src, manifest).href)];
+      return Promise.all(all.map(async (url) => (await fetch(url)).status));
+    });
+    expect(icons).toEqual(Array(icons.length).fill(200));
+    expect(icons.length).toBeGreaterThan(5);
     expect(missing).toEqual([]);
   } finally { server.closeAllConnections(); server.close(); }
 });
