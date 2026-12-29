@@ -104,10 +104,15 @@ test('the parent chooses the range and the sums', async ({ page }) => {
   await page.mouse.down();
   await expect(page.locator('#parent')).toBeVisible({ timeout: 20_000 });
   await page.mouse.up();
+  const slider = (name) => page.locator(`#parent input[name=${name}]`);
+  await expect(slider('music')).toHaveValue('0.5');
+  await slider('music').fill('0');
+  await slider('voice').fill('0.25');
   await page.locator('#parent [data-range="5"]').click();
   await page.locator('#parent [data-operations=minus]').click();
   await page.locator('#parent [data-pictures=false]').click();
   await page.reload();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('letters.settings')).volumes)).toEqual({ effects: 1, voice: 0.25, music: 0 });
   await open(page, 'sums');
   for (let i = 0; i < 5; i++) {
     const { a, sign, n } = await task(page);
@@ -115,6 +120,23 @@ test('the parent chooses the range and the sums', async ({ page }) => {
     expect(await page.evaluate(() => numbers.things().length)).toBe(0);
     await type(page);
   }
+});
+test('soft music starts with the first touch and stops with the sound', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.notes = 0;
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (...time) { window.notes++; return start.apply(this, time); };
+  });
+  await page.goto('/?review');
+  const notes = () => page.evaluate(() => window.notes);
+  await page.waitForFunction(() => window.numbers);
+  expect(await notes()).toBe(0);
+  await page.locator('#langs [data-lang=en]').click();
+  await expect.poll(notes).toBeGreaterThan(5);
+  await page.locator('#sound').click();
+  const now = await notes();
+  await page.waitForTimeout(3000);
+  expect(await notes()).toBe(now);
 });
 test('a long game leaves nothing behind in memory', async ({ page }) => {
   await open(page, 'find');

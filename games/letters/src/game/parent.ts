@@ -3,7 +3,7 @@ import { KEY_ORDERS, type KeyOrder } from '@abc/shared/core/input.ts';
 import { LANGUAGES, type Language } from '@abc/shared/core/languages.ts';
 import { flatLetter } from '@abc/shared/letters/flat.ts';
 import { saveSettings, settings } from '@abc/shared/page/storage.ts';
-import { common, smallPrint } from '@abc/shared/page/text.ts';
+import { common } from '@abc/shared/page/text.ts';
 import { MAX_OWN_WORD, readWord, type Choice } from '../core/choices.ts';
 import { PACKS } from '../core/languages.ts';
 import { syllablesInPlay } from '../core/tasks.ts';
@@ -27,8 +27,7 @@ function draw() {
       <p id="word-error" role="alert"></p><ul></ul></section>
     <section><h3>${common.keys}</h3>
       <div class="row" role="group" aria-label="${common.keys}">${KEY_ORDERS.map((order) => `<button type="button" data-keys="${order}">${common.keyOrders[order]}</button>`).join('')}</div>
-      <p id="keys-info" aria-live="polite"></p></section>
-    ${smallPrint()}`;
+      <p id="keys-info" aria-live="polite"></p></section>`;
   refresh();
 }
 /** Whether the language has letters beyond those a child starts with. */

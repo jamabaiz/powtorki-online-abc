@@ -8,6 +8,7 @@ import { PACKS, type Mode } from '../core/languages.ts';
 import { albums, sceneFor } from './albums.ts';
 import { parent } from './parent.ts';
 import { currentMode, press, startMode, stopMode, targets, update, useTheme } from './play.ts';
+import { voices } from '../voice/index.ts';
 import { ui } from './text.ts';
 
 const picture = (emoji: string, big = false) => `<img src="${pictureUrl(emoji)}" alt=""${big ? ' class="big"' : ''}>`;
@@ -23,6 +24,7 @@ export const letters = {
   name: 'letters', title: 'ABC', label: ui.game, scene: 'letters', albums, parent, press, targets, update, useTheme,
   tickets: () => PACKS[settings.language].modes.map((mode) => ({ mode, scene: sceneFor(mode), art: ART[mode](settings.language), label: ui.modes[mode] })),
   get mode() { return currentMode(); },
+  say: () => voices.sample(`${settings.language}/word/cat`),
   start: (mode) => startMode(mode as Mode),
   stop: stopMode,
 } satisfies Game as Game;

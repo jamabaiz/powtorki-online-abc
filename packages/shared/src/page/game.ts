@@ -29,6 +29,8 @@ export interface Game {
   update(dt: number): void;
   albums: Albums;
   useTheme(theme: Theme): void;
+  /** Says something, so that a parent hears how loud the voice is. */
+  say(): void;
   /** The page for the parent. */
   parent: { element: HTMLElement; open(): void };
 }
