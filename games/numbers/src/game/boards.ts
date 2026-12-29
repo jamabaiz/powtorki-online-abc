@@ -1,7 +1,7 @@
 // How each mode looks: what stands on the stage, how it helps to count, and what happens after the answer.
 import * as THREE from 'three';
 import { freeArea, heightOf, middle, widthOf, type Area } from '@abc/shared/page/area.ts';
-import { EXIT_NAMES, LoadedTrain, Row, cells, cut, lying, play, polygon, sheet, silence, view, type Exit } from '@abc/shared/theatre/index.ts';
+import { EXIT_NAMES, LoadedTrain, Row, cells, cut, lying, play, polygon, sheet, silence, view, type Cell, type Exit } from '@abc/shared/theatre/index.ts';
 import { deck } from '@abc/shared/core/deck.ts';
 import { numbers } from '../core/numbers.ts';
 import { LARGEST, places, rowsFor } from '../core/places.ts';
@@ -23,6 +23,8 @@ export interface Stage {
 const SPOKEN = 10;
 /** Things that come only with the answer stay for so many seconds after the last one, so there is time to look at them. */
 const LOOK = 1.8;
+/** The room between the task and the keys, and between its parts. */
+const CLEAR = 0.2;
 
 /** A task on the stage. */
 export abstract class Board {
@@ -49,7 +51,9 @@ export abstract class Board {
   protected name(n: number, wait: number) { return max(wait, this.stage.say(n, wait)); }
   /** Fits everything to the screen, at first and after every change of its size. */
   abstract place(area: Area): void;
-  fit() { const area = freeArea(); this.place({ ...area, bottom: area.bottom + 0.06 }); }
+  /** Something stands at the side of the task, so together they fill the width. */
+  protected get beside() { return false; }
+  fit() { const area = freeArea(!this.beside); this.place({ ...area, bottom: area.bottom + CLEAR }); }
   enter() {
     this.papers.forEach((p, i) => p.show(i * 0.08));
     this.things.forEach((t, i) => t.show(0.1 + i * 0.035));
@@ -90,6 +94,8 @@ export abstract class Board {
   remove() { for (const part of [...this.rows, ...this.things, ...this.papers]) part.remove(); }
 }
 const many = (count: number, emoji: string) => Array.from({ length: count }, () => new Thing(emoji));
+/** What is free above a row. */
+const above = (row: Row, area: Area): Area => ({ ...area, bottom: row.bounds.top + CLEAR });
 /** From the upper left corner to the lower right one, as in a book. */
 const inReadingOrder = (things: Thing[]) => [...things].sort((a, b) => { const [p, q] = [a.mesh.position, b.mesh.position]; return Math.abs(p.y - q.y) > a.mesh.scale.y * 0.5 ? q.y - p.y : p.x - q.x; });
 
@@ -101,8 +107,8 @@ class Digits extends Board {
   }
   place(area: Area) {
     const h = heightOf(area), tall = min(4.1, h * (lying.matches ? 0.56 : 0.5));
-    this.rows[0]!.place(middle(area), area.bottom, widthOf(area), tall);
-    inRows(this.things, { ...area, bottom: area.bottom + tall * 1.08 }, 1.5);
+    this.rows[0]!.fill(area, tall);
+    inRows(this.things, above(this.rows[0]!, area), 1.5);
   }
   override enter() { this.rows[0]!.enter(); play.rise(); }
   /** As many things as the digit says. */
@@ -120,8 +126,11 @@ class Words extends Board {
   }
   place(area: Area) {
     const h = heightOf(area), word = min(2.3, h * 0.36), number = min(3, h * 0.43);
-    this.answer!.place(middle(area), area.bottom, widthOf(area), word);
-    this.rows[0]!.place(middle(area), area.bottom + word + (h - word - number) * 0.5, widthOf(area), number);
+    this.answer!.fill(area, word);
+    const free = above(this.answer!, area), row = this.rows[0]!;
+    row.fill(free, min(number, heightOf(free) / 1.16));
+    // Halfway between the word and the top.
+    row.fill({ ...free, bottom: free.bottom + (area.top - row.bounds.top) / 2 }, row.size);
   }
 }
 class Numerals extends Board {
@@ -134,33 +143,35 @@ class Numerals extends Board {
   }
   place(area: Area) {
     const h = heightOf(area), box = min(2.6, h * 0.36), word = min(1.7, h * 0.24);
-    this.answer!.place(middle(area), area.bottom, widthOf(area), box);
-    this.rows[0]!.place(middle(area), area.bottom + box * 1.2 + 0.1, widthOf(area), word);
-    inRows(this.things, { ...area, bottom: area.bottom + box * 1.2 + word * 1.35 + 0.1 }, 1.1);
+    this.answer!.fill(area, box);
+    this.rows[0]!.fill(above(this.answer!, area), word);
+    inRows(this.things, above(this.rows[0]!, area), 1.1);
   }
   override enter() { this.rows.forEach((r) => r.enter()); play.rise(); }
   override help() { this.things.forEach((t, i) => this.stage.later(i * 0.2, () => { if (!this.over) t.show(); })); }
 }
-/** Shared by `count` and `find`: scattered things and a box for their number. */
+/** Shared by `count` and `find`: things to count and a box for their number. */
 class Scattered extends Board {
   private seed = Math.random() * 1e9;
-  constructor(protected task: TaskOf<'count'> | TaskOf<'find'>, stage: Stage) {
+  constructor(protected task: TaskOf<'count'> | TaskOf<'find'>, stage: Stage, before: Cell[] = []) {
     super(stage);
-    this.answer = new Row(cells(task.answer, 'box'), stage.hue);
+    this.answer = new Row([...before, ...cells(task.answer, 'box')], stage.hue);
     this.rows = [this.answer];
     this.things = task.things.map((emoji) => new Thing(emoji));
   }
   /** Low screens have no height to spare, so there the box stands beside the things. */
-  protected box(area: Area) {
-    if (!lying.matches) { const tall = min(2.1, heightOf(area) * 0.26); this.answer!.place(middle(area), area.bottom, 3, tall); return tall * 1.2 + 0.1; }
-    this.answer!.place((area.right + view.w / 2) / 2, area.bottom + 0.1, 3, 2.2);
-    return 0;
+  protected override get beside() { return lying.matches; }
+  /** It returns what is left for the things. */
+  protected box(area: Area): Area {
+    const { beside } = this;
+    this.answer!.fill(beside ? { ...area, left: area.right, right: view.w / 2 - CLEAR } : area, beside ? 2.2 : min(2.1, heightOf(area) * 0.26));
+    return beside ? area : above(this.answer!, area);
   }
   place(area: Area) {
-    const field = { ...area, bottom: area.bottom + this.box(area) + 0.1 }, [w, h] = [widthOf(field), heightOf(field)];
+    const field = this.box(area), [w, h] = [widthOf(field), heightOf(field)];
     const { columns, rows, at } = places(this.things.length, w / h, this.seed), cell = min(w / columns, h / rows, 1.9), [x, y] = [cell * (w / columns / cell > 1.35 ? 1.35 : w / columns / cell), cell * (h / rows / cell > 1.2 ? 1.2 : h / rows / cell)];
-    // Not far above the box, even where the screen is high.
-    const top = field.bottom + rows * y + min(0.6, (h - rows * y) / 2);
+    // Not far above the box, even where the screen is high. Beside it a single row stands at its height.
+    const top = field.bottom + rows * y + (this.beside ? max(0, this.answer!.middles[0]![1] - field.bottom - (rows * y) / 2) : min(0.6, (h - rows * y) / 2));
     at.forEach(([c, r], i) => this.things[i]!.place(middle(field) + (c - columns / 2) * x, top - r * y, cell * LARGEST * 1.06));
   }
   protected right() { return inReadingOrder(this.things.filter((t) => t.emoji === this.task.wanted)); }
@@ -175,19 +186,15 @@ class Scattered extends Board {
 }
 class Find extends Scattered {
   private sample: Thing;
-  private frame = new Paper();
   constructor(task: TaskOf<'find'>, stage: Stage) {
-    super(task, stage);
-    this.papers = [this.frame];
+    // What to count stands beside its number, in the same frame.
+    super(task, stage, [{ ch: '0', as: 'frame' }]);
     this.sample = new Thing(task.wanted);
   }
   protected override box(area: Area) {
-    const beside = lying.matches, tall = min(2.1, heightOf(area) * (beside ? 0.36 : 0.26)), side = tall * 1.12, centre = beside ? (area.right + view.w / 2) / 2 : middle(area);
-    const x = centre - side * 0.58, y = area.bottom + 0.06 + side / 2;
-    this.frame.cut(x, y, [[sheet(side, side, side * 0.16), '#ffc21a', -0.3], [sheet(side * 0.86, side * 0.86, side * 0.1), '#ffffff', -0.24]]);
-    this.sample.place(x, y, side * 0.8, -0.1);
-    this.answer!.place(centre + side * 0.58, area.bottom, 3, tall);
-    return beside ? 0 : side + 0.1;
+    const field = super.box(area), row = this.answer!;
+    this.sample.place(...row.middles[0]!, row.size * 0.76);
+    return field;
   }
   override enter() { super.enter(); this.sample.show(0.05); }
   override leave() { this.sample.hide(); return super.leave(); }
@@ -273,7 +280,7 @@ export class Feed extends Board {
     const w = widthOf(area), h = heightOf(area), wide = w > h * 1.15;
     // Upright: the animal and its wish above, the tray below. Wide: the animal on the left.
     const body = wide ? min(h * 0.86, w * 0.4, 4.4) : min(h * 0.5, w * 0.5), trayWidth = wide ? min(w - body - 0.2, 6.4) : w, seat = min(trayWidth / 5.5, h * (wide ? 0.2 : 0.19)), left = wide ? middle(area) - (body + 0.2 + seat * 5.5) / 2 : area.left;
-    const tray = { x: wide ? left + body + 0.2 + seat * 2.75 : middle(area), y: area.bottom + 0.1 + seat * 1.25, w: seat * 5.5, h: seat * 2.5 };
+    const tray = { x: wide ? left + body + 0.2 + seat * 2.75 : middle(area), y: area.bottom + seat * 1.25, w: seat * 5.5, h: seat * 2.5 };
     this.tray.cut(tray.x, tray.y, [[sheet(tray.w, tray.h, seat * 0.3), '#ffffff', -0.35], [sheet(tray.w * 0.96, tray.h * 0.9, seat * 0.22), '#e9defb', -0.29]]);
     this.seats = numbers(0, 9).map((i) => [tray.x + (i % 5 - 2) * seat * 1.04, tray.y + (i < 5 ? 0.54 : -0.54) * seat, seat * 1.02]);
     this.food.forEach((f, i) => f.place(...this.seats[i]!));
@@ -281,7 +288,7 @@ export class Feed extends Board {
     this.animal.place(left + body / 2, floor + body / 2 - body * 0.06, body);
     const tall = min(wide ? h * 0.36 : body * 0.66, 2.1), x0 = left + body + 0.32, wideBubble = min(tall * 1.95, area.right - x0), x = wide ? tray.x : x0 + wideBubble / 2, y = wide ? min(area.top - tall / 2 - 0.1, tray.y + tray.h / 2 + 0.35 + tall / 2) : floor + body * 0.62, [hw, hh] = [wideBubble / 2, tall / 2];
     this.bubble.cut(x, y, [[sheet(wideBubble, tall, tall * 0.2), '#ffffff', -0.35], [polygon([[-hw + 0.02, hh * 0.3], [-hw - 0.36, -hh * 0.35], [-hw + 0.02, -hh * 0.3]]), '#ffffff', -0.35]]);
-    this.sign.place(x - wideBubble * 0.23, y - tall * 0.31, wideBubble * 0.4, tall * 0.6);
+    this.sign.fill({ left: x - wideBubble * 0.45, right: x - wideBubble * 0.01, top: y, bottom: y - tall * 0.35 }, tall * 0.6);
     this.wish.place(x + wideBubble * 0.22, y, min(tall * 0.72, wideBubble * 0.46), -0.1);
   }
   override enter() { super.enter(); this.animal.show(); this.wish.show(0.15); }

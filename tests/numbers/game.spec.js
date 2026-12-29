@@ -210,6 +210,11 @@ for (const [name, viewport] of Object.entries(PHONES)) test.describe(`on a phone
     await task(page); await skip(page, 2.5);
     const { left, right } = await page.evaluate(() => numbers.edges());
     expect(left).toBeGreaterThanOrEqual(-1); expect(right).toBeLessThanOrEqual(1);
+    // Every row is clear of the keys and stands in the middle, unless something stands beside it. Wagons are measured from their own middle.
+    if (mode !== 'train') for (const [left, , right, bottom] of await page.evaluate(() => numbers.rows())) {
+      expect(bottom).toBeLessThan((await page.locator('#keys button:visible').first().boundingBox()).y - 8);
+      if (mode !== 'feed' && !(viewport.width > viewport.height && ['count', 'find'].includes(mode))) expect(Math.abs(left + right - viewport.width)).toBeLessThan(4);
+    }
     await page.screenshot({ path: `screenshots/${name}-${mode}.png` });
   });
 });

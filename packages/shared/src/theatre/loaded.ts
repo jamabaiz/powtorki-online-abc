@@ -25,16 +25,18 @@ export class LoadedTrain {
     });
     addToStage(this.rail);
   }
-  /** Fits it into the width of the stage and the given height. */
+  /** Fits it into the width of the stage, with the same margin as the keys, and the given height. */
   place(height: number) {
     this.rail.position.set(0, GROUND + 0.04, -0.1);
-    this.train.place(0, GROUND + 0.12, Math.min((view.w * 0.97) / this.train.length, height, 2.1));
+    this.train.place(0, GROUND + 0.12, Math.min((view.w - 0.4) / this.train.length, height, 2.1));
     const { y, width, height: tall } = this.train.seat;
     this.rows.forEach((r, i) => {
       // C and Ć are equally large and stand on one line. A mark may look out of its wagon.
       const { above, below } = reachOf(this.texts[i]!), height = tall * (1 + above + below);
-      r.place(0, y, width, height, 0.24);
-      if (below) r.place(0, y - below * r.size, width, height, 0.24);
+      // Letters stand in front of the wall of their wagon, so away from the middle of the stage they would seem to lean out.
+      const x = -this.train.stop(i) * 0.25 / 14;
+      r.place(x, y, width, height, 0.24);
+      if (below) r.place(x, y - below * r.size, width, height, 0.24);
     });
   }
   arrive() { this.rows.forEach((r) => r.enter()); this.train.arrive(); }

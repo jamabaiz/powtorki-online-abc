@@ -11,6 +11,8 @@ window.numbers = {
   /** Things on the stage: where they are, how large, and which number they have. */
   things: () => b.board?.things.map(({ emoji, number, mesh: { position, scale } }) => ({ emoji, number, x: position.x, y: position.y, size: scale.x, at: at(position) })),
   food: () => b.board?.given.map((f) => at(f.mesh.position)),
+  /** What each row covers, in pixels. */
+  rows: () => b.board?.rows.map(({ bounds: { left, right, top, bottom } }) => [at({ x: left, y: top }), at({ x: right, y: bottom })].flat()),
   /** Where the outermost letters end on the screen, from -1 to 1. */
   edges: () => {
     const all = b.board!.rows.flatMap((r) => r.actors).map((a) => [a.root.getWorldPosition(new THREE.Vector3()).x, (letterWidth(a.ch) * a.size) / 2] as const);
