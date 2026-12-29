@@ -11,7 +11,14 @@ export interface Task {
   picture?: string;
   /** A word that the parent added. It comes more often than the others. */
   own?: boolean;
+  /** The letters in the wagons of a train. `text` has those at `gaps`, which the child puts back. */
+  wagons?: readonly string[];
+  gaps?: readonly number[];
 }
+
+export const WAGONS = 4;
+/** The name of the recording of a letter. */
+export const letterId = (language: Language, letter: string) => `${language}/letter/${letter.toLowerCase()}`;
 
 /** With fewer syllables than this from the chosen letters, all syllables stay in play. */
 export const MIN_SYLLABLES = 4;
@@ -20,6 +27,19 @@ export function syllablesInPlay(language: Language, choice: Choice): readonly st
   const { syllables } = PACKS[language], letters = lettersInPlay(language, choice);
   const fitting = syllables.filter((syllable) => [...syllable].every((ch) => letters.includes(ch)));
   return fitting.length >= MIN_SYLLABLES ? fitting : syllables;
+}
+
+/** Every train that carries a piece of the alphabet, with one empty wagon or two. Only letters in play are missing. */
+function trains(language: Language, choice: Choice): Task[] {
+  const { alphabet, letters } = PACKS[language], inPlay = lettersInPlay(language, choice);
+  // Letters with marks have their places in the alphabet only once the parent has chosen them.
+  const line = letters.filter((ch) => alphabet.includes(ch) || inPlay.includes(ch));
+  return line.slice(WAGONS - 1).flatMap((_, first) => {
+    const wagons = line.slice(first, first + WAGONS), can = wagons.flatMap((ch, i) => (inPlay.includes(ch) ? [i] : []));
+    return [...can.map((i) => [i]), ...can.flatMap((i) => can.filter((j) => j > i).map((j) => [i, j]))].map((gaps) => ({
+      id: `${language}/train/${wagons[0]!.toLowerCase()}-${gaps.map((i) => i + 1).join('-')}`, text: gaps.map((i) => wagons[i]).join(''), wagons, gaps,
+    }));
+  });
 }
 
 /** Every task of a mode, in a fixed order. */
@@ -32,6 +52,7 @@ export function tasks(mode: Mode, language: Language, choice: Choice = NO_CHOICE
     const own = choice.words.map((text) => ({ ...(words.find((word) => word.text === text) ?? { id: `${language}/own/${text.toLowerCase()}`, text }), own: true }));
     return [...words.filter((word) => !choice.words.includes(word.text)), ...own];
   }
-  const [kind, texts] = mode === 'syllables' ? ['syllable', syllablesInPlay(language, choice)] : ['letter', lettersInPlay(language, choice)];
-  return texts.map((text) => ({ id: `${language}/${kind}/${text.toLowerCase()}`, text }));
+  if (mode === 'train') return trains(language, choice);
+  if (mode === 'syllables') return syllablesInPlay(language, choice).map((text) => ({ id: `${language}/syllable/${text.toLowerCase()}`, text }));
+  return lettersInPlay(language, choice).map((text) => ({ id: letterId(language, text), text }));
 }

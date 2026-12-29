@@ -1,6 +1,6 @@
 import type { Language } from '@abc/shared/core/languages.ts';
 
-export type Mode = 'letters' | 'syllables' | 'words' | 'pictures' | 'balloons';
+export type Mode = 'letters' | 'syllables' | 'words' | 'pictures' | 'balloons' | 'train';
 
 /** What one learning language brings: its letters, the modes that suit it and its syllables. */
 export interface LanguagePack {
@@ -20,7 +20,7 @@ const polishSyllables = [...'BCDFGHJKLMNPRSTWZ']
 
 export const PACKS: Readonly<Record<Language, LanguagePack>> = {
   // Letters with diacritics come later, when the parent adds them, so the ready words and syllables are spelled without them.
-  pl: { alphabet: [...'ABCDEFGHIJKLMNOPRSTUWYZ'], letters: [...'AĄBCĆDEĘFGHIJKLŁMNŃOÓPRSŚTUWYZŹŻ'], modes: ['letters', 'syllables', 'words', 'pictures', 'balloons'], syllables: polishSyllables },
+  pl: { alphabet: [...'ABCDEFGHIJKLMNOPRSTUWYZ'], letters: [...'AĄBCĆDEĘFGHIJKLŁMNŃOÓPRSŚTUWYZŹŻ'], modes: ['letters', 'syllables', 'words', 'pictures', 'balloons', 'train'], syllables: polishSyllables },
   // English spelling does not split into regular syllables. Short words do that job.
-  en: { alphabet: [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'], letters: [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'], modes: ['letters', 'words', 'pictures', 'balloons'], syllables: [] },
+  en: { alphabet: [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'], letters: [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'], modes: ['letters', 'words', 'pictures', 'balloons', 'train'], syllables: [] },
 };

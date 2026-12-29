@@ -31,8 +31,6 @@ export type Task = Any & (
 export type TaskOf<M extends Mode> = Extract<Task, { mode: M }>;
 
 export const WAGONS = 4;
-/** After this many trains two wagons lose their numbers. */
-export const HARDER_AFTER = 10;
 /** So few things fit on a phone and stay large enough for a finger. */
 export const MOST_THINGS = 16;
 

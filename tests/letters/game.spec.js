@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { listen, spoken } from './listen.js';
 
-const MODES = { pl: ['letters', 'syllables', 'words', 'pictures', 'balloons'], en: ['letters', 'words', 'pictures', 'balloons'] };
+const MODES = { pl: ['letters', 'syllables', 'words', 'pictures', 'balloons', 'train'], en: ['letters', 'words', 'pictures', 'balloons', 'train'] };
 
 // These tests check the rules, not pixels. A small window keeps software rendering on CI quick.
 test.use({ viewport: { width: 640, height: 400 } });

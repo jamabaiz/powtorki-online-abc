@@ -1,11 +1,12 @@
 // How each mode looks: what stands on the stage, how it helps to count, and what happens after the answer.
 import * as THREE from 'three';
-import { EXIT_NAMES, GROUND, addToStage, createTrain, cut, lying, play, polygon, removeFromStage, sheet, view, type Exit } from '@abc/shared/theatre/index.ts';
+import { freeArea, heightOf, middle, widthOf, type Area } from '@abc/shared/page/area.ts';
+import { EXIT_NAMES, LoadedTrain, Row, cells, cut, lying, play, polygon, sheet, view, type Exit } from '@abc/shared/theatre/index.ts';
 import { deck } from '@abc/shared/core/deck.ts';
 import { numbers } from '../core/numbers.ts';
 import { LARGEST, gridFor, places } from '../core/places.ts';
 import { WAGONS, type Task, type TaskOf } from '../core/tasks.ts';
-import { Paper, Row, Thing, cells, freeArea, heightOf, inRows, middle, widthOf, type Area } from './parts.ts';
+import { Paper, Thing, inRows } from './parts.ts';
 
 const { min, max, ceil } = Math;
 const exits = deck(EXIT_NAMES);
@@ -282,31 +283,17 @@ export class Feed extends Board {
   override remove() { super.remove(); this.own.forEach((t) => t.remove()); }
 }
 class Trains extends Board {
-  private train;
-  private rail = cut(polygon([[-21, 0], [21, 0], [21, 0.09], [-21, 0.09]]), '#5b4a7d', 0.03);
-  /** For each letter of the answer: its row and its place there. */
-  private route: [Row, number][] = [];
+  private train: LoadedTrain;
   constructor(private task: TaskOf<'train'>, stage: Stage) {
     super(stage);
-    this.train = createTrain(WAGONS, stage.hue);
-    this.rows = numbers(0, WAGONS - 1).map((i) => {
-      const gap = task.gaps.includes(i), text = String(task.first + i), row = new Row(cells(text, gap ? 'box' : 'given'), stage.hue + i + 3, (o) => this.train.board(i, o));
-      if (gap) [...text].forEach((_, at) => this.route.push([row, at]));
-      return row;
-    });
-    addToStage(this.rail);
+    this.train = new LoadedTrain(numbers(task.first, task.first + WAGONS - 1).map(String), task.gaps, stage.hue);
+    this.rows = this.train.rows;
   }
-  place(area: Area) {
-    const full = view.w * 0.97, size = min(full / this.train.length, heightOf(area) * 0.42, 2.1);
-    this.rail.position.set(0, GROUND + 0.04, -0.1);
-    this.train.place(0, GROUND + 0.12, size);
-    const { y, width, height } = this.train.seat;
-    this.rows.forEach((r) => r.place(0, y, width, height, 0.24));
-  }
-  override enter() { this.rows.forEach((r) => r.enter()); this.train.arrive(); }
-  override await(position: number) { this.rows.forEach((r) => { const next = this.route[position]; r.await(next?.[0] === r ? next[1] : -1); }); }
-  override hit(position: number) { const [row, at] = this.route[position]!; row.hit(at); }
-  override miss(position: number) { const [row, at] = this.route[position]!; row.miss(at); }
+  place(area: Area) { this.train.place(heightOf(area) * 0.42); }
+  override enter() { this.train.arrive(); }
+  override await(position: number) { this.train.await(position); }
+  override hit(position: number) { this.train.hit(position); }
+  override miss(position: number) { this.train.miss(position); }
   /** The wagons call one after another, so the order can be heard. */
   override help() { this.rows.forEach((_, i) => this.stage.later(i * 0.4, () => { if (this.over) return; this.train.hop(i); play.count(i + 1); })); }
   override reward() {
@@ -316,9 +303,9 @@ class Trains extends Board {
     for (const gap of this.task.gaps) { const n = this.task.first + gap, from = end; this.stage.later(from, () => { this.train.hop(gap); this.stage.say(n); }); end = from + max(0.3, this.stage.length(n) + 0.1); }
     return max(1, end + 0.1);
   }
-  override leave() { this.train.depart(); return this.train.clears; }
-  override update(dt: number) { super.update(dt); this.train.update(dt); }
-  override remove() { super.remove(); this.train.remove(); removeFromStage(this.rail); }
+  override leave() { return this.train.depart(); }
+  override update(dt: number) { this.train.update(dt); }
+  override remove() { this.train.remove(); }
 }
 class Ten extends Board {
   private frame = new Paper();

@@ -1,5 +1,6 @@
 import { deck, type Random } from '@abc/shared/core/deck.ts';
 import { letterOf, matches } from '@abc/shared/core/input.ts';
+import { createLevel } from '@abc/shared/core/level.ts';
 import type { Language } from '@abc/shared/core/languages.ts';
 import { NO_CHOICE, type Choice } from './choices.ts';
 import type { Mode } from './languages.ts';
@@ -39,14 +40,20 @@ export function createSession(mode: Mode, language: Language, random?: Random, c
   const all = tasks(mode, language, choice), own = all.filter((task) => task.own);
   const drawAny = deck(own.length ? all.filter((task) => !task.own) : all, random), drawOwn = own.length ? deck(own, random) : drawAny;
   let drawn = 0;
-  const draw = () => (drawn++ % OWN_WORD_EVERY ? drawAny : drawOwn)();
+  // Trains start with one empty wagon. A child who manages gets two.
+  const level = createLevel(), easy = all.filter((task) => task.gaps?.length === 1), harder = all.filter((task) => task.gaps?.length === 2);
+  const drawEasy = easy.length ? deck(easy, random) : drawAny, drawHarder = harder.length ? deck(harder, random) : drawEasy;
+  const draw = () => (mode === 'train' ? (level.hard ? drawHarder : drawEasy) : drawn++ % OWN_WORD_EVERY ? drawAny : drawOwn)();
   const balloons = mode === 'balloons';
   const current: Task[] = [];
   /** Balloons that were popped and not replaced yet. */
   const popped = new Set<number>();
   let position = 0, solved = 0, misses = 0, quiet = 0;
+  /** The current task has had help. */
+  let helped = false;
 
   const active = () => (balloons ? !!current.length && popped.size < current.length : position < current[0]!.text.length);
+  const helping = () => active() && (quiet >= HINT.afterSeconds || misses >= HINT.afterMisses);
   const calmDown = () => { misses = 0; quiet = 0; };
   const drawBalloon = () => {
     let task = draw();
@@ -55,7 +62,7 @@ export function createSession(mode: Mode, language: Language, random?: Random, c
   };
   const hit = (index: number, finished?: Task): Result => {
     calmDown();
-    if (finished) solved++;
+    if (finished) { solved++; if (mode === 'train') level.finish(helped); }
     return { type: 'hit', index, finished };
   };
 
@@ -70,7 +77,7 @@ export function createSession(mode: Mode, language: Language, random?: Random, c
       if (!active()) return null;
       return balloons ? current.find((_, i) => !popped.has(i))!.text : current[0]!.text[position]!;
     },
-    get hint() { return active() && (quiet >= HINT.afterSeconds || misses >= HINT.afterMisses); },
+    get hint() { return helping(); },
     press(key) {
       const typed = letterOf(key);
       if (!typed || !active()) return { type: 'ignored' };
@@ -80,6 +87,7 @@ export function createSession(mode: Mode, language: Language, random?: Random, c
         const exact = find((text) => text === typed), index = exact >= 0 ? exact : find((text) => matches(text, typed));
         if (index >= 0) { popped.add(index); return hit(index, current[index]); }
       } else if (matches(current[0]!.text[position]!, typed)) {
+        helped ||= helping();
         position++;
         return hit(position - 1, active() ? undefined : current[0]);
       }
@@ -94,6 +102,7 @@ export function createSession(mode: Mode, language: Language, random?: Random, c
       current[index] = task;
       popped.delete(index);
       if (!balloons) position = 0;
+      helped = false;
       calmDown();
       return task;
     },
