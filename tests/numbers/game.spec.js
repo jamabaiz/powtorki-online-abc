@@ -52,7 +52,7 @@ test('the menu shows both games and opens with the last one', async ({ page }) =
   await page.goto('/?review');
   await expect(page.locator('#tickets button')).toHaveCount(9);
   await page.locator('#tabs [data-game=letters]').click();
-  await expect(page.locator('#tickets button')).toHaveCount(5);
+  await expect(page.locator('#tickets button')).toHaveCount(6);
   await page.locator('#tickets [data-mode=words]').click();
   await page.goBack();
   await page.locator('#tabs [data-game=numbers]').click();
