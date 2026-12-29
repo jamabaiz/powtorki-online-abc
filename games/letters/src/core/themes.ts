@@ -7,8 +7,5 @@ export const FIRST_THEME: Theme = 'pastoral';
 export const unlockedThemes = (pictures: readonly { theme?: Theme }[], finished: number): Theme[] =>
   [...new Set([FIRST_THEME, ...pictures.slice(0, finished).flatMap((p) => p.theme ?? [])])];
 
-/** The unlocked theme after `current`, going round in the order of THEMES. */
-export function nextTheme(unlocked: readonly Theme[], current: Theme): Theme {
-  const from = THEMES.indexOf(current);
-  return [...THEMES.slice(from + 1), ...THEMES.slice(0, from)].find((t) => unlocked.includes(t)) ?? current;
-}
+/** Balloons go through all themes in turn. */
+export const nextTheme = (theme: Theme): Theme => THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]!;

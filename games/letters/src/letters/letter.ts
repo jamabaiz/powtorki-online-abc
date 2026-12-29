@@ -54,8 +54,8 @@ export function layerGeometry(ch: string, layer: Layer, font = FREDOKA): THREE.B
   return geometry;
 }
 
-/** What a letter is made of. The game teaches with enamel, balloons use them all. */
-interface Material { body: THREE.MeshPhysicalMaterialParameters; shade?: number; glow?: number; pattern?: 1 | 2; rim?: (light: string) => THREE.Material }
+/** What a letter is made of. The game teaches with enamel, each balloon theme has its own. */
+interface Material { body: THREE.MeshPhysicalMaterialParameters; shade?: number; glow?: number; rim?: (light: string) => THREE.Material }
 const gloss = { roughness: 0.38, clearcoat: 0.5, clearcoatRoughness: 0.25 };
 const FINISHES = {
   enamel: { body: gloss },
@@ -63,32 +63,25 @@ const FINISHES = {
   neon: { body: { ...gloss, clearcoat: 1 }, shade: 0.5, glow: 0.25, rim: (light) => new THREE.MeshBasicMaterial({ color: light }) },
   metal: { body: { metalness: 0.8, roughness: 0.2, envMapIntensity: 2.2 }, glow: 0.18 },
   jelly: { body: { roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true, opacity: 0.8 }, glow: 0.22 },
-  stripes: { body: gloss, pattern: 1 },
-  dots: { body: gloss, pattern: 2 },
 } satisfies Record<string, Material>;
 export type Finish = keyof typeof FINISHES;
-export const FINISH_NAMES = Object.keys(FINISHES) as Finish[];
 /** The font and the material of a letter. */
 export interface Dress { font?: Font; finish?: Finish }
 
 const navy = new THREE.MeshStandardMaterial({ color: '#2b1a5a', roughness: 0.6 });
 const white = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.6 });
 
-function bodyMaterial([light, dark]: [string, string], { body, shade = 1, glow = 0, pattern }: Material) {
+function bodyMaterial([light, dark]: [string, string], { body, shade = 1, glow = 0 }: Material) {
   const m = new THREE.MeshPhysicalMaterial(body);
-  // The gradient and the patterns live in the shader so all colours share one geometry.
+  // The gradient lives in the shader so all colours share one geometry.
   m.onBeforeCompile = (s) => {
     s.uniforms.uLight = { value: new THREE.Color(light).multiplyScalar(shade) };
     s.uniforms.uDark = { value: new THREE.Color(dark).multiplyScalar(shade) };
     s.uniforms.uGlow = { value: glow };
-    s.uniforms.uPattern = { value: pattern ?? 0 };
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vAt;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position.xy;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vAt;\nuniform vec3 uLight, uDark;\nuniform float uGlow, uPattern;')
-      .replace('#include <color_fragment>', `diffuseColor.rgb = mix(uDark, uLight, smoothstep(-0.5, 0.5, vAt.y));
-        float stripe = smoothstep(-0.12, 0.12, sin((vAt.x + vAt.y) * 26.0));
-        float dot_ = 1.0 - smoothstep(0.24, 0.29, length(fract(vAt * 6.5) - 0.5));
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), 0.8 * (uPattern == 1.0 ? stripe : uPattern == 2.0 ? dot_ : 0.0));`)
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vH;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvH = position.y;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vH;\nuniform vec3 uLight, uDark;\nuniform float uGlow;')
+      .replace('#include <color_fragment>', 'diffuseColor.rgb = mix(uDark, uLight, smoothstep(-0.5, 0.5, vH));')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * uGlow;');
   };
   return m;

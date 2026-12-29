@@ -170,8 +170,6 @@ test('finished pictures unlock their themes and the first theme is always there'
   assert.deepEqual(unlockedThemes(pictures, 1), ['pastoral', 'disco']);
   assert.deepEqual(unlockedThemes(pictures, 3), ['pastoral', 'disco']);
 });
-test('balloons go round the unlocked themes', () => {
-  assert.equal(nextTheme(['pastoral'], 'pastoral'), 'pastoral');
-  assert.equal(nextTheme(['pastoral', 'space'], 'pastoral'), 'space');
-  assert.equal(nextTheme(['pastoral', 'space'], 'space'), 'pastoral');
+test('balloons go through all themes and start again', () => {
+  assert.deepEqual(['pastoral', 'disco', 'space', 'underwater'].map(nextTheme), ['disco', 'space', 'underwater', 'pastoral']);
 });

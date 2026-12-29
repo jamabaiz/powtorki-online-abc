@@ -1,6 +1,9 @@
 // What each theme adds to the paper scene and how things move in it. A new theme is one more entry in LOOKS.
 import * as THREE from 'three';
 import type { Theme } from '../core/themes.ts';
+import type { FontName } from '../letters/fonts.ts';
+import type { Finish } from '../letters/letter';
+import type { Exit } from './exits.ts';
 import { view } from './engine.ts';
 import { rand } from './motion.ts';
 import { cut, disc, edgeGeometry, fishMesh, polygon, rocketMesh, spot, weedMesh } from './paper.ts';
@@ -97,14 +100,15 @@ interface Look {
   decorate: (add: Add, scene: Scene, sunX: number, drifting: THREE.Object3D[]) => Lights;
   /** How scraps fly and which colours join those of the letter. */
   scraps: { gravity: number; colors: string[] };
-  /** How letters float in the balloon mode: the pace, how far they sway and what carries them. */
-  float: { pace: number; sway: number; bubble?: boolean };
+  /** The balloon mode: the font, the material and the exit of its letters, how fast and how far they sway, and what carries them. */
+  balloons: { font: FontName; finish: Finish; exit: Exit; pace: number; sway: number; bubble?: boolean };
   /** The move of the awaited letter: how long it stands still, how often it moves and how, `t` seconds after it began. */
   idle: { still: number; every: number; move: (t: number) => { y?: number; sq?: number; lean?: number } };
 }
 export const LOOKS: Record<Theme, Look> = {
   pastoral: {
-    decorate: () => [], scraps: { gravity: 6.5, colors: [] }, float: { pace: 1, sway: 1 },
+    decorate: () => [], scraps: { gravity: 6.5, colors: [] },
+    balloons: { font: 'fredoka', finish: 'enamel', exit: 'puzzle', pace: 1, sway: 1 },
     /** One small hop. */
     idle: { still: 1.8, every: 2.6, move: (t) => {
       if (t < 0.14) return { sq: sin((t / 0.14) * PI) * 0.09 };
@@ -113,17 +117,20 @@ export const LOOKS: Record<Theme, Look> = {
     } },
   },
   disco: {
-    decorate: disco, scraps: { gravity: 6.5, colors: NEON }, float: { pace: 1.6, sway: 1.2 },
+    decorate: disco, scraps: { gravity: 6.5, colors: NEON },
+    balloons: { font: 'block', finish: 'neon', exit: 'confetti', pace: 1.6, sway: 1.2 },
     /** Two steps to the side and back. */
     idle: { still: 1.4, every: 2.6, move: (t) => { const k = (t / 1.2) * PI * 2; return { lean: -sin(k) * 0.1, y: Math.abs(sin(k)) * 0.05 }; } },
   },
   space: {
-    decorate: space, scraps: { gravity: 1.3, colors: ['#ffe9a8', '#ffffff'] }, float: { pace: 0.5, sway: 1.9 },
+    decorate: space, scraps: { gravity: 1.3, colors: ['#ffe9a8', '#ffffff'] },
+    balloons: { font: 'slab', finish: 'metal', exit: 'flip', pace: 0.5, sway: 1.9 },
     /** Floats up as if it weighed nothing and comes down slowly. */
     idle: { still: 1.2, every: 4, move: (t) => { const k = t / 2.8; return { y: pow(sin(k * PI), 2) * 0.16, lean: sin(k * PI * 2) * 0.07 }; } },
   },
   underwater: {
-    decorate: underwater, scraps: { gravity: -1.6, colors: ['#d8f6ff', '#ffffff'] }, float: { pace: 0.8, sway: 1.4, bubble: true },
+    decorate: underwater, scraps: { gravity: -1.6, colors: ['#d8f6ff', '#ffffff'] },
+    balloons: { font: 'plump', finish: 'jelly', exit: 'leap', pace: 0.8, sway: 1.4, bubble: true },
     /** Sways like seaweed. */
     idle: { still: 1, every: 4, move: (t) => { const k = t / 3; return { lean: sin(k * PI * 4) * 0.08 * sin(k * PI), sq: -sin(k * PI * 2) * 0.02 }; } },
   },
