@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { deck } from '../core/deck.ts';
 import { PACKS, type Language as Lang, type Mode } from '../core/languages.ts';
 import { tasks, type Task } from '../core/tasks.ts';
-import { letterWidth } from '../letters/letter';
+import { FINISH_NAMES, FREDOKA, letterWidth } from '../letters/letter';
+import { balloonFonts } from '../letters/fonts.ts';
 import { Actor, CLEARS, EXITS, EXIT_NAMES, GROUND, SCENES, addToStage, after, burst, celebrate, colorsOf, cut, ease, frame, look, paperBalloon, paperBubble, pieces, play, polygon, removeFromStage, sceneSvg, screenX, showScene, sound, stageInfo, start, sticker, tween, view, whenResized, type Exit } from '../theatre/index.ts';
 import { chooseTheme, themeFrom, themeOf, nextFreeTheme, dropTile, forget, openAlbum, openDialog, present, save, showGoal, stow } from './album';
 import { TASKS_PER_CELEBRATION, type Album, type Step } from '../core/album.ts';
@@ -41,7 +42,7 @@ const touch = matchMedia('(pointer: coarse)').matches;
 
 // ---------- layout ----------
 function layout(text: string, picture: boolean) {
-  const widths = [...text].map(letterWidth), gap = 0.24;
+  const widths = [...text].map((ch) => letterWidth(ch)), gap = 0.24;
   const total = widths.reduce((a, b) => a + b, 0) + gap * (text.length - 1);
   const size = Math.min(text.length === 1 ? 4.1 : picture ? 2.3 : 3.6, (view.w * 0.88) / (total + 0.1));
   let x = (-total * size) / 2;
@@ -91,7 +92,7 @@ function play_(m: Mode) {
   draw = deck(tasks(m, lang));
   sound.theme = themeOf(m);
   showScene(m, themeOf(m));
-  if (m === 'balloons') { for (let i = 0; i < 5; i++) floatUp(i, 0.7 + i * 0.18); keyboard(); } else later(0.75, next);
+  if (m === 'balloons') { fetchFonts(); for (let i = 0; i < 5; i++) floatUp(i, 0.7 + i * 0.18); keyboard(); } else later(0.75, next);
 }
 function next() {
   const task = draw(), hidden = mode === 'pictures', single = task.text.length === 1;
@@ -164,15 +165,23 @@ let lastExit: Exit | undefined;
 function leave(a: Actor, exit: Exit) { lastExit = exit; a.mood = 'away'; finishing = finishing.filter((b) => b !== a); EXITS[exit](a); }
 
 // ---------- balloons ----------
+/** Freestyle: every balloon brings another font and another material. */
+let drawFont = () => FREDOKA;
+const drawFinish = deck(FINISH_NAMES);
+let fetching: Promise<void> | undefined;
+/** Until the fonts arrive, or without a connection, balloons carry the usual letters. */
+const fetchFonts = () => { fetching ??= balloonFonts().then((fonts) => { drawFont = deck(fonts); }, () => { fetching = undefined; }); };
 function floatUp(slot: number, wait: number) {
   later(wait, () => {
     let ch = draw().text;
     while (floating.some((f) => f.actor.ch === ch)) ch = draw().text;
-    const size = Math.min(1.35, view.w / 5 / 1.9), actor = new Actor(ch, hue++);
+    const size = Math.min(1.35, view.w / 5 / 1.9), dress = { font: drawFont(), finish: drawFinish() }, actor = new Actor(ch, hue++, true, dress);
+    // A wide letter is made smaller, so it stays inside its balloon.
+    const letterSize = size * Math.min(1, 1.1 / letterWidth(ch, dress.font));
     const balloon = look().float.bubble ? paperBubble(size * 1.05) : paperBalloon(colorsOf(hue + 2)[0], size * 0.92);
-    balloon.position.set(0, size * 0.55, -0.3);
+    balloon.position.set(0, letterSize * 0.55, -0.3);
     actor.root.add(balloon);
-    actor.place(0, -7, size);
+    actor.place(0, -7, letterSize);
     actor.root.visible = true;
     actor.mood = 'resting';
     floating.push({ actor, balloon, slot, phase: Math.random() * 6, age: 0 });
@@ -308,7 +317,7 @@ start((dt) => {
 /** Hooks for tests and screenshots. */
 declare global { interface Window { prototype: unknown } }
 const edge = (a: Actor, side: number) => screenX(a.home.x + (side * letterWidth(a.ch) * a.size) / 2);
-window.prototype = { stage: stageInfo, lastExit: () => lastExit,
+window.prototype = { stage: stageInfo, dresses: () => floating.map(({ actor: { dress } }) => `${dress.font?.name} ${dress.finish}`), lastExit: () => lastExit,
   /** From where to where each solid of each piece reaches, back to front. */
   cuts: (ch: string) => pieces(ch).map((p) => p.parts.filter((s) => s.geometry.attributes.position!.count).map(({ geometry }) => { geometry.computeBoundingBox(); return [geometry.boundingBox!.min.z, geometry.boundingBox!.max.z]; })),
   solved: () => solved,  edges: () => round && { left: edge(round.actors[0]!, -1), right: edge(round.actors.at(-1)!, 1) }, type, demos, play: play_, menu, setLang: (l: Lang) => { lang = l; menu(); }, wanted: () => round?.actors[round.at]?.ch ?? floating[0]?.actor.ch };

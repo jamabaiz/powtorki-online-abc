@@ -1,8 +1,7 @@
 // The five ways a letter leaves the stage.
 import * as THREE from 'three';
 import ClipperLib from 'clipper-lib';
-import { LAYERS, letterWidth, makeLetter } from '../letters/letter';
-import data from '../letters/outlines.json';
+import { FREDOKA, LAYERS, letterWidth, makeLetter } from '../letters/letter';
 import { colorsOf, type Actor } from './actor.ts';
 import { scene } from './engine.ts';
 import { after, ease, rand, tween } from './motion.ts';
@@ -13,14 +12,14 @@ import { burst } from './scraps.ts';
 const { sin, PI, min, max } = Math;
 const { Clipper, ClipType, PolyType, PolyFillType, PolyTree, JS } = ClipperLib;
 type Ring = number[][];
-const outlines = data as unknown as Record<string, Record<keyof typeof LAYERS, Ring[][]>>;
 const toPath = (r: Ring) => r.map(([x, y]) => ({ X: Math.round(x! * 1e5), Y: Math.round(y! * 1e5) }));
 /** Splits a letter into puzzle-like pieces that keep the outline and the colour. */
 const pieceCache = new Map<string, { center: THREE.Vector2; parts: { layer: keyof typeof LAYERS; geometry: THREE.BufferGeometry }[] }[]>();
-export function pieces(ch: string) {
-  let result = pieceCache.get(ch);
+export function pieces(ch: string, font = FREDOKA) {
+  const key = `${font.name}:${ch}`;
+  let result = pieceCache.get(key);
   if (result) return result;
-  const w = letterWidth(ch) / 2;
+  const w = letterWidth(ch, font) / 2;
   const seeds = [[-w * 0.6, 0.34], [w * 0.55, 0.3], [-w * 0.45, -0.02], [w * 0.6, -0.08], [-w * 0.55, -0.36], [w * 0.4, -0.38]];
   result = seeds.map(([sx, sy], i) => {
     // A Voronoi cell: the box clipped by the bisector with every other seed.
@@ -40,7 +39,7 @@ export function pieces(ch: string) {
     let filled = -Infinity;
     const parts = (Object.keys(LAYERS) as (keyof typeof LAYERS)[]).map((layer) => {
       const c = new Clipper();
-      for (const poly of outlines[ch]![layer]) c.AddPaths(poly.map(toPath), PolyType.ptSubject, true);
+      for (const poly of font.letters[ch]![layer]) c.AddPaths(poly.map(toPath), PolyType.ptSubject, true);
       c.AddPath(toPath(cell), PolyType.ptClip, true);
       const tree = new PolyTree();
       c.Execute(ClipType.ctIntersection, tree, PolyFillType.pftNonZero, PolyFillType.pftNonZero);
@@ -57,7 +56,7 @@ export function pieces(ch: string) {
     });
     return { center: new THREE.Vector2(sx, sy), parts };
   });
-  pieceCache.set(ch, result);
+  pieceCache.set(key, result);
   return result;
 }
 
@@ -76,10 +75,10 @@ export const EXITS = {
   },
   /** Comes apart into six large pieces that drop behind the strip. */
   puzzle(a: Actor) {
-    const materials = Object.fromEntries((Object.keys(LAYERS) as (keyof typeof LAYERS)[]).map((l, i) => [l, (makeLetter(a.ch, a.color).children[i] as THREE.Mesh).material]));
+    const materials = Object.fromEntries((Object.keys(LAYERS) as (keyof typeof LAYERS)[]).map((l, i) => [l, (makeLetter(a.ch, a.color, a.dress).children[i] as THREE.Mesh).material]));
     const center = a.center();
     a.remove();
-    for (const p of pieces(a.ch)) {
+    for (const p of pieces(a.ch, a.dress.font)) {
       const g = new THREE.Group();
       for (const { layer, geometry } of p.parts) { const m = new THREE.Mesh(geometry, materials[layer] as THREE.Material); m.position.set(-p.center.x, -p.center.y, 0); g.add(m); }
       g.scale.setScalar(a.size);
