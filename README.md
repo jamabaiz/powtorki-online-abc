@@ -8,8 +8,10 @@ Planned work is in the [issues](https://github.com/jamabaiz/powtorki-online-abc/
 
 | Path | What it holds |
 |---|---|
-| `games/letters` | The first game (TypeScript, Three.js, Vite). `src/core` holds the rules, `src/theatre` the stage, `src/game` the page. The build also has a 3D letter gallery |
-| `tests/letters` | Its browser tests (Playwright), kept as a separate project |
+| `site` | The website: one page and one menu for all games, and a 3D letter gallery. Its build is what goes to the hosting |
+| `games/letters` | The first game (TypeScript, Three.js). `src/core` holds the rules, `src/game` what happens on the stage, `src/voice` the recordings |
+| `packages/shared` | What all games use: `src/letters` the shapes of letters and digits, `src/theatre` the stage, `src/pictures` the pictures, `src/core` the deck, albums and themes, `src/page` the keys, the goal and what the browser remembers |
+| `tests/letters` | Browser tests (Playwright), kept as a separate project |
 
 ## Run
 
@@ -17,7 +19,7 @@ Planned work is in the [issues](https://github.com/jamabaiz/powtorki-online-abc/
     npm run dev
 
 This opens the game. Add `?review` to the address for a panel that replays each motion. At `/gallery.html` a key enlarges its letter, and Esc shows all letters again.
-`npm run outlines -w @abc/letters` rebuilds the letter shapes from the Fredoka font. `npm run pictures -w @abc/letters` copies the pictures again, after a new emoji was added or another set chosen.
+`npm run outlines -w @abc/shared` rebuilds the shapes of letters and digits from the Fredoka font. `npm run pictures -w @abc/shared` copies the pictures again, after a new emoji was added or another set chosen.
 `games/letters/tools/audio/speak.py` records new or changed letters, syllables and words. It needs Python and a speech model, and the file says how to set them up. Listen to every new recording before you commit it.
 
 ## Test
@@ -29,7 +31,7 @@ Set `CHROMIUM=/path/to/chrome` to use a browser you already have.
 
 ## Put it on a website
 
-`npm run build` writes the game to `games/letters/dist`. These are plain files: upload them to any folder of ordinary hosting. They need a web address and do not start from a double-click.
+`npm run build` writes the website to `site/dist`. These are plain files: upload them to any folder of ordinary hosting. They need a web address and do not start from a double-click.
 
 Tests run in pull requests. Every merge to `main` that changes a game becomes a [release](https://github.com/jamabaiz/powtorki-online-abc/releases) with these files in one package. The newest one is always at the same address:
 
@@ -39,7 +41,7 @@ Unpack all of it, with the `assets` folder, into the folder of the website.
 
 ## Adding a game
 
-Create `games/<name>` and, for its tests, `tests/<name>`. When a second game needs code from the first one, move that code to `packages/<name>` and import it from both. Add its package to `.github/workflows/release.yml`: one release holds the packages of all games.
+Create `games/<name>` and, for its tests, `tests/<name>`. The game exports one object of the type `Game` from `packages/shared/src/page/game.ts`: its tickets for the menu, how it starts and stops, and what a key does. Add it to `site/src/games.ts`. Code that a second game needs moves from the first one to `packages/shared`.
 
 ## How the games are made
 
@@ -81,6 +83,6 @@ Everything in the repository is in English: files, code, branches, commits, issu
 
 ## Licences
 
-Code: [MIT](LICENSE). The letter shapes in `games/letters/src/letters/outlines.json` come from the Fredoka font and are under the [SIL OFL 1.1](games/letters/src/letters/OFL.txt). The extra shapes for balloons come from three more fonts under [the same licence](games/letters/src/letters/shapes/OFL.txt). The pictures come from [Noto Emoji](https://github.com/googlefonts/noto-emoji) by Google, under [Apache 2.0](games/letters/src/pictures/LICENSE.txt).
+Code: [MIT](LICENSE). The shapes of letters and digits in `packages/shared/src/letters/outlines.json` come from the Fredoka font and are under the [SIL OFL 1.1](packages/shared/src/letters/OFL.txt). The extra shapes for balloons come from three more fonts under [the same licence](packages/shared/src/letters/shapes/OFL.txt). The pictures come from [Noto Emoji](https://github.com/googlefonts/noto-emoji) by Google, under [Apache 2.0](packages/shared/src/pictures/LICENSE.txt).
 
 The recordings in `games/letters/src/voice` are synthetic speech made with [Wilga 1.5](https://huggingface.co/lion-ai/wilga-1.5) by lion-ai. They are under [CC BY-NC 4.0](games/letters/src/voice/LICENSE.txt), so they may not be used commercially.

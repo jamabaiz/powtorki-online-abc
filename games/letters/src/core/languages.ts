@@ -1,5 +1,4 @@
-export type Language = 'pl' | 'en';
-export const LANGUAGES: readonly Language[] = ['pl', 'en'];
+import type { Language } from '@abc/shared/core/languages.ts';
 
 export type Mode = 'letters' | 'syllables' | 'words' | 'pictures' | 'balloons';
 

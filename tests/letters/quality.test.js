@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createQuality } from '../../games/letters/src/theatre/quality.ts';
+import { createQuality } from '@abc/shared/theatre/quality.ts';
 
 /** Runs a pretend computer whose frame time depends on the settings. */
 const run = (pixelRatio, cost, frames = 1200) => {

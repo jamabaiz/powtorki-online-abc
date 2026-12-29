@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { voiceFile } from '../../games/letters/src/core/voice.ts';
+import { voiceFile } from '@abc/shared/core/voice.ts';
 import { clips } from '../../games/letters/tools/audio/clips.mjs';
 
 const folder = new URL('../../games/letters/src/voice/', import.meta.url);

@@ -13,7 +13,7 @@ test('the built game works in a subfolder of an ordinary website', async ({ page
     try {
       if (!path.startsWith(FOLDER)) throw new Error('outside the folder');
       const file = path.slice(FOLDER.length) || 'index.html';
-      const body = await readFile(new URL(`../../games/letters/dist/${file}`, import.meta.url));
+      const body = await readFile(new URL(`../../site/dist/${file}`, import.meta.url));
       response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(body);
     } catch { missing.push(path); response.writeHead(404).end(); }
   });

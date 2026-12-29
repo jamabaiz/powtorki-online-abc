@@ -1,0 +1,30 @@
+import type { Theme } from '../core/themes.ts';
+import type { SceneName } from '../theatre/index.ts';
+import type { Albums } from './albums.ts';
+
+/** The way into a mode, drawn as a paper ticket. `art` is HTML. */
+export interface Ticket { mode: string; scene: SceneName; art: string; label: string }
+
+/** What the website needs from a game. The page, the stage and the sounds are the same for all games, and one game uses them at a time. */
+export interface Game {
+  /** Its name in the history of the browser and in what is saved. */
+  name: string;
+  /** What stands on the stage behind the menu, and where. */
+  title: string;
+  scene: SceneName;
+  tickets(): Ticket[];
+  /** The mode in play, or null. */
+  readonly mode: string | null;
+  start(mode: string): void;
+  /** Clears the stage. */
+  stop(): void;
+  /** A key of the real keyboard, by its name in the browser. */
+  press(key: string): void;
+  /** The letters that a key on the screen may type now. */
+  targets(): string[];
+  update(dt: number): void;
+  albums: Albums;
+  useTheme(theme: Theme): void;
+  /** The page for the parent. */
+  parent: { element: HTMLElement; open(): void };
+}

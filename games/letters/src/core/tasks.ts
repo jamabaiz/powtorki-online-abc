@@ -1,6 +1,7 @@
+import type { Language } from '@abc/shared/core/languages.ts';
 import { NO_CHOICE, lettersInPlay, type Choice } from './choices.ts';
 import { CONCEPTS } from './concepts.ts';
-import { PACKS, type Language, type Mode } from './languages.ts';
+import { PACKS, type Mode } from './languages.ts';
 
 export interface Task {
   /** Stable name, also used to find the recording later: `en/word/cat`. */

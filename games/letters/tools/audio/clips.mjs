@@ -1,9 +1,10 @@
 // Every recording the game needs, from the same data as the game: { id, file, language, kind, text, say }.
 // `say` is what a voice reads. A letter is given as its name is spoken, because models read a lone letter badly.
 // Sounds between slashes are read as they are: a final ę in a word would lose its nasal sound.
-import { PACKS, LANGUAGES } from '../../src/core/languages.ts';
+import { LANGUAGES } from '@abc/shared/core/languages.ts';
+import { voiceFile } from '@abc/shared/core/voice.ts';
+import { PACKS } from '../../src/core/languages.ts';
 import { tasks } from '../../src/core/tasks.ts';
-import { voiceFile } from '../../src/core/voice.ts';
 
 const names = (text) => Object.fromEntries(text.trim().split(/\s*,\s*/).map((pair) => pair.split('=')));
 const LETTER_NAMES = {

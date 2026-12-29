@@ -2,10 +2,10 @@
   "name": "powtorki-online-abc",
   "private": true,
   "type": "module",
-  "workspaces": ["games/*", "tests/*"],
+  "workspaces": ["packages/*", "games/*", "site", "tests/*"],
   "scripts": {
-    "dev": "npm run dev -w @abc/letters",
-    "build": "npm run build -w @abc/letters",
-    "test": "npm run build && npm test -w @abc/letters-tests"
+    "dev": "npm run dev -w @abc/site",
+    "build": "npm run build -w @abc/site",
+    "test": "npm run build && npm test --workspaces --if-present"
   }
 }

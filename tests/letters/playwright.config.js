@@ -20,5 +20,5 @@ export default defineConfig({
     viewport: { width: 1280, height: 720 },
     launchOptions: { executablePath: process.env.CHROMIUM || undefined, args: gpu },
   },
-  webServer: { command: 'npm run preview -w @abc/letters -- --port 4179 --strictPort', cwd: '../..', port: 4179 },
+  webServer: { command: 'npm run preview -w @abc/site -- --port 4179 --strictPort', cwd: '../..', port: 4179 },
 });

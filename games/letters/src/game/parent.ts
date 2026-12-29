@@ -1,41 +1,23 @@
-// The screen for the parent: which letters are in play, and own words. It opens from the menu only
-// after a long press, so a child does not get there by accident.
+// The page for the parent: which letters are in play, and own words.
+import { KEY_ORDERS, type KeyOrder } from '@abc/shared/core/input.ts';
+import { LANGUAGES, type Language } from '@abc/shared/core/languages.ts';
+import { flatLetter } from '@abc/shared/letters/flat.ts';
+import { saveSettings, settings } from '@abc/shared/page/storage.ts';
+import { common } from '@abc/shared/page/text.ts';
 import { MAX_OWN_WORD, readWord, type Choice } from '../core/choices.ts';
-import { KEY_ORDERS, type KeyOrder } from '../core/input.ts';
-import { LANGUAGES, PACKS, type Language } from '../core/languages.ts';
+import { PACKS } from '../core/languages.ts';
 import { syllablesInPlay } from '../core/tasks.ts';
-import { flatLetter } from '../letters/flat.ts';
-import { choiceFor, saveChoice, saveSettings, settings } from './storage.ts';
+import { choiceFor, saveChoice } from './storage.ts';
 import { ui } from './text.ts';
 
-const HOLD = 2000;
-const button = document.querySelector<HTMLElement>('#open-parent')!, dialog = document.querySelector<HTMLDialogElement>('#parent')!;
-const page = dialog.querySelector<HTMLElement>('div')!;
+const page = document.createElement('div');
 let language: Language = 'pl';
 
-// ---------- opening ----------
-let timer = 0, telling = 0;
-function hold() { if (timer) return; button.classList.remove('hint'); button.classList.add('holding'); timer = window.setTimeout(() => { release(); open(); }, HOLD); }
-function release(tooSoon = false) {
-  if (!timer) return;
-  clearTimeout(timer); timer = 0;
-  button.classList.remove('holding');
-  button.classList.toggle('hint', tooSoon);
-  clearTimeout(telling);
-  if (tooSoon) telling = window.setTimeout(() => button.classList.remove('hint'), 3000);
-}
-button.addEventListener('pointerdown', hold);
-for (const type of ['pointerup', 'pointercancel', 'pointerleave', 'blur']) button.addEventListener(type, () => release(true));
-button.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) hold(); });
-button.addEventListener('keyup', () => release(true));
-button.addEventListener('contextmenu', (e) => e.preventDefault());
+export const parent = { element: page, open() { language = settings.language; none = false; draw(); } };
 
-function open() { language = settings.language; draw(); dialog.showModal(); }
-
-// ---------- the page ----------
 function draw() {
-  page.innerHTML = `<h2>${ui.parentTitle}</h2>
-    <div class="row" role="group" aria-label="${ui.learn}">${LANGUAGES.map((l) => `<button type="button" data-language="${l}">${ui.languages[l]}</button>`).join('')}</div>
+  page.innerHTML = `<h2>${common.parentTitle}</h2>
+    <div class="row" role="group" aria-label="${common.learn}">${LANGUAGES.map((l) => `<button type="button" data-language="${l}">${common.languages[l]}</button>`).join('')}</div>
     <section><h3>${ui.letters}</h3>
       <div class="letters">${PACKS[language].letters.map((ch) => `<button type="button" data-letter="${ch}" aria-label="${ch}">${flatLetter(ch)}</button>`).join('')}</div>
       <div class="row">${(['start', 'all', 'none'] as const).filter((set) => set !== 'start' || marked()).map((set) => `<button type="button" data-set="${set}">${ui.letterSets[set]}</button>`).join('')}</div>
@@ -43,10 +25,10 @@ function draw() {
     <section><h3>${ui.ownWords}</h3><p>${ui.ownWordsInfo}</p>
       <form novalidate><input name="word" aria-label="${ui.ownWord}" placeholder="${ui.ownWord}" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" /><button>${ui.add}</button></form>
       <p id="word-error" role="alert"></p><ul></ul></section>
-    <section><h3>${ui.keys}</h3>
-      <div class="row" role="group" aria-label="${ui.keys}">${KEY_ORDERS.map((order) => `<button type="button" data-keys="${order}">${ui.keyOrders[order]}</button>`).join('')}</div>
+    <section><h3>${common.keys}</h3>
+      <div class="row" role="group" aria-label="${common.keys}">${KEY_ORDERS.map((order) => `<button type="button" data-keys="${order}">${common.keyOrders[order]}</button>`).join('')}</div>
       <p id="keys-info" aria-live="polite"></p></section>
-    <p class="note">${ui.onDevice} ${ui.voices(link('Wilga 1.5 (lion-ai)', 'https://huggingface.co/lion-ai/wilga-1.5'), link('CC BY-NC 4.0', 'https://creativecommons.org/licenses/by-nc/4.0/deed.pl'))}</p>`;
+    <p class="note">${common.onDevice} ${ui.voices(link('Wilga 1.5 (lion-ai)', 'https://huggingface.co/lion-ai/wilga-1.5'), link('CC BY-NC 4.0', 'https://creativecommons.org/licenses/by-nc/4.0/deed.pl'))}</p>`;
   refresh();
 }
 const link = (text: string, address: string) => `<a href="${address}" target="_blank" rel="noopener">${text}</a>`;
@@ -93,5 +75,3 @@ page.addEventListener('submit', (e) => {
   change({ words: [...words, word!] });
   input.value = '';
 });
-dialog.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('dialog > button')) dialog.close(); });
-dialog.addEventListener('close', () => { none = false; });
