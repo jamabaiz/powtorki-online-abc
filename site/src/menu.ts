@@ -4,6 +4,7 @@ import { saveSettings, settings } from '@abc/shared/page/storage.ts';
 import { SCENES, play, sceneSvg } from '@abc/shared/theatre/index.ts';
 import { GAMES, choose, game } from './games.ts';
 import { hideTitle, showTitle } from './title.ts';
+import { update } from './update.ts';
 
 const tabs = document.querySelector<HTMLElement>('#tabs')!;
 tabs.innerHTML = GAMES.map(({ name, title, label }) => `<button data-game="${name}" aria-label="${label}">${title}</button>`).join('');
@@ -18,6 +19,7 @@ export function showMenu() {
   tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.game === game.name)));
   langs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === settings.language)));
   showTitle(game);
+  update();
 }
 function enter(mode: string) {
   document.body.classList.remove('in-menu');
