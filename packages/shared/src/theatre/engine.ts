@@ -59,7 +59,12 @@ export const screenX = (x: number) => new THREE.Vector3(x, 0, 0).project(camera)
 export const screenY = (y: number) => new THREE.Vector3(0, y, 0).project(camera).y;
 let pass: (dt: number, time: number) => void = () => {};
 /** For tests: lets seconds pass at once, without drawing. */
-export function skip(seconds: number) { for (let t = 0; t < seconds; t += 1 / 30) pass(1 / 30, performance.now() / 1000 + t); }
+export function skip(seconds: number) {
+  for (let t = 0; t < seconds; t += 1 / 30) pass(1 / 30, performance.now() / 1000 + t);
+  // Drawing would do this. Without it, touches look for things where they were in the last picture.
+  scene.updateMatrixWorld();
+  camera.updateMatrixWorld();
+}
 export function start(update: (dt: number) => void) {
   pass = (dt, time) => {
     runTweens(dt);
