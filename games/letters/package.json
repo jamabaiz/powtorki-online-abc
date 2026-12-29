@@ -7,7 +7,8 @@
     "dev": "vite",
     "preview": "vite preview",
     "build": "tsc --noEmit && vite build",
-    "outlines": "node tools/make-outlines.mjs"
+    "outlines": "node tools/make-outlines.mjs",
+    "pictures": "node tools/get-pictures.mjs"
   },
   "dependencies": {
     "clipper-lib": "^6.4.2",

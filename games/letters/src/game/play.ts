@@ -4,11 +4,13 @@ import * as THREE from 'three';
 import { TASKS_PER_CELEBRATION, type Album, type Step } from '../core/album.ts';
 import { deck } from '../core/deck.ts';
 import { matches } from '../core/input.ts';
+import { tasks } from '../core/tasks.ts';
 import type { Mode } from '../core/languages.ts';
 import { BALLOONS, createSession, type Session } from '../core/session.ts';
 import { FIRST_THEME, nextTheme, type Theme } from '../core/themes.ts';
 import { fetchFonts, fontNamed } from '../letters/fonts.ts';
 import { letterWidth } from '../letters/letter';
+import { loadPicture } from '../pictures/index.ts';
 import { Actor, CLEARS, EXITS, EXIT_NAMES, GROUND, addToStage, after, burst, celebrate, colorsOf, cut, ease, frame, look, paperBalloon, paperBubble, play, polygon, removeFromStage, showScene, sound, start, sticker, tween, view, whenResized, type Exit } from '../theatre/index.ts';
 import { chooseTheme, dropTile, openAlbum, present, save, showGoal, stow, themeFrom, themeOf } from './album.ts';
 import { showKeys } from './keys.ts';
@@ -85,6 +87,8 @@ export function startMode(m: Mode) {
   sound.theme = theme;
   showScene(m, theme);
   if (m === 'balloons') { fetchFonts(); sendUp(0.7); } else later(0.75, next);
+  // The other pictures load while the child is busy with the first.
+  if (m === 'words' || m === 'pictures') later(2, () => tasks(m, settings.language).forEach((t) => t.picture && void loadPicture(t.picture).catch(() => {})));
 }
 function next() {
   const task = session.wanted ? session.tasks[0]! : session.next(), hidden = mode === 'pictures', single = task.text.length === 1;

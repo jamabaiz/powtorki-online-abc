@@ -17,7 +17,7 @@ Planned work is in the [issues](https://github.com/jamabaiz/powtorki-online-abc/
     npm run dev
 
 This opens the game. Add `?review` to the address for a panel that replays each motion. At `/gallery.html` a key enlarges its letter, and Esc shows all letters again.
-`npm run outlines -w @abc/letters` rebuilds the letter shapes from the Fredoka font.
+`npm run outlines -w @abc/letters` rebuilds the letter shapes from the Fredoka font. `npm run pictures -w @abc/letters` copies the pictures again, after a new emoji was added or another set chosen.
 
 ## Test
 
@@ -78,4 +78,4 @@ Everything in the repository is in English: files, code, branches, commits, issu
 
 ## Licences
 
-Code: [MIT](LICENSE). The letter shapes in `games/letters/src/letters/outlines.json` come from the Fredoka font and are under the [SIL OFL 1.1](games/letters/src/letters/OFL.txt). The extra shapes for balloons come from three more fonts under [the same licence](games/letters/src/letters/shapes/OFL.txt).
+Code: [MIT](LICENSE). The letter shapes in `games/letters/src/letters/outlines.json` come from the Fredoka font and are under the [SIL OFL 1.1](games/letters/src/letters/OFL.txt). The extra shapes for balloons come from three more fonts under [the same licence](games/letters/src/letters/shapes/OFL.txt). The pictures come from [Noto Emoji](https://github.com/googlefonts/noto-emoji) by Google, under [Apache 2.0](games/letters/src/pictures/LICENSE.txt).
