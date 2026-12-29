@@ -3,7 +3,7 @@ import { deck } from '../core/deck.ts';
 import { PACKS, type Language as Lang, type Mode } from '../core/languages.ts';
 import { tasks, type Task } from '../core/tasks.ts';
 import { letterWidth } from '../letters/letter';
-import { Actor, CLEARS, EXITS, EXIT_NAMES, GROUND, SCENES, addToStage, after, burst, celebrate, colorsOf, cut, ease, frame, paperBalloon, play, polygon, removeFromStage, sceneSvg, screenX, showScene, sound, stageInfo, start, sticker, tween, view, whenResized, type Exit } from '../theatre/index.ts';
+import { Actor, CLEARS, EXITS, EXIT_NAMES, GROUND, SCENES, addToStage, after, burst, celebrate, colorsOf, cut, ease, frame, paperBalloon, pieces, play, polygon, removeFromStage, sceneSvg, screenX, showScene, sound, stageInfo, start, sticker, tween, view, whenResized, type Exit } from '../theatre/index.ts';
 import { chooseTheme, themeFrom, themeOf, dropTile, forget, openAlbum, openDialog, present, save, showGoal, stow } from './album';
 import { TASKS_PER_CELEBRATION, type Album, type Step } from '../core/album.ts';
 import { THEMES, type Theme } from '../core/themes.ts';
@@ -300,4 +300,7 @@ start((dt) => {
 /** Hooks for tests and screenshots. */
 declare global { interface Window { prototype: unknown } }
 const edge = (a: Actor, side: number) => screenX(a.home.x + (side * letterWidth(a.ch) * a.size) / 2);
-window.prototype = { stage: stageInfo, solved: () => solved,  edges: () => round && { left: edge(round.actors[0]!, -1), right: edge(round.actors.at(-1)!, 1) }, type, demos, play: play_, menu, setLang: (l: Lang) => { lang = l; menu(); }, wanted: () => round?.actors[round.at]?.ch ?? floating[0]?.actor.ch };
+window.prototype = { stage: stageInfo,
+  /** From where to where each solid of each piece reaches, back to front. */
+  cuts: (ch: string) => pieces(ch).map((p) => p.parts.filter((s) => s.geometry.attributes.position!.count).map(({ geometry }) => { geometry.computeBoundingBox(); return [geometry.boundingBox!.min.z, geometry.boundingBox!.max.z]; })),
+  solved: () => solved,  edges: () => round && { left: edge(round.actors[0]!, -1), right: edge(round.actors.at(-1)!, 1) }, type, demos, play: play_, menu, setLang: (l: Lang) => { lang = l; menu(); }, wanted: () => round?.actors[round.at]?.ch ?? floating[0]?.actor.ch };

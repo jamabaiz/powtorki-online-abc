@@ -138,3 +138,11 @@ test('changing themes does not pile up memory', async ({ page }) => {
   await visit('Kosmos');
   expect(await visit('Disco')).toBeLessThanOrEqual(first + 3);
 });
+test('solids in a cut piece do not share space, so the cut does not flicker', async ({ page }) => {
+  await page.goto('/');
+  for (const ch of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') {
+    const cuts = await page.evaluate((c) => prototype.cuts(c), ch);
+    expect(cuts).toHaveLength(6);
+    for (const solids of cuts) solids.slice(1).forEach(([back], i) => expect(back, ch).toBeGreaterThanOrEqual(solids[i][1] - 1e-6));
+  }
+});

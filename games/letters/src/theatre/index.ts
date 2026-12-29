@@ -2,7 +2,7 @@
 export { Actor, colorsOf } from './actor.ts';
 export { celebrate } from './celebration.ts';
 export { addToStage, frame, removeFromStage, screenX, stageInfo, start, view, whenResized } from './engine.ts';
-export { CLEARS, EXITS, EXIT_NAMES, paperBalloon, type Exit } from './exits.ts';
+export { CLEARS, EXITS, EXIT_NAMES, paperBalloon, pieces, type Exit } from './exits.ts';
 export { after, ease, tween } from './motion.ts';
 export { cut, polygon } from './paper.ts';
 export { showScene } from './scenery.ts';

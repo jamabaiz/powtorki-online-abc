@@ -16,7 +16,7 @@ const outlines = data as unknown as Record<string, Record<keyof typeof LAYERS, R
 const toPath = (r: Ring) => r.map(([x, y]) => ({ X: Math.round(x! * 1e5), Y: Math.round(y! * 1e5) }));
 /** Splits a letter into puzzle-like pieces that keep the outline and the colour. */
 const pieceCache = new Map<string, { center: THREE.Vector2; parts: { layer: keyof typeof LAYERS; geometry: THREE.BufferGeometry }[] }[]>();
-function pieces(ch: string) {
+export function pieces(ch: string) {
   let result = pieceCache.get(ch);
   if (result) return result;
   const w = letterWidth(ch) / 2;
@@ -34,6 +34,9 @@ function pieces(ch: string) {
         return out;
       });
     });
+    // The solids of a letter reach into each other. That is hidden in a whole letter, but a cut lays all
+    // three open in one plane, where they would flicker. So in a piece each one begins where the last one ends.
+    let filled = -Infinity;
     const parts = (Object.keys(LAYERS) as (keyof typeof LAYERS)[]).map((layer) => {
       const c = new Clipper();
       for (const poly of outlines[ch]![layer]) c.AddPaths(poly.map(toPath), PolyType.ptSubject, true);
@@ -45,7 +48,8 @@ function pieces(ch: string) {
         s.holes.push(...p.holes.map((h) => new THREE.Path(h.map((q) => new THREE.Vector2(q.X / 1e5, q.Y / 1e5)))));
         return s;
       });
-      const { back, front } = LAYERS[layer];
+      const { front } = LAYERS[layer], back = Math.max(LAYERS[layer].back, filled);
+      filled = front;
       const geometry = new THREE.ExtrudeGeometry(shapes, { depth: front - back, bevelEnabled: false });
       geometry.translate(0, 0, back);
       return { layer, geometry };
@@ -82,9 +86,9 @@ export const EXITS = {
       const v = new THREE.Vector3(p.center.x * 7, 4.5 + p.center.y * 5, 0), spin = rand(1.2, 2.6) * -Math.sign(p.center.x);
       scene.add(g);
       tween(1.5, (k) => {
-        // A short beat with the seams open lets the child see what happens.
+        // A short beat with the seams open lets the child see what happens. Then the pieces move back, behind the next letter.
         const open = min(1, k / 0.1), t = max(0, k - 0.16) * 1.5;
-        g.position.set(at.x + p.center.x * open * 0.5 + v.x * t * 0.5, at.y + p.center.y * open * 0.5 + v.y * t - 9.5 * t * t, at.z - t * 0.25);
+        g.position.set(at.x + p.center.x * open * 0.5 + v.x * t * 0.5, at.y + p.center.y * open * 0.5 + v.y * t - 9.5 * t * t, at.z - min(1, t * 2) * 1.2);
         g.rotation.set(0, spin * t * 0.4, spin * t);
       }, () => scene.remove(g));
     }
