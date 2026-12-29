@@ -1,6 +1,7 @@
 import type { Language } from '../core/languages.ts';
 import type { KeyOrder } from '../core/input.ts';
 import type { Theme } from '../core/themes.ts';
+import type { Channel } from '../theatre/index.ts';
 
 /** The texts that all games share. A new interface language is one more entry here and in the text.ts of each game. */
 const TEXTS = {
@@ -13,6 +14,7 @@ const TEXTS = {
     onDevice: 'Ustawienia zostają tylko na tym urządzeniu.', languages: { pl: 'Polski', en: 'Angielski' } satisfies Record<Language, string>,
     keys: 'Klawiatura na ekranie dotykowym', keyOrders: { auto: 'Zależnie od zabawy', abc: 'Alfabetyczna', qwerty: 'QWERTY' } satisfies Record<KeyOrder, string>,
     themes: { pastoral: 'Sielanka', disco: 'Disco', space: 'Kosmos', underwater: 'Podwodny świat' } satisfies Record<Theme, string>, chooseTheme: (name: string) => `Włącz motyw: ${name}`,
+    volume: 'Głośność', volumes: { effects: 'Efekty', voice: 'Mowa', music: 'Muzyka' } satisfies Record<Channel, string>, volumeInfo: 'Głośnik w rogu gry wycisza wszystko naraz.',
     voices: (source: string, licence: string) => `Czyta głos z komputera, nie żywa osoba. Nagrania powstały w programie ${source}, na licencji ${licence}.`,
     review: 'Pokaż ruch',
   },

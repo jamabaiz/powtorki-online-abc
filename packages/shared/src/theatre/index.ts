@@ -9,6 +9,6 @@ export { cut, disc, polygon, sheet } from './paper.ts';
 export { look, showScene } from './scenery.ts';
 export { GROUND, NEON, SCENES, sceneOf, sceneSvg, skyline, type SceneName } from './scenes.ts';
 export { burst } from './scraps.ts';
-export { play, sound, speak } from './sound.ts';
+export { CHANNELS, audible, mix, play, sound, speak, type Channel } from './sound.ts';
 export { badge, sticker } from './sticker.ts';
 export { createTrain, type Train } from './train.ts';
