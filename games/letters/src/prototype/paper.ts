@@ -5,7 +5,7 @@ import type { Theme } from '../core/themes.ts';
 
 type Kind = 'hills' | 'waves' | 'houses' | 'pines' | 'peaks' | 'clouds';
 export interface Layer { kind: Kind; color: string; y: number; amp: number; z: number }
-export interface Scene { sky: string; sun: string; sunX: number; sunY: number; strip: string; layers: Layer[]; night?: boolean; clouds?: boolean; neon?: boolean }
+export interface Scene { sky: string; sun: string; sunX: number; sunY: number; strip: string; layers: Layer[]; night?: boolean; clouds?: boolean }
 
 const three = (kinds: [Kind, Kind, Kind], colors: [string, string, string], ys: [number, number, number], amps: [number, number, number]): Layer[] =>
   kinds.map((kind, i) => ({ kind, color: colors[i]!, y: ys[i]!, amp: amps[i]!, z: [-5, -3.6, -2.2][i]! }));
@@ -24,10 +24,16 @@ export const SCENES: Record<Mode, Scene> = {
 };
 
 export const NEON = ['#ff5fb8', '#45e0ff', '#ffe45c', '#8dff8a'];
-/** Disco keeps the landscape of the mode, after dark: neon edges, a mirror ball and drifting spots of light. */
-const disco = (s: Scene): Scene => ({ ...s, sky: '#2c1f63', sun: '#d9d4ff', sunX: Math.sign(s.sunX) * 4.6, sunY: 2.7, strip: '#140c36', night: false, clouds: false, neon: true,
-  layers: s.layers.map((l, i) => ({ ...l, color: ['#443089', '#352374', '#241758'][i]! })) });
-export const sceneOf = (mode: Mode, theme: Theme): Scene => (theme === 'disco' ? disco(SCENES[mode]) : SCENES[mode]);
+/** A theme keeps the landscape of the mode and changes its colours. The stage adds what lives in it. */
+const night = (s: Scene, look: Pick<Scene, 'sky' | 'sun' | 'strip'>, colors: [string, string, string], stars = false): Scene =>
+  ({ ...s, ...look, sunX: Math.sign(s.sunX) * 4.6, sunY: 2.7, night: stars, clouds: false, layers: s.layers.map((l, i) => ({ ...l, color: colors[i]! })) });
+const THEMED: Record<Theme, (s: Scene) => Scene> = {
+  pastoral: (s) => s,
+  disco: (s) => night(s, { sky: '#2c1f63', sun: '#d9d4ff', strip: '#140c36' }, ['#443089', '#352374', '#241758']),
+  space: (s) => night(s, { sky: '#141b4d', sun: '#ff9a5e', strip: '#0c1033' }, ['#6f6bb3', '#524f96', '#383775'], true),
+  underwater: (s) => night(s, { sky: '#43b4d3', sun: '#d8f6ff', strip: '#b98a4e' }, ['#2f95bd', '#2179a3', '#175f87']),
+};
+export const sceneOf = (mode: Mode, theme: Theme): Scene => THEMED[theme](SCENES[mode]);
 
 type Point = [number, number];
 const noise = (n: number) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
@@ -118,6 +124,25 @@ export function spot() {
     spotMap = new THREE.CanvasTexture(c);
   }
   return new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: spotMap, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false }));
+}
+/** A paper fish that swims to the right. */
+export function fishMesh(color: string, fin: string) {
+  const body = new THREE.Shape(); body.absellipse(0, 0, 0.6, 0.36, 0, Math.PI * 2, false, 0);
+  const tail = cut(polygon([[-0.45, 0], [-1, 0.36], [-0.88, 0], [-1, -0.36]]), fin), eye = cut(disc(0.06), '#2b1a5a', 0.01), side = cut(polygon([[0.05, 0.02], [-0.25, 0.16], [-0.2, -0.14]]), fin, 0.02);
+  tail.position.z = -0.03; eye.position.set(0.34, 0.08, 0.06); side.position.z = 0.06;
+  return new THREE.Group().add(cut(body, color), tail, eye, side);
+}
+/** A paper rocket that flies to the right. */
+export function rocketMesh() {
+  const hull = new THREE.Shape(); hull.moveTo(-0.6, -0.26); hull.lineTo(0.3, -0.26); hull.quadraticCurveTo(0.8, -0.16, 1, 0); hull.quadraticCurveTo(0.8, 0.16, 0.3, 0.26); hull.lineTo(-0.6, 0.26);
+  const fins = cut(polygon([[-0.25, 0.2], [-0.85, 0.62], [-0.7, 0], [-0.85, -0.62], [-0.25, -0.2]]), '#ff5f7e'), pane = cut(disc(0.14), '#7fd8ff', 0.02), fire = cut(polygon([[-0.68, 0.16], [-1.25, 0], [-0.68, -0.16]]), '#ffc94d');
+  fins.position.z = fire.position.z = -0.05; pane.position.set(0.25, 0, 0.06);
+  return new THREE.Group().add(cut(hull, '#ffffff'), fins, pane, fire);
+}
+/** A strand of seaweed that grows from y = 0. */
+export function weedMesh(height: number, color: string) {
+  const side = (s: number) => Array.from({ length: 25 }, (_, i): Point => { const k = i / 24; return [Math.sin(k * 7) * 0.16 + s * 0.17 * (1 - k * k), k * height]; });
+  return cut(polygon([...side(-1), ...side(1).reverse()]), color);
 }
 export function cloudMesh(color: string) {
   const puffs = [[-1, 0.5], [-0.2, 0.85], [0.8, 0.6]] as const, top: Point[] = [];

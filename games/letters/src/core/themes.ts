@@ -1,6 +1,6 @@
 /** How a mode looks, moves and sounds. A theme changes no rules and closes no modes. */
-export type Theme = 'pastoral' | 'disco';
-export const THEMES: readonly Theme[] = ['pastoral', 'disco'];
+export type Theme = 'pastoral' | 'disco' | 'space' | 'underwater';
+export const THEMES: readonly Theme[] = ['pastoral', 'disco', 'space', 'underwater'];
 export const FIRST_THEME: Theme = 'pastoral';
 
 /** Themes a child may choose from: the first one, and those of the finished pictures. */

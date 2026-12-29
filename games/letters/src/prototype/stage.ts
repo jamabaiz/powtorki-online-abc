@@ -4,7 +4,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import ClipperLib from 'clipper-lib';
 import data from '../letters/outlines.json';
 import { LAYERS, PALETTE, letterWidth, makeLetter } from '../letters/letter';
-import { LIT, NEON, SCENES, cloudMesh, cut, disc, edgeGeometry, layerMesh, paper, polygon, sceneOf, spot, star } from './paper';
+import { LIT, NEON, SCENES, cloudMesh, cut, disc, edgeGeometry, layerMesh, fishMesh, paper, polygon, rocketMesh, sceneOf, spot, star, weedMesh } from './paper';
 import type { Theme } from '../core/themes.ts';
 import type { Mode } from '../core/languages.ts';
 
@@ -63,10 +63,12 @@ sky.position.z = -7;
 sky.receiveShadow = true;
 scene.add(sky);
 let decor: { group: THREE.Group; drifting: THREE.Object3D[]; lights: ((time: number) => void)[] } | undefined;
-let neon = false;
+let theme: Theme = 'pastoral';
+type Add = (m: THREE.Object3D, wait: number, from?: number) => void;
+type Lights = ((time: number) => void)[];
 /** Neon edges, a turning mirror ball and spots of light. Everything changes slowly: nothing flashes. */
-function discoLights(add: (m: THREE.Object3D, wait: number, from?: number) => void, s: (typeof SCENES)[Mode], x: number) {
-  const lights: ((time: number) => void)[] = [];
+function disco(add: Add, s: (typeof SCENES)[Mode], x: number): Lights {
+  const lights: Lights = [];
   s.layers.forEach((l, i) => {
     const line = new THREE.MeshBasicMaterial(), glow = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.22, depthFunc: THREE.LessDepth });
     const edge = new THREE.Group().add(new THREE.Mesh(edgeGeometry(l, 0.34), glow), new THREE.Mesh(edgeGeometry(l, 0.07), line));
@@ -94,9 +96,83 @@ function discoLights(add: (m: THREE.Object3D, wait: number, from?: number) => vo
   }
   return lights;
 }
-export function showScene(mode: Mode, theme: Theme = 'pastoral') {
-  const s = sceneOf(mode, theme);
-  neon = !!s.neon;
+/** A ringed planet, a small moon and a rocket on its way. */
+function space(add: Add, s: (typeof SCENES)[Mode], x: number, drifting: THREE.Object3D[]): Lights {
+  const planet = new THREE.Group(), ring = (from: number, to: number) => {
+    const r = new THREE.Shape(); r.absellipse(0, 0, 1.75, 0.5, from, to, false, 0); r.absellipse(0, 0, 1.35, 0.3, to, from, true, 0);
+    return cut(r, '#ffe3b0', 0.03);
+  };
+  const front = ring(PI, PI * 2), back = ring(0, PI), band = cut(polygon([[-0.96, 0.3], [0.96, 0.3], [0.99, 0.12], [-0.99, 0.12]]), '#ffb98a', 0.02);
+  front.position.z = 0.16; back.position.z = -0.1; band.position.z = 0.05;
+  planet.add(cut(disc(1), s.sun), band, front, back);
+  planet.rotation.z = 0.35;
+  planet.position.set(x, s.sunY, -5.9);
+  add(planet, 0.2);
+  const moon = new THREE.Group().add(cut(disc(0.5), '#d9d8f2'));
+  for (const [cx, cy, r] of [[-0.15, 0.12, 0.13], [0.2, -0.1, 0.09], [-0.05, -0.25, 0.07]] as const) { const c = cut(disc(r), '#b5b3dc', 0.01); c.position.set(cx, cy, 0.05); moon.add(c); }
+  moon.position.set(-x * 0.62, 3.5, -6);
+  add(moon, 0.3);
+  const rocket = rocketMesh();
+  rocket.position.set(-11, 1.7, -5.4); rocket.rotation.z = 0.12; rocket.scale.setScalar(0.75);
+  drifting.push(rocket); add(rocket, 0.4);
+  return [(t) => { planet.rotation.z = 0.35 + sin(t * 0.2) * 0.06; }];
+}
+/** Light from the surface, bubbles, fish and seaweed. */
+function underwater(add: Add, s: (typeof SCENES)[Mode], _x: number, drifting: THREE.Object3D[]): Lights {
+  const lights: Lights = [];
+  for (let i = 0; i < 5; i++) {
+    const ray = new THREE.Mesh(new THREE.ShapeGeometry(polygon([[-0.4, 0], [0.4, 0], [1.3, -11], [-1.3, -11]])), new THREE.MeshBasicMaterial({ color: s.sun, transparent: true, opacity: 0.13, depthWrite: false }));
+    ray.position.set(-8 + i * 4, 6.5, -6.6 + i * 0.01);
+    add(ray, 0.1, 8);
+    lights.push((t) => { ray.rotation.z = 0.2 + sin(t * 0.25 + i) * 0.07; });
+  }
+  for (let i = 0; i < 14; i++) {
+    const r = rand(0.07, 0.2), o = new THREE.Shape(); o.absarc(0, 0, r, 0, PI * 2, false);
+    o.holes.push(new THREE.Path().absarc(0, 0, r * 0.72, 0, PI * 2, true) as THREE.Path);
+    const bubble = cut(o, '#ffffff', 0.02), wrap = new THREE.Group().add(bubble), a = rand(0, 9), x = -9 + i * 1.4;
+    wrap.position.z = i % 3 ? -4.2 : -1.6;
+    add(wrap, 0.3);
+    lights.push((t) => bubble.position.set(x + sin(t * 0.8 + a) * 0.2, ((t * 0.45 + a) % 9) - 3.5, 0));
+  }
+  for (const [x, y, k, color, fin] of [[-7, 2.6, 0.8, '#ffb347', '#ff7b54'], [2.5, 3.6, 0.55, '#ff8fb8', '#e0558f'], [8, 1.4, 0.65, '#ffe066', '#ffb020']] as const) {
+    const fish = fishMesh(color, fin);
+    fish.position.set(x, y, -5.3); fish.scale.setScalar(k);
+    drifting.push(fish); add(fish, 0.3);
+    lights.push((t) => { fish.rotation.z = sin(t * 0.9 + x) * 0.08; });
+  }
+  for (const [u, h, color] of [[-0.47, 3.4, '#1f9c7a'], [-0.41, 2.3, '#2fb58c'], [0.42, 2.7, '#2fb58c'], [0.48, 3.7, '#1f9c7a']] as const) {
+    const weed = weedMesh(h, color);
+    weed.position.set(u * view.w * 1.05, GROUND - 0.4, -1);
+    add(weed, 0.35);
+    lights.push((t) => { weed.rotation.z = sin(t * 0.7 + u * 9) * 0.07; });
+  }
+  return lights;
+}
+const EXTRAS = { pastoral: () => [], disco, space, underwater } satisfies Record<Theme, (add: Add, s: (typeof SCENES)[Mode], x: number, drifting: THREE.Object3D[]) => Lights>;
+/** How scraps fly and which colours join those of the letter. */
+const AIR: Record<Theme, { gravity: number; colors: string[] }> = {
+  pastoral: { gravity: 6.5, colors: [] },
+  disco: { gravity: 6.5, colors: NEON },
+  space: { gravity: 1.3, colors: ['#ffe9a8', '#ffffff'] },
+  underwater: { gravity: -1.6, colors: ['#d8f6ff', '#ffffff'] },
+};
+/** One move of the awaited letter. `t` is the time since it began to move, `still` how long it waits before. */
+const IDLE: Record<Theme, { still: number; every: number; move: (t: number) => { y?: number; sq?: number; lean?: number } }> = {
+  pastoral: { still: 1.8, every: 2.6, move: (t) => {
+    if (t < 0.14) return { sq: sin((t / 0.14) * PI) * 0.09 };
+    if (t < 0.5) { const h = (t - 0.14) / 0.36; return { y: sin(h * PI) * 0.1, sq: -sin(h * PI) * 0.05 }; }
+    return t < 0.68 ? { sq: sin(((t - 0.5) / 0.18) * PI) * 0.06 } : {};
+  } },
+  /** Two steps to the side and back. */
+  disco: { still: 1.4, every: 2.6, move: (t) => { const k = (t / 1.2) * PI * 2; return { lean: -sin(k) * 0.1, y: Math.abs(sin(k)) * 0.05 }; } },
+  /** Floats up as if it weighed nothing and comes down slowly. */
+  space: { still: 1.2, every: 4, move: (t) => { const k = t / 2.8; return { y: pow(sin(k * PI), 2) * 0.16, lean: sin(k * PI * 2) * 0.07 }; } },
+  /** Sways like seaweed. */
+  underwater: { still: 1, every: 4, move: (t) => { const k = t / 3; return { lean: sin(k * PI * 4) * 0.08 * sin(k * PI), sq: -sin(k * PI * 2) * 0.02 }; } },
+};
+export function showScene(mode: Mode, look: Theme = 'pastoral') {
+  const s = sceneOf(mode, look);
+  theme = look;
   const old = decor;
   old?.group.children.forEach((m, i) => { const y = m.position.y; tween(0.45, (k) => { m.position.y = y - 13 * ease.in(k); }, undefined, i * 0.04); });
   if (old) after(0.9, () => { scene.remove(old.group); old.group.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); });
@@ -115,7 +191,7 @@ export function showScene(mode: Mode, theme: Theme = 'pastoral') {
   face.position.z = 0.25;
   sun.add(halo, face);
   sun.position.set(s.sunX * side, s.sunY, -6);
-  if (!neon) add(sun, 0.1);
+  if (theme === 'pastoral') add(sun, 0.1);
   s.layers.forEach((l, i) => add(layerMesh(l), 0.12 + i * 0.1));
   if (s.clouds) for (const [x, y, k] of [[-6, 2.7, 0.9], [1.6, 4, 0.6], [8.5, 1.5, 0.7]] as const) {
     const c = cloudMesh('#ffffff');
@@ -131,7 +207,7 @@ export function showScene(mode: Mode, theme: Theme = 'pastoral') {
   strip.position.set(0, GROUND - 0.02, 0.7);
   add(strip, 0);
   scene.add(group);
-  decor = { group, drifting, lights: neon ? discoLights(add, s, s.sunX * side) : [] };
+  decor = { group, drifting, lights: EXTRAS[theme](add, s, s.sunX * side, drifting) };
   decor.lights.forEach((f) => f(0));
   skyColor.set(s.sky).multiplyScalar(LIT);
   document.documentElement.style.setProperty('--strip', s.strip);
@@ -146,7 +222,7 @@ const scraps = Array.from({ length: SCRAPS }, () => ({ life: 0, p: new THREE.Vec
 let nextScrap = 0;
 const tint = new THREE.Color();
 export function burst(at: THREE.Vector3, count: number, colors: string[], speed: number, spread = 0.3, up = 2) {
-  if (neon) colors = [...colors, ...NEON];
+  colors = [...colors, ...AIR[theme].colors];
   for (let i = 0; i < (calm ? count / 4 : count); i++) {
     const n = nextScrap++ % SCRAPS, c = scraps[n]!, a = rand(0, PI * 2), v = speed * rand(0.35, 1);
     c.life = 3;
@@ -159,18 +235,18 @@ export function burst(at: THREE.Vector3, count: number, colors: string[], speed:
   }
   scrapMesh.instanceColor!.needsUpdate = true;
 }
-const m4 = new THREE.Matrix4(), quat = new THREE.Quaternion(), zero = new THREE.Vector3();
+const m4 = new THREE.Matrix4(), quat = new THREE.Quaternion(), zero = new THREE.Vector3(), size = new THREE.Vector3();
 function updateScraps(dt: number) {
   scraps.forEach((c, i) => {
     if (c.life > 0) {
       c.life -= dt;
       const drag = Math.exp(-dt * 2.6);
-      c.v.multiplyScalar(drag); c.v.y -= 6.5 * dt;
+      c.v.multiplyScalar(drag); c.v.y -= AIR[theme].gravity * dt;
       c.p.addScaledVector(c.v, dt); c.p.x += sin(c.life * 5 + c.sway) * 0.7 * dt;
       c.r.x += c.spin * dt; c.r.y += c.spin * 0.6 * dt;
       if (c.p.y < GROUND - 1) c.life = 0;
     }
-    scrapMesh.setMatrixAt(i, m4.compose(c.p, quat.setFromEuler(c.r), c.life > 0 ? c.s : zero));
+    scrapMesh.setMatrixAt(i, m4.compose(c.p, quat.setFromEuler(c.r), c.life > 0 ? size.copy(c.s).multiplyScalar(min(1, c.life / 0.4)) : zero));
   });
   scrapMesh.instanceMatrix.needsUpdate = true;
 }
@@ -218,18 +294,8 @@ export class Actor {
     this.shake = max(0, this.shake - dt / 0.4);
     if (this.mood === 'away') return;
     this.clock += dt;
-    let y = 0, sq = 0, lean = 0;
-    if (this.mood === 'waiting' && neon) {
-      // Disco: two steps to the side and back instead of a hop.
-      const t = (this.clock % 2.6) - 1.4;
-      if (t > 0) { const k = (t / 1.2) * PI * 2; lean = -sin(k) * 0.1; y = Math.abs(sin(k)) * 0.05; }
-    } else if (this.mood === 'waiting') {
-      const t = (this.clock % 2.6) - 1.8;
-      if (t > 0 && t < 0.14) sq = sin((t / 0.14) * PI) * 0.09;
-      else if (t >= 0.14 && t < 0.5) { const h = (t - 0.14) / 0.36; y = sin(h * PI) * 0.1; sq = -sin(h * PI) * 0.05; }
-      else if (t >= 0.5 && t < 0.68) sq = sin(((t - 0.5) / 0.18) * PI) * 0.06;
-    }
-    if (calm) y = sq = lean = 0;
+    const idle = IDLE[theme], t = (this.clock % idle.every) - idle.still;
+    const { y = 0, sq = 0, lean = 0 } = this.mood === 'waiting' && t > 0 && !calm ? idle.move(t) : {};
     this.root.position.set(this.home.x, this.home.y + y * this.size, this.home.z);
     this.pivot.scale.set(this.size * (1 + sq), this.size * (1 - sq), this.size);
     this.pivot.rotation.z = lean + sin(this.shake * PI * 4) * 0.09 * this.shake;

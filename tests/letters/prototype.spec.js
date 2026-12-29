@@ -93,3 +93,18 @@ test('balloons are free play without a picture', async ({ page }) => {
   await expect(page.locator('#progress')).toBeVisible();
   await expect(page.locator('#goal')).toBeHidden();
 });
+
+test('every theme can be played', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto('/prototype.html');
+  await page.locator('#tickets [data-mode=letters]').click();
+  for (const theme of ['Disco', 'Kosmos', 'Podwodny świat', 'Sielanka']) {
+    await page.waitForFunction(() => prototype.wanted());
+    await page.evaluate((name) => prototype.demos[name](), theme);
+    const solved = await page.evaluate(() => prototype.solved());
+    await page.keyboard.press(await page.evaluate(() => prototype.wanted()));
+    expect(await page.evaluate(() => prototype.solved())).toBe(solved + 1);
+  }
+  expect(errors).toEqual([]);
+});
