@@ -1,12 +1,15 @@
-# Powtórki Online ABC
+![Powtórki Online: ABC](.github/hero.webp)
 
-A collection of browser games that teach the youngest children letters, syllables and words in Polish and English.
+# Powtórki Online: ABC
+
+A collection of browser games that teach the youngest children letters, syllables and words in Polish and English. Play at [abc.powtorkionline.pl](https://abc.powtorkionline.pl/).
+
+Planned work is in the [issues](https://github.com/jamabaiz/powtorki-online-abc/issues).
 
 | Path | What it holds |
 |---|---|
 | `games/letters` | The first game (TypeScript, Three.js, Vite). Currently a playable prototype and a 3D letter gallery |
 | `tests/letters` | Its browser tests (Playwright), kept as a separate project |
-| `docs` | [Glossary](docs/glossary.md), and the [design](docs/letters/design.md) and [plan](docs/letters/plan.md) of the first game |
 
 ## Run
 
@@ -27,11 +30,51 @@ Set `CHROMIUM=/path/to/chrome` to use a browser you already have.
 
 `npm run build` writes the game to `games/letters/dist`. These are plain files: upload them to any folder of ordinary hosting. They need a web address and do not start from a double-click.
 
-Every run of the [CI workflow](https://github.com/jamabaiz/powtorki-online-abc/actions/workflows/ci.yml) that passes its tests has the same files ready to download, as `letters-site` under "Artifacts".
+Tests run in pull requests. Every merge to `main` that changes a game becomes a [release](https://github.com/jamabaiz/powtorki-online-abc/releases) with these files in one package. The newest one is always at the same address:
+
+<https://github.com/jamabaiz/powtorki-online-abc/releases/latest/download/letters-site.zip>
+
+Unpack all of it, with the `assets` folder, into the folder of the website.
 
 ## Adding a game
 
-Create `games/<name>` and, for its tests, `tests/<name>`. When a second game needs code from the first one, move that code to `packages/<name>` and import it from both.
+Create `games/<name>` and, for its tests, `tests/<name>`. When a second game needs code from the first one, move that code to `packages/<name>` and import it from both. Add its package to `.github/workflows/release.yml`: one release holds the packages of all games.
+
+## How the games are made
+
+- **Nobody can lose.** No timer, no error count, no sad sounds.
+- **The letter is the star.** Only letters are shiny and three-dimensional, everything else is matt paper.
+- **One thing moves at a time.** Scenery is quiet while the child thinks, nothing flashes, and `prefers-reduced-motion` is respected.
+- **Light.** Static files on ordinary hosting: no server, no account, no model. Progress stays in the browser.
+
+| Limit | Value |
+|---|---|
+| Download before the first letter, compressed | 500 KB |
+| Frame rate on integrated graphics at 1920 × 1080 | 60 fps in play, 30 at worst in a celebration |
+| Whole game with pictures and audio | 5 MB |
+
+`npm run measure -w @abc/letters-tests` prints the time between frames in every theme.
+
+## Names
+
+Everything in the repository is in English: files, code, branches, commits, issues and pull requests. The interface is in Polish. One word per idea:
+
+| Term | Meaning |
+|---|---|
+| **game** | One playable title in `games/`, such as `letters`, called "Literki" on screen |
+| **mode** | A way to play: `letters`, `syllables`, `words`, `pictures`, `balloons` |
+| **task** | One thing to answer: a letter, a syllable or a word |
+| **learning language**, **interface language** | The language of the tasks (`pl` or `en`), and of the buttons (`pl`) |
+| **language pack** | Data for one learning language: alphabet, modes, syllables |
+| **concept** | One picture with a word per language: 🐱 is KOT and CAT |
+| **deck** | A shuffled set that repeats nothing until it runs out |
+| **scene**, **stage strip** | The scenery of a mode, and its front sheet that letters rise from |
+| **entrance**, **idle**, **hit**, **miss**, **exit** | The five moments of a letter |
+| **hint** | Help after a pause or repeated misses |
+| **album**, **tile** | The finished pictures of a mode, and a piece of paper that hides a part of one |
+| **celebration** | The show after a finished picture. In free play, after every tenth task |
+| **theme** | How a mode looks, moves and sounds: `pastoral`, `disco`, `space`, `underwater` |
+| **voice beat** | The pause after a finished word, where its recording will play |
 
 ## Licences
 
