@@ -1,17 +1,19 @@
 // The first screen: a paper ticket for every mode, and the language to learn.
 import { PACKS, type Language, type Mode } from '../core/languages.ts';
 import { SCENES, play, sceneSvg } from '../theatre/index.ts';
+import { pictureUrl } from '../pictures/index.ts';
 import { showTitle, startMode } from './play.ts';
 import { saveSettings, settings } from './storage.ts';
 import { ui } from './text.ts';
 
 const tickets = document.querySelector<HTMLElement>('#tickets')!, langs = document.querySelector<HTMLElement>('#langs')!;
+const picture = (emoji: string, big = false) => `<img src="${pictureUrl(emoji)}" alt=""${big ? ' class="big"' : ''}>`;
 const ART: Record<Mode, (l: Language) => string> = {
   letters: () => '<b class="big">A</b>',
   syllables: () => '<b class="pair">MA</b>',
-  words: (l) => `<i>🐱</i><b>${l === 'pl' ? 'KOT' : 'CAT'}</b>`,
-  pictures: () => '<i class="big">🐱</i><span class="pegs"><u></u><u></u><u></u></span>',
-  balloons: () => '<i class="big">🎈</i>',
+  words: (l) => `${picture('🐱')}<b>${l === 'pl' ? 'KOT' : 'CAT'}</b>`,
+  pictures: () => `${picture('🐱', true)}<span class="pegs"><u></u><u></u><u></u></span>`,
+  balloons: () => picture('🎈', true),
 };
 export function showMenu() {
   const { language } = settings, { modes } = PACKS[language];

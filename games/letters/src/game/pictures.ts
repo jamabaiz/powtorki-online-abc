@@ -1,5 +1,6 @@
 // Album pictures: stickers on a paper scene. They stand in for drawn pictures.
 import type { Mode } from '../core/languages.ts';
+import { pictureUrl } from '../pictures/index.ts';
 import { FIRST_THEME, type Theme } from '../core/themes.ts';
 import { NEON, SCENES, sceneOf, skyline } from '../theatre/scenes.ts';
 
@@ -41,7 +42,7 @@ function pictureSvg(mode: Mode, picture: number) {
 export function sceneSvg(scene: Mode, theme: Theme, items: Item[]) {
   const s = sceneOf(scene, theme);
   const layers = s.layers.map((l, i) => `<path fill="${l.color}"${theme === 'disco' ? ` stroke="${NEON[i]}" stroke-width=".09"` : ''} d="M${skyline(l, 6).map(([x, y]) => `${x.toFixed(2)} ${(0.4 - y).toFixed(2)}`).join('L')}L7 5L-7 5Z"/>`).join('');
-  const stickers = items.map(([e, x, y, size]) => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" dominant-baseline="central" filter="url(#cut)">${e}</text>`).join('');
+  const stickers = items.map(([e, x, y, size]) => `<image href="${pictureUrl(e)}" x="${x - size * 0.58}" y="${y - size * 0.58}" width="${size * 1.16}" height="${size * 1.16}" filter="url(#cut)"/>`).join('');
   return `<svg viewBox="-4 -3 8 6" aria-hidden="true"><rect x="-5" y="-4" width="10" height="8" fill="${s.sky}"/><circle cx="${Math.sign(s.sunX) * 2.9}" cy="-1.9" r=".62" fill="${s.sun}"/>${EXTRAS[theme](Math.sign(s.sunX) * 2.9)}${layers}${stickers}</svg>`;
 }
 const mirrorBall = (x: number) => `<g stroke="#6a5bb0" stroke-width=".05" fill="none"><path d="M${x}-3v.5M${x - 0.62}-1.9h1.24M${x - 0.52}-2.23h1.04M${x - 0.52}-1.57h1.04"/><ellipse cx="${x}" cy="-1.9" rx=".22" ry=".62"/><ellipse cx="${x}" cy="-1.9" rx=".45" ry=".62"/></g>${NEON.map((c, i) => `<circle cx="${x > 0 ? -3 + i * 1.5 : 3 - i * 1.5}" cy="${i % 2 ? -2.2 : -1.3}" r=".3" fill="${c}" opacity=".55"/>`).join('')}`;

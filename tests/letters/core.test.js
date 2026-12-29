@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
 import { PICTURE_SIZES, TASKS_PER_CELEBRATION, createAlbum, readAlbums, writeAlbums } from '../../games/letters/src/core/album.ts';
 import { CONCEPTS, MAX_WORD_LENGTH } from '../../games/letters/src/core/concepts.ts';
 import { deck } from '../../games/letters/src/core/deck.ts';
@@ -34,6 +35,11 @@ for (const language of LANGUAGES) {
 test('concepts have unique names and pictures and at least one word', () => {
   assert.ok(unique(CONCEPTS.map((c) => c.id)) && unique(CONCEPTS.map((c) => c.picture)));
   for (const { id, words } of CONCEPTS) assert.ok(Object.keys(words).length, id);
+});
+test('every picture has a file', () => {
+  const src = new URL('../../games/letters/src/', import.meta.url);
+  const code = ['core/concepts.ts', 'game/pictures.ts', 'game/menu.ts'].map((file) => readFileSync(new URL(file, src), 'utf8')).join('');
+  for (const emoji of code.match(/\p{Extended_Pictographic}/gu)) assert.ok(existsSync(new URL(`pictures/${emoji.codePointAt(0).toString(16)}.svg`, src)), emoji);
 });
 test('a word with the same meaning keeps its picture in both languages', () => {
   const cat = (language) => tasks('words', language).find((task) => task.id === `${language}/word/cat`);

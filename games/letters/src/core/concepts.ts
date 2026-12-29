@@ -9,7 +9,7 @@ export const MAX_WORD_LENGTH = 8;
  */
 export interface Concept {
   id: string;
-  /** An emoji until the picture set is chosen. */
+  /** The emoji that names a file in src/pictures. */
   picture: string;
   words: Partial<Record<Language, string>>;
 }
