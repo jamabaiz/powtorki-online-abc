@@ -1,5 +1,5 @@
-// Fredoka (OFL) -> src/letters/outlines.json: kształt litery i dwie powiększone podkładki.
-// Jednostka: wysokość litery = 1, środek w (0,0).
+// Fredoka (OFL) -> src/letters/outlines.json: the letter shape and two enlarged plates.
+// Unit: letter height = 1, centred on (0,0).
 import { readFileSync, writeFileSync } from 'node:fs';
 import * as opentype from 'opentype.js';
 import ClipperLib from 'clipper-lib';
@@ -8,9 +8,9 @@ import { ShapePath } from 'three';
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const WHITE = 0.045;
 const NAVY = 0.08;
-const S = 1e6; // Clipper liczy na liczbach całkowitych
+const S = 1e6; // Clipper works on integers
 
-const file = readFileSync(new URL('../node_modules/@fontsource/fredoka/files/fredoka-latin-700-normal.woff', import.meta.url));
+const file = readFileSync(new URL(import.meta.resolve('@fontsource/fredoka/files/fredoka-latin-700-normal.woff')));
 const font = (opentype.parse ?? opentype.default.parse)(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength));
 const { Clipper, ClipperOffset, ClipType, PolyType, PolyFillType, JoinType, EndType, PolyTree, JS } = ClipperLib;
 
@@ -51,7 +51,7 @@ for (const ch of LETTERS) {
   };
   const paths = contours.flatMap((c) => [conv(c.shape, true), ...c.holes.map((h) => conv(h, false))]);
   const body = union(paths);
-  // Podkładki nie mają dziurek: środek R, B czy O pokazuje równe, białe tło zamiast resztek obrysu.
+  // Plates have no holes: the inside of R, B or O shows an even white ground instead of outline scraps.
   const plate = (r) => union(grow(paths, r)).map((p) => [ring(p.outer)]);
   result[ch] = {
     width: (x1 - x0) * k,
@@ -61,4 +61,4 @@ for (const ch of LETTERS) {
   };
 }
 writeFileSync(new URL('../src/letters/outlines.json', import.meta.url), JSON.stringify(result));
-console.log(Object.keys(result).length, 'liter');
+console.log(Object.keys(result).length, 'letters');

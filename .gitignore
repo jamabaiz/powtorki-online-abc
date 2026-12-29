@@ -1,4 +1,4 @@
 node_modules/
 dist/
-tests/test-results/
-tests/screenshots/
+test-results/
+screenshots/

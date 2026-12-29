@@ -1,28 +1,32 @@
-# Literki
+# Powtórki Online ABC
 
-Gra do nauki liter, sylab i słów, po polsku i angielsku. Zobacz [koncept](docs/KONCEPT.md) i [plan](docs/PLAN.md).
+A collection of browser games that teach the youngest children letters, syllables and words in Polish and English.
 
-- `app/`: gra (TypeScript, Three.js, Vite)
-- `tests/`: osobny projekt z testami (Playwright)
+| Path | What it holds |
+|---|---|
+| `games/letters` | The first game (TypeScript, Three.js, Vite). Currently stage 1: a 3D letter gallery |
+| `tests/letters` | Its browser tests (Playwright), kept as a separate project |
+| `docs` | [Glossary](docs/glossary.md), and the [concept](docs/letters/concept.md) and [plan](docs/letters/plan.md) of the first game |
 
-## Uruchomienie
+## Run
 
-    cd app
     npm install
     npm run dev
 
-Teraz to galeria liter (etap 1): klawisz powiększa literę, Esc wraca do wszystkich.
-`npm run outlines` tworzy na nowo kształty liter z czcionki Fredoka (OFL).
+In the gallery a key enlarges its letter, and Esc shows all letters again.
+`npm run outlines -w @abc/letters` rebuilds the letter shapes from the Fredoka font.
 
-## Testy
+## Test
 
-    cd tests
-    npm install
     npx playwright install chromium
     npm test
 
-Zmienna `CHROMIUM=/ścieżka/do/chrome` pozwala użyć już zainstalowanej przeglądarki.
+Set `CHROMIUM=/path/to/chrome` to use a browser you already have.
 
-## Licencje
+## Adding a game
 
-Kod: [MIT](LICENSE). Kształty liter w `app/src/letters/outlines.json` pochodzą z czcionki Fredoka i mają licencję [SIL OFL 1.1](app/src/letters/OFL.txt).
+Create `games/<name>` and, for its tests, `tests/<name>`. When a second game needs code from the first one, move that code to `packages/<name>` and import it from both.
+
+## Licences
+
+Code: [MIT](LICENSE). The letter shapes in `games/letters/src/letters/outlines.json` come from the Fredoka font and are under the [SIL OFL 1.1](games/letters/src/letters/OFL.txt).

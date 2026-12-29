@@ -6,25 +6,25 @@ test.beforeEach(async ({ page }) => {
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   await page.goto('/');
-  await page.waitForFunction(() => window.literki);
+  await page.waitForFunction(() => window.abcLetters);
 });
 test.afterEach(() => expect(errors).toEqual([]));
 
-test('każda warstwa każdej litery jest szczelną bryłą', async ({ page }) => {
-  const open = await page.evaluate(() => literki.letters.flatMap((ch) => literki.layers.map((l) => [ch, l, literki.openEdges(ch, l)])).filter((r) => r[2]));
+test('every layer of every letter is a watertight solid', async ({ page }) => {
+  const open = await page.evaluate(() => abcLetters.letters.flatMap((ch) => abcLetters.layers.map((l) => [ch, l, abcLetters.openEdges(ch, l)])).filter((r) => r[2]));
   expect(open).toEqual([]);
 });
 
-test('zrzuty galerii pod trzema kątami', async ({ page }) => {
+test('gallery screenshots at three angles', async ({ page }) => {
   for (const angle of [-0.55, 0, 0.55]) {
-    await page.evaluate((a) => literki.angle(a), angle);
+    await page.evaluate((a) => abcLetters.angle(a), angle);
     await page.waitForTimeout(250);
-    await page.screenshot({ path: `screenshots/galeria${angle}.png` });
+    await page.screenshot({ path: `screenshots/gallery${angle}.png` });
   }
 });
 
-test('zbliżenia trudnych liter', async ({ page }) => {
-  await page.evaluate(() => literki.angle(0.45));
+test('close-ups of difficult letters', async ({ page }) => {
+  await page.evaluate(() => abcLetters.angle(0.45));
   for (const ch of 'SRKBGQ') {
     await page.keyboard.press(ch);
     await page.waitForTimeout(200);
