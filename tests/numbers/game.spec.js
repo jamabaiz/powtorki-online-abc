@@ -128,6 +128,8 @@ test('a long game leaves nothing behind in memory', async ({ page }) => {
 for (const [name, viewport] of Object.entries(PHONES)) test.describe(`on a phone held ${name}`, () => {
   test.use({ viewport, hasTouch: true, isMobile: true });
   test('things can be touched, never overlap and stay clear of buttons and keys', async ({ page }) => {
+    // The menu leaves slowly, as on a slow phone. Touches must not reach its tickets any more.
+    await page.addInitScript(() => addEventListener('DOMContentLoaded', () => document.head.insertAdjacentHTML('beforeend', '<style>#menu { transition-duration: 40s !important; transition-delay: 0s, 40s !important; }</style>')));
     await open(page, 'find');
     // Help comes after six quiet seconds and then touches count no more. A slow machine needs longer to measure all things.
     await page.evaluate(() => { numbers.clock.stopped = true; });
