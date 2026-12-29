@@ -4,7 +4,7 @@ import { THEMES } from '../core/themes.ts';
 import { letterWidth } from '../letters/letter';
 import { CLEARS, EXIT_NAMES, GROUND, pieces, play, screenX, screenY, stageInfo, type Actor } from '../theatre/index.ts';
 import { dropTile, forget } from './album.ts';
-import { showMenu, startGame } from './menu.ts';
+import { leaveGame, startGame } from './menu.ts';
 import { backstage as b, party, useTheme } from './play.ts';
 import { ui } from './text.ts';
 
@@ -16,7 +16,7 @@ const demos: Record<string, () => void> = {
   ...Object.fromEntries(THEMES.map((t) => [ui.themes[t], () => { if (!b.mode) startGame('letters'); useTheme(t); }])),
   [ui.tile]: () => skip(false),
   [ui.picture]: () => skip(true),
-  [ui.forget]: () => { forget(); showMenu(); },
+  [ui.forget]: () => { forget(); leaveGame(); },
 };
 /** Finishes tasks at once, up to the next tile or to the end of the picture. */
 function skip(whole: boolean) {

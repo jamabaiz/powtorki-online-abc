@@ -12,7 +12,8 @@ export default defineConfig({
   expect: { timeout: process.env.CI ? 100_000 : 10_000 },
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  workers: 2,
+  // CI machines have four cores.
+  workers: process.env.CI ? 4 : 2,
   reporter: 'list',
   use: {
     baseURL: 'http://localhost:4179',
