@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { LANGUAGES } from '@abc/shared/core/languages.ts';
 import { USUAL, OPERATIONS, RANGES, readChoice, writeChoice } from '../../games/numbers/src/core/choices.ts';
 import { NUMBERS } from '../../games/numbers/src/core/numbers.ts';
-import { LARGEST, places, seeded } from '../../games/numbers/src/core/places.ts';
+import { LARGEST, places, rowsFor, seeded } from '../../games/numbers/src/core/places.ts';
 import { HINT, MOST_FOOD, createSession } from '../../games/numbers/src/core/session.ts';
 import { HARDER_AFTER, MODES, MOST_THINGS, sums } from '../../games/numbers/src/core/tasks.ts';
 import { THINGS, MEALS } from '../../games/numbers/src/core/things.ts';
@@ -49,9 +49,18 @@ test('things to find are mixed with others, and never too many', () => {
     assert.ok(things.length > n && things.length <= MOST_THINGS && new Set(things).size >= 3);
   }
 });
+test('up to four things stand in one row, and up to ten in two halves', () => {
+  const rows = (count) => rowsFor(count, 1).join('+');
+  assert.deepEqual([1, 4, 5, 6, 7, 8, 9, 10].map(rows), ['1', '4', '3+2', '3+3', '4+3', '4+4', '5+4', '5+5']);
+  for (const aspect of [0.7, 1, 2.5, 6]) for (let count = 11; count <= 20; count++) {
+    const all = rowsFor(count, aspect);
+    assert.equal(all.reduce((a, b) => a + b), count);
+    assert.ok(all[0] - all.at(-1) <= 1);
+  }
+});
 test('things never overlap and never leave their area', () => {
-  for (const aspect of [0.7, 1, 1.4, 2.5]) for (let count = 1; count <= MOST_THINGS; count++) for (let seed = 0; seed < 20; seed++) for (const dice of [true, false]) {
-    const { columns, rows, at } = places(count, dice, aspect, seed), half = LARGEST / 2;
+  for (const aspect of [0.7, 1, 1.4, 2.5]) for (let count = 1; count <= MOST_THINGS; count++) for (let seed = 0; seed < 20; seed++) {
+    const { columns, rows, at } = places(count, aspect, seed), half = LARGEST / 2;
     assert.equal(at.length, count);
     at.forEach(([x, y], i) => {
       assert.ok(x >= half && y >= half && x <= columns - half && y <= rows - half);

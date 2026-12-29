@@ -1,9 +1,12 @@
 // What the tasks are built of: a row of digits and signs, things to count, and sheets of paper.
 import * as THREE from 'three';
+import { rowsFor } from '../core/places.ts';
 import { letterWidth } from '@abc/shared/letters/letter.ts';
 import { Actor, CLEARS, EXITS, GROUND, addToStage, badge, burst, calm, colorsOf, cut, ease, lineUp, removeFromStage, sheet, sticker, tween, view, type Exit } from '@abc/shared/theatre/index.ts';
 
 const { sin, max, min, PI } = Math;
+/** The most room between things and the number below them. */
+const NEAR = 0.15;
 
 // ---------- the free part of the stage ----------
 /** A part of the stage between two heights. */
@@ -17,7 +20,7 @@ export function freeArea(): Area {
   const top = wide ? 14 : max(lower(goal), lower(tools), lower(garland)) + 12;
   // On a large screen the middle of the task is the middle of the stage.
   const side = wide && innerHeight > 480 ? max(left, innerWidth - right) : 0;
-  return { left: (max(left, side) - innerWidth / 2) * unit, right: (min(right, innerWidth - side) - innerWidth / 2) * unit, top: view.h / 2 - view.raised - top * unit, bottom: GROUND };
+  return { left: (max(left, side) - innerWidth / 2) * unit, right: (min(right, innerWidth - side) - innerWidth / 2) * unit, top: view.h / 2 - view.raised - top * unit, bottom: GROUND + 0.06 };
 }
 export const widthOf = (a: Area) => a.right - a.left, heightOf = (a: Area) => a.top - a.bottom, middle = (a: Area) => (a.left + a.right) / 2;
 
@@ -53,10 +56,13 @@ export class Row {
   place(x: number, y: number, width: number, height: number, z = 0) {
     const { size, feet, xs } = lineUp(this.cells.map((c) => c.ch).join(''), height, width, this.cells.map((c) => (c.as === 'box' ? BOX : letterWidth(c.ch))));
     this.size = size;
+    this.wide = 2 * max(...xs.map((c, i) => c + (this.cells[i]!.as === 'box' ? BOX : letterWidth(this.cells[i]!.ch)) * size / 2));
     this.actors.forEach((a, i) => a.place(x + xs[i]!, y + feet - GROUND, size, z));
     this.boxes.forEach((b, i) => b?.frame.position.set(x + xs[i]!, y + feet - GROUND + 0.55 * size, z - 0.12));
   }
   size = 1;
+  /** From its left end to its right one. */
+  wide = 1;
   private grown = 0;
   /** Boxes that belong to something moving are there at once. */
   enter(wait = 0) {
@@ -129,7 +135,7 @@ export class Thing {
   jump() { this.bump = 1; }
   wrong() { this.shake = 1; }
   /** Makes it pale, so it does not count. */
-  dim() { this.paint(0.35); }
+  dim() { this.paint(0.45); }
   bright() { this.paint(1); }
   private paint(opacity: number) {
     const m = this.mesh.material as THREE.MeshBasicMaterial;
@@ -143,12 +149,12 @@ export class Thing {
   }
   remove() { removeFromStage(this.mesh); }
 }
-/** Lines things up in rows, at most `columns` in each. It fills the area from its middle. */
-export function inRows(things: Thing[], area: Area, columns: number, largest: number, z = 0) {
-  const rows = Math.ceil(things.length / columns), wide = min(columns, things.length), step = min(widthOf(area) / wide, heightOf(area) / rows, largest);
-  const left = middle(area) - ((wide - 1) * step) / 2, top = (area.top + area.bottom) / 2 + ((rows - 1) * step) / 2;
-  things.forEach((t, i) => t.place(left + (i % columns) * step, top - Math.floor(i / columns) * step, step * 0.94, z));
-  return step;
+/** Lines things up in the middle of the area, close to its lower edge, where the number stands. It returns their upper edge. */
+export function inRows(things: Thing[], area: Area, largest: number, rows = rowsFor(things.length, widthOf(area) / heightOf(area))) {
+  const step = min(widthOf(area) / rows[0]!, heightOf(area) / rows.length, largest), top = area.bottom + rows.length * step + min(NEAR, (heightOf(area) - rows.length * step) / 2);
+  let i = 0;
+  rows.forEach((length, row) => { for (let x = 0; x < length; x++) things[i++]?.place(middle(area) + (x - (length - 1) / 2) * step, top - (row + 0.5) * step, step * 0.94); });
+  return top;
 }
 
 // ---------- paper ----------
@@ -160,10 +166,23 @@ export class Paper {
   constructor() { addToStage(this.group); this.group.scale.setScalar(0.001); }
   /** Cuts it anew. */
   cut(x: number, y: number, parts: [shape: THREE.Shape, color: string, z: number][]) {
-    [...this.group.children].forEach(removeFromStage);
+    this.clear();
     for (const [shape, color, z] of parts) { const m = cut(shape, color, 0.04); m.position.z = z; this.group.add(m); }
     this.group.position.set(x, y, 0);
   }
+  /** A clear pane with a bright edge instead, which keeps what stands on it apart from any scenery. */
+  glaze({ left, right, top, bottom }: Area) {
+    this.clear();
+    const w = right - left, h = top - bottom, rim = 0.07, edge = sheet(w, h, 0.32);
+    edge.holes.push(new THREE.Path(sheet(w - 2 * rim, h - 2 * rim, 0.27).getPoints(8)));
+    for (const [shape, opacity] of [[sheet(w, h, 0.32), 0.72], [edge, 0.85]] as const) {
+      const m = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity, depthWrite: false }));
+      m.position.z = -0.4; m.renderOrder = -1; m.userData.own = true;
+      this.group.add(m);
+    }
+    this.group.position.set((left + right) / 2, (top + bottom) / 2, 0);
+  }
+  private clear() { [...this.group.children].forEach(removeFromStage); }
   show(wait = 0) { tween(calm ? 0.05 : 0.35, (k) => { this.shown = ease.back(k); }, undefined, wait); }
   hide() { tween(calm ? 0.05 : 0.22, (k) => { this.shown = 1 - ease.in(k); }); }
   jump() { this.bump = 1; }
