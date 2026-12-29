@@ -65,7 +65,8 @@ export function offerMarks(marks: ReadonlySet<string>) {
   });
 }
 /** Lifts the stage when keys that stay on the screen would cover the feet of the letters. */
-export function makeRoom() { lift(playing && staying() ? keys.offsetHeight / innerHeight : 0); }
+/** Numbers stand close to their keys. Letters keep some room. */
+export function makeRoom() { lift(playing && staying() ? keys.offsetHeight / innerHeight : 0, ['digits', 'pad'].includes(keys.dataset.order!)); }
 const staying = () => touch || keys.dataset.order === 'pad';
 /** Fills the pad, which a game has in place of a keyboard. A button with `data-ch` acts as that key. */
 export function fillPad(html: string) { keys.querySelector('.pad')!.innerHTML = html; makeRoom(); }

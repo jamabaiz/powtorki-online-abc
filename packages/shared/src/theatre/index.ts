@@ -12,4 +12,4 @@ export { GROUND, NEON, SCENES, sceneOf, sceneSvg, skyline, type SceneName } from
 export { Row, cells, type Cell } from './row.ts';
 export { burst } from './scraps.ts';
 export { CHANNELS, audible, mix, play, sound, speak, type Channel } from './sound.ts';
-export { badge, sticker } from './sticker.ts';
+export { badge, setPale, sticker } from './sticker.ts';

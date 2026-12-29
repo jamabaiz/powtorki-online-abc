@@ -1,5 +1,6 @@
 // A row of letters, digits and signs, some of which the child fills in.
 import * as THREE from 'three';
+import type { Area } from '../page/area.ts';
 import { letterWidth } from '../letters/letter.ts';
 import { Actor, colorsOf } from './actor.ts';
 import { addToStage, removeFromStage } from './engine.ts';
@@ -10,12 +11,14 @@ import { cut, sheet } from './paper.ts';
 import { GROUND } from './scenes.ts';
 import { burst } from './scraps.ts';
 
-const { sin, max, PI } = Math;
+const { sin, max, min, PI } = Math;
 /** `blank` is an unpainted letter to write over, `ready` a painted one to find on the keyboard, `box` an empty place, and `given` is there from the start. */
 export interface Cell { ch: string; as: 'given' | 'blank' | 'ready' | 'box' }
 export const cells = (text: string, as: Cell['as'] = 'given'): Cell[] => [...text].map((ch) => ({ ch, as }));
 /** All boxes are equally wide, so an empty one does not give away what belongs there. */
 const BOX = 0.92;
+/** The white and navy paper around a letter, for a letter of the height 1. */
+const OUTLINE = 0.08;
 interface Box { frame: THREE.Group; rim: THREE.Mesh; shake: number }
 export class Row {
   actors: Actor[];
@@ -42,10 +45,24 @@ export class Row {
   place(x: number, y: number, width: number, height: number, z = 0) {
     const { size, feet, xs } = lineUp(this.cells.map((c) => c.ch).join(''), height, width, this.cells.map((c) => (c.as === 'box' ? BOX : letterWidth(c.ch))));
     this.size = size;
+    const reach = this.cells.map(({ ch, as }) => (as === 'box' ? BOX * 0.52 : letterWidth(ch) / 2 + OUTLINE) * size), low = y + feet - GROUND;
+    this.bounds = { left: x + min(...xs.map((c, i) => c - reach[i]!)), right: x + max(...xs.map((c, i) => c + reach[i]!)), bottom: low - OUTLINE * size, top: low + (this.boxes.some(Boolean) ? 1.15 : 1 + OUTLINE) * size };
     this.actors.forEach((a, i) => a.place(x + xs[i]!, y + feet - GROUND, size, z));
     this.boxes.forEach((b, i) => b?.frame.position.set(x + xs[i]!, y + feet - GROUND + 0.55 * size, z - 0.12));
   }
+  /** Fits it like `place`, but so that nothing of it, not even the outline, leaves the area. It stands on the lower edge. */
+  fill(area: Area, height: number) {
+    const wide = area.right - area.left, centre = (area.left + area.right) / 2;
+    let x = centre, y = area.bottom, width = wide;
+    // The outline grows with the letters, so the first try shows how much room it needs.
+    for (let i = 0; i < 3; i++) {
+      this.place(x, y, width, height);
+      width -= max(0, this.bounds.right - this.bounds.left - wide); x += centre - (this.bounds.left + this.bounds.right) / 2; y += area.bottom - this.bounds.bottom;
+    }
+  }
   size = 1;
+  /** What it covers, with the outline of its letters. */
+  bounds: Area = { left: 0, right: 0, top: 0, bottom: 0 };
   private grown = 0;
   /** Boxes that belong to something moving are there at once. */
   enter(wait = 0) {

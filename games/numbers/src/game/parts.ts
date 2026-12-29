@@ -1,9 +1,12 @@
 // What the tasks are built of: things to count, and sheets of paper.
 import * as THREE from 'three';
+import { rowsFor } from '../core/places.ts';
 import { heightOf, middle, widthOf, type Area } from '@abc/shared/page/area.ts';
-import { addToStage, badge, calm, cut, ease, removeFromStage, sticker, tween } from '@abc/shared/theatre/index.ts';
+import { addToStage, badge, calm, cut, ease, removeFromStage, setPale, sheet, sticker, tween, view } from '@abc/shared/theatre/index.ts';
 
 const { sin, max, min, PI } = Math;
+/** The most room between things and the number below them. */
+const NEAR = 0.15;
 
 // ---------- things ----------
 export class Thing {
@@ -31,13 +34,10 @@ export class Thing {
   jump() { this.bump = 1; }
   wrong() { this.shake = 1; }
   /** Makes it pale, so it does not count. */
-  dim() { this.paint(0.35); }
-  bright() { this.paint(1); }
-  private paint(opacity: number) {
-    const m = this.mesh.material as THREE.MeshBasicMaterial;
-    m.opacity = opacity; m.alphaTest = 0.4 * opacity; m.needsUpdate = true;
-    this.mesh.castShadow = opacity === 1;
-  }
+  dim() { this.fade(true); }
+  bright() { this.fade(false); }
+  private pale = false;
+  private fade(pale: boolean) { if (pale !== this.pale) setPale(this.mesh, this.emoji, this.pale = pale); }
   update(dt: number) {
     this.bump = max(0, this.bump - dt / 0.35); this.shake = max(0, this.shake - dt / 0.4);
     this.mesh.scale.setScalar(max(0.001, this.size * this.shown * (1 + sin(this.bump * PI) * 0.2)));
@@ -45,12 +45,12 @@ export class Thing {
   }
   remove() { removeFromStage(this.mesh); }
 }
-/** Lines things up in rows, at most `columns` in each. It fills the area from its middle. */
-export function inRows(things: Thing[], area: Area, columns: number, largest: number, z = 0) {
-  const rows = Math.ceil(things.length / columns), wide = min(columns, things.length), step = min(widthOf(area) / wide, heightOf(area) / rows, largest);
-  const left = middle(area) - ((wide - 1) * step) / 2, top = (area.top + area.bottom) / 2 + ((rows - 1) * step) / 2;
-  things.forEach((t, i) => t.place(left + (i % columns) * step, top - Math.floor(i / columns) * step, step * 0.94, z));
-  return step;
+/** Lines things up in the middle of the area, close to its lower edge, where the number stands. It returns their upper edge. */
+export function inRows(things: Thing[], area: Area, largest: number, rows = rowsFor(things.length, widthOf(area) / heightOf(area))) {
+  const step = min(widthOf(area) / rows[0]!, heightOf(area) / rows.length, largest), top = area.bottom + rows.length * step + min(NEAR, (heightOf(area) - rows.length * step) / 2);
+  let i = 0;
+  rows.forEach((length, row) => { for (let x = 0; x < length; x++) things[i++]?.place(middle(area) + (x - (length - 1) / 2) * step, top - (row + 0.5) * step, step * 0.94); });
+  return top;
 }
 
 // ---------- paper ----------
@@ -62,10 +62,23 @@ export class Paper {
   constructor() { addToStage(this.group); this.group.scale.setScalar(0.001); }
   /** Cuts it anew. */
   cut(x: number, y: number, parts: [shape: THREE.Shape, color: string, z: number][]) {
-    [...this.group.children].forEach(removeFromStage);
+    this.clear();
     for (const [shape, color, z] of parts) { const m = cut(shape, color, 0.04); m.position.z = z; this.group.add(m); }
     this.group.position.set(x, y, 0);
   }
+  /** A clear pane with a bright edge instead, which keeps what stands on it apart from any scenery. */
+  glaze({ left, right, top, bottom }: Area) {
+    this.clear();
+    // It stands a little farther away, so it has to be larger to look as large as asked.
+    const z = -0.4, far = 1 - z / 14, w = (right - left) * far, h = (top - bottom) * far;
+    for (const [shape, opacity] of [[sheet(w, h, 0.45), 0.3], [sheet(w, h, 0.45, 0.025), 0.55]] as const) {
+      const m = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity, depthWrite: false }));
+      m.position.z = z; m.renderOrder = -1; m.userData.own = true;
+      this.group.add(m);
+    }
+    this.group.position.set(((left + right) / 2) * far, ((top + bottom) / 2 + view.raised) * far - view.raised, 0);
+  }
+  private clear() { [...this.group.children].forEach(removeFromStage); }
   show(wait = 0) { tween(calm ? 0.05 : 0.35, (k) => { this.shown = ease.back(k); }, undefined, wait); }
   hide() { tween(calm ? 0.05 : 0.22, (k) => { this.shown = 1 - ease.in(k); }); }
   jump() { this.bump = 1; }

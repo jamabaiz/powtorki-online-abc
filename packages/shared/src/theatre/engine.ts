@@ -22,7 +22,7 @@ Object.assign(sunLight.shadow.camera, { left: -13, right: 13, top: 9, bottom: -9
 scene.add(sunLight, new THREE.HemisphereLight('#ffffff', '#e4e8ff', 0.5));
 const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 60);
 camera.position.z = 14;
-/** The size of the stage, and how far its picture is lifted. */
+/** The size of the stage, and how far its picture is lifted, or lowered below 0. */
 export const view = { w: 1, h: 2 * 14 * Math.tan(THREE.MathUtils.degToRad(17.5)), raised: 0 };
 const onResize: (() => void)[] = [];
 export const whenResized = (f: () => void) => { onResize.push(f); };
@@ -46,10 +46,10 @@ export const onFrame = (part: (typeof parts)[number]) => { parts.push(part); };
 
 const DISTANCE = 14;
 let distance = DISTANCE;
-/** Lifts the picture so that the letters stand above `share` of the screen, counted from its lower edge. */
-export function lift(share: number) {
+/** Lifts the picture so that the letters stand above `share` of the screen, counted from its lower edge. `close` leaves no room below them, and lowers the picture where the keys are low. */
+export function lift(share: number, close = false) {
   const before = view.raised;
-  view.raised = share && Math.min(2, Math.max(0, share * view.h + 0.12 - (GROUND + view.h / 2)));
+  view.raised = share && Math.min(2, Math.max(close ? -0.8 : 0, share * view.h + (close ? 0.02 : 0.12) - (GROUND + view.h / 2)));
   if (before !== view.raised) onResize.forEach((f) => f());
 }
 /** The only camera move: a slow, slight zoom. Short tasks bring it closer, long ones take it back. */

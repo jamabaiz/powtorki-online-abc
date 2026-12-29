@@ -17,8 +17,7 @@ export type Task = Any & (
   | { mode: 'words' }
   /** The word is there, the number has to be typed. */
   | { mode: 'numerals'; word: string; thing: string }
-  /** `dice` puts the things like the dots on a die. */
-  | { mode: 'count'; things: readonly string[]; wanted: string; dice: boolean }
+  | { mode: 'count'; things: readonly string[]; wanted: string }
   /** Things of a few kinds, of which only one counts. */
   | { mode: 'find'; things: readonly string[]; wanted: string }
   | { mode: 'sums'; a: number; sign: '+' | '−'; b: number; thing: string }
@@ -62,7 +61,7 @@ export function createTasks(mode: Mode, language: Language, choice: Choice, rand
     case 'digits': { const next = inOrder(numbers(0, 9), random); return () => ({ mode, ...whole(next()), thing: thing() }); }
     case 'words': { const next = inOrder(numbers(1, 10), random, numbers(0, 10)); return () => { const n = next(); return { mode, n, answer: names[n]! }; }; }
     case 'numerals': { const next = inOrder(numbers(0, 10), random); return () => { const n = next(); return { mode, ...whole(n), word: names[n]!, thing: thing() }; }; }
-    case 'count': { const next = deck(numbers(1, 9), random); return () => { const n = next(), wanted = thing(); return { mode, ...whole(n), wanted, things: Array(n).fill(wanted), dice: n <= 6 && random() < 0.5 }; }; }
+    case 'count': { const next = deck(numbers(1, 9), random); return () => { const n = next(), wanted = thing(); return { mode, ...whole(n), wanted, things: Array(n).fill(wanted) }; }; }
     case 'find': {
       const next = deck(numbers(1, 9), random);
       return () => {

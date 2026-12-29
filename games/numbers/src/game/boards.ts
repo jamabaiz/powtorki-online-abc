@@ -4,11 +4,11 @@ import { freeArea, heightOf, middle, widthOf, type Area } from '@abc/shared/page
 import { EXIT_NAMES, LoadedTrain, Row, cells, cut, lying, play, polygon, sheet, view, type Exit } from '@abc/shared/theatre/index.ts';
 import { deck } from '@abc/shared/core/deck.ts';
 import { numbers } from '../core/numbers.ts';
-import { LARGEST, gridFor, places } from '../core/places.ts';
+import { LARGEST, places, rowsFor } from '../core/places.ts';
 import { WAGONS, type Task, type TaskOf } from '../core/tasks.ts';
 import { Paper, Thing, inRows } from './parts.ts';
 
-const { min, max, ceil } = Math;
+const { min, max } = Math;
 const exits = deck(EXIT_NAMES);
 export interface Stage {
   /** Happens only if the child is still in the same mode. */
@@ -21,6 +21,8 @@ export interface Stage {
 }
 /** More things than these are counted by notes only, because so many words would take too long. */
 const SPOKEN = 10;
+/** Things that come only with the answer stay for so many seconds after the last one, so there is time to look at them. */
+const LOOK = 1.8;
 
 /** A task on the stage. */
 export abstract class Board {
@@ -45,7 +47,7 @@ export abstract class Board {
   protected name(n: number, wait: number) { return max(wait, this.stage.say(n, wait)); }
   /** Fits everything to the screen, at first and after every change of its size. */
   abstract place(area: Area): void;
-  fit() { this.place(freeArea()); }
+  fit() { const area = freeArea(); this.place({ ...area, bottom: area.bottom + 0.06 }); }
   enter() {
     this.papers.forEach((p, i) => p.show(i * 0.08));
     this.things.forEach((t, i) => t.show(0.1 + i * 0.035));
@@ -79,7 +81,7 @@ export abstract class Board {
     this.over = true;
     this.things.forEach((t) => t.uncount());
     const end = this.tell(things.length, (i) => things[i]!.count(i + 1));
-    return (things.length > SPOKEN || !things.length ? this.name(things.length, end + 0.1) : end) + 0.5;
+    return (things.length > SPOKEN || !things.length ? this.name(things.length, end + 0.1) : end) + 0.9;
   }
   update(dt: number) { for (const part of [...this.rows, ...this.things, ...this.papers]) part.update(dt); }
   /** Takes everything away at once. */
@@ -98,14 +100,13 @@ class Digits extends Board {
   place(area: Area) {
     const h = heightOf(area), tall = min(4.1, h * (lying.matches ? 0.56 : 0.5));
     this.rows[0]!.place(middle(area), area.bottom, widthOf(area), tall);
-    const band = { ...area, bottom: area.bottom + tall * 1.08 };
-    inRows(this.things, band, max(3, min(5, gridFor(9, widthOf(band) / heightOf(band)).columns)), 1.5);
+    inRows(this.things, { ...area, bottom: area.bottom + tall * 1.08 }, 1.5);
   }
   override enter() { this.rows[0]!.enter(); play.rise(); }
   /** As many things as the digit says. */
   override reward() {
     this.over = true;
-    return (this.things.length ? this.tell(this.things.length, (i) => this.things[i]!.show()) : this.name(0, 0.3)) + 0.6;
+    return (this.things.length ? this.tell(this.things.length, (i) => this.things[i]!.show()) : this.name(0, 0.3)) + LOOK;
   }
 }
 class Words extends Board {
@@ -133,7 +134,7 @@ class Numerals extends Board {
     const h = heightOf(area), box = min(2.6, h * 0.36), word = min(1.7, h * 0.24);
     this.answer!.place(middle(area), area.bottom, widthOf(area), box);
     this.rows[0]!.place(middle(area), area.bottom + box * 1.2 + 0.1, widthOf(area), word);
-    inRows(this.things, { ...area, bottom: area.bottom + box * 1.2 + word * 1.35 + 0.1 }, lying.matches ? 10 : 5, 1.1);
+    inRows(this.things, { ...area, bottom: area.bottom + box * 1.2 + word * 1.35 + 0.1 }, 1.1);
   }
   override enter() { this.rows.forEach((r) => r.enter()); play.rise(); }
   override help() { this.things.forEach((t, i) => this.stage.later(i * 0.2, () => { if (!this.over) t.show(); })); }
@@ -141,13 +142,11 @@ class Numerals extends Board {
 /** Shared by `count` and `find`: scattered things and a box for their number. */
 class Scattered extends Board {
   private seed = Math.random() * 1e9;
-  protected dice = false;
   constructor(protected task: TaskOf<'count'> | TaskOf<'find'>, stage: Stage) {
     super(stage);
     this.answer = new Row(cells(task.answer, 'box'), stage.hue);
     this.rows = [this.answer];
     this.things = task.things.map((emoji) => new Thing(emoji));
-    this.dice = task.mode === 'count' && task.dice;
   }
   /** Low screens have no height to spare, so there the box stands beside the things. */
   protected box(area: Area) {
@@ -157,8 +156,10 @@ class Scattered extends Board {
   }
   place(area: Area) {
     const field = { ...area, bottom: area.bottom + this.box(area) + 0.1 }, [w, h] = [widthOf(field), heightOf(field)];
-    const { columns, rows, at } = places(this.things.length, this.dice, w / h, this.seed), cell = min(w / columns, h / rows, 1.9), [x, y] = [cell * (w / columns / cell > 1.35 ? 1.35 : w / columns / cell), cell * (h / rows / cell > 1.2 ? 1.2 : h / rows / cell)];
-    at.forEach(([c, r], i) => this.things[i]!.place(middle(field) + (c - columns / 2) * x, (field.top + field.bottom) / 2 - (r - rows / 2) * y, cell * LARGEST * 1.06));
+    const { columns, rows, at } = places(this.things.length, w / h, this.seed), cell = min(w / columns, h / rows, 1.9), [x, y] = [cell * (w / columns / cell > 1.35 ? 1.35 : w / columns / cell), cell * (h / rows / cell > 1.2 ? 1.2 : h / rows / cell)];
+    // Not far above the box, even where the screen is high.
+    const top = field.bottom + rows * y + min(0.6, (h - rows * y) / 2);
+    at.forEach(([c, r], i) => this.things[i]!.place(middle(field) + (c - columns / 2) * x, top - r * y, cell * LARGEST * 1.06));
   }
   protected right() { return inReadingOrder(this.things.filter((t) => t.emoji === this.task.wanted)); }
   protected dimOthers() { this.things.forEach((t) => { if (t.emoji !== this.task.wanted) t.dim(); }); }
@@ -191,14 +192,36 @@ class Find extends Scattered {
   override update(dt: number) { super.update(dt); this.sample.update(dt); }
   override remove() { super.remove(); this.sample.remove(); }
 }
-class Sums extends Board {
+/** The room between a pane and what stands on it, the same on all sides, and between the pictures and the sum. */
+const PAD = 0.22;
+/** A sum with pictures above it, on a pane in the middle of the stage. */
+abstract class OnPane extends Board {
+  protected pane = new Paper();
+  protected abstract share: number;
+  /** Places the pictures above the sum, in the middle of the area, and returns how wide and how high they are. */
+  protected abstract above(area: Area): { wide: number; high: number };
+  private layOut(area: Area): Area {
+    const inner = { left: area.left + PAD, right: area.right - PAD, top: area.top - PAD, bottom: area.bottom + PAD }, row = this.answer!;
+    row.fill(inner, min(this.things.length ? 2.1 : 3, heightOf(inner) * this.share));
+    const { wide, high } = this.things.length ? this.above({ ...inner, bottom: row.bounds.top + PAD }) : { wide: 0, high: -PAD }, half = max(widthOf(row.bounds), wide) / 2 + PAD;
+    return { left: middle(area) - half, right: middle(area) + half, top: row.bounds.top + PAD + high + PAD, bottom: area.bottom };
+  }
+  place(area: Area) {
+    const first = this.layOut(area), up = (area.top - first.top) / 2;
+    this.pane.glaze(this.layOut({ ...area, top: area.top + up, bottom: area.bottom + up }));
+  }
+}
+class Sums extends OnPane {
   private groups: Thing[][] = [];
+  protected share;
   constructor(private task: TaskOf<'sums'>, stage: Stage, pictures: boolean) {
     super(stage);
     this.number = task.n;
     const { a, sign, b, answer, thing } = task;
     this.answer = new Row([...cells(String(a)), ...cells(sign), ...cells(String(b)), ...cells('='), ...cells(answer, 'box')], stage.hue);
     this.rows = [this.answer];
+    this.papers = [this.pane];
+    this.share = pictures ? 0.32 : 0.6;
     if (!pictures) return;
     this.groups = sign === '+' ? [many(a, thing), many(b, thing)] : [many(a, thing)];
     this.things = this.groups.flat();
@@ -212,14 +235,18 @@ class Sums extends Board {
   /** The ones that are taken away stand at the end. */
   private gone() { return this.task.sign === '−' ? this.things.slice(this.task.a - this.task.b) : []; }
   private left() { return this.task.sign === '−' ? this.things.slice(0, this.task.a - this.task.b) : this.things; }
-  place(area: Area) {
-    const h = heightOf(area), pictures = this.things.length > 0, tall = min(pictures ? 2.1 : 3, h * (pictures ? 0.32 : 0.6));
-    this.answer!.place(middle(area), area.bottom, widthOf(area), tall);
-    if (!pictures) return;
-    const band = { ...area, bottom: area.bottom + this.answer!.size * 1.25 + 0.15 }, wide = this.groups.map((g) => min(5, g.length)), gap = 0.8;
-    const rows = max(...this.groups.map((g) => ceil(g.length / 5))), step = min(widthOf(band) / (wide.reduce((a, b) => a + b, 0) + gap * (wide.length - 1)), heightOf(band) / rows, 1.35);
-    let x = middle(band) - ((wide.reduce((a, b) => a + b, 0) + gap * (wide.length - 1)) * step) / 2;
-    this.groups.forEach((g, i) => { const w = wide[i]! * step; inRows(g, { ...band, left: x, right: x + w + 0.001 }, 5, step); x += w + gap * step; });
+  protected above(area: Area) {
+    // Pictures have an empty edge, which is not seen.
+    const edge = 0.08, gap = 0.6, n = this.groups.length, across = (rows: number[][]) => rows.reduce((sum, r) => sum + r[0]!, 0) + gap * (n - 1), down = (rows: number[][]) => max(...rows.map((r) => r.length));
+    const stepOf = (rows: number[][]) => min(widthOf(area) / (across(rows) - 2 * edge), heightOf(area) / (down(rows) - 2 * edge), 1.35);
+    let rows = this.groups.map((g) => rowsFor(g.length, widthOf(area) / n / heightOf(area)));
+    // Two groups side by side leave little room on a phone, so there four things may stand two by two.
+    const square = rows.map((r) => (r[0] === 4 && r.length === 1 ? [2, 2] : r));
+    if (n > 1 && stepOf(square) > stepOf(rows) * 1.2) rows = square;
+    const step = stepOf(rows), centre = area.bottom + (down(rows) / 2 - edge) * step;
+    let left = middle(area) - (across(rows) * step) / 2;
+    this.groups.forEach((g, i) => { const r = rows[i]!, half = (r.length * step) / 2, right = left + r[0]! * step; inRows(g, { left, right, top: centre + half, bottom: centre - half }, step, r); left = right + gap * step; });
+    return { wide: (across(rows) - 2 * edge) * step, high: (down(rows) - 2 * edge) * step };
   }
   override help() { this.count(this.left()); }
   override reward() { return this.things.length ? this.countAloud(this.left()) : super.reward(); }
@@ -307,22 +334,22 @@ class Trains extends Board {
   override update(dt: number) { this.train.update(dt); }
   override remove() { this.train.remove(); }
 }
-class Ten extends Board {
+class Ten extends OnPane {
   private frame = new Paper();
+  protected share = 0.3;
   constructor(private task: TaskOf<'ten'>, stage: Stage) {
     super(stage);
     this.answer = new Row([...cells(String(task.filled)), ...cells('+'), ...cells(task.answer, 'box'), ...cells('=10')], stage.hue);
     this.rows = [this.answer];
-    this.papers = [this.frame];
+    this.papers = [this.pane, this.frame];
     this.things = many(10, task.thing);
   }
-  place(area: Area) {
-    const h = heightOf(area), tall = min(2.1, h * 0.3);
-    this.answer!.place(middle(area), area.bottom, widthOf(area), tall);
-    const band = { ...area, bottom: area.bottom + this.answer!.size * 1.25 + 0.15 }, cell = min((widthOf(band) - 0.1) / 5.3, heightOf(band) / 2.3, 1.7), [x, y] = [middle(band), (band.top + band.bottom) / 2];
+  protected above(area: Area) {
+    const cell = min(widthOf(area) / 5.3, heightOf(area) / 2.3, 1.7), x = middle(area), y = area.bottom + cell * 1.15;
     const at = numbers(0, 9).map((i): [number, number] => [((i % 5) - 2) * cell, (i < 5 ? 0.5 : -0.5) * cell]);
     this.frame.cut(x, y, [[sheet(cell * 5.3, cell * 2.3, cell * 0.2), '#ffffff', -0.35], ...at.map(([cx, cy]): [THREE.Shape, string, number] => { const s = sheet(cell * 0.9, cell * 0.9, cell * 0.16); return [moved(s, cx, cy), '#ded3f5', -0.29]; })]);
     this.things.forEach((t, i) => t.place(x + at[i]![0], y + at[i]![1], cell * 0.9, -0.1));
+    return { wide: cell * 5.3, high: cell * 2.3 };
   }
   private missing() { return this.things.slice(this.task.filled); }
   override enter() { this.papers.forEach((p) => p.show()); this.things.slice(0, this.task.filled).forEach((t, i) => t.show(0.2 + i * 0.04)); this.rows.forEach((r) => r.enter(0.1)); play.rise(); }
@@ -332,7 +359,7 @@ class Ten extends Board {
     this.over = true;
     const missing = this.missing();
     missing.forEach((t) => t.uncount());
-    return this.tell(missing.length, (i) => { const t = missing[i]!; t.bright(); t.show(); t.count(i + 1); }) + 0.6;
+    return this.tell(missing.length, (i) => { const t = missing[i]!; t.bright(); t.show(); t.count(i + 1); }) + 0.9;
   }
 }
 const moved = (shape: THREE.Shape, x: number, y: number) => polygon(shape.getPoints(8).map((p) => [p.x + x, p.y + y]));
