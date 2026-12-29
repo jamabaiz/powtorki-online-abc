@@ -192,17 +192,16 @@ for (const [name, viewport] of Object.entries(PHONES)) test.describe(`on a phone
     await page.locator('#keys [data-ch=Enter]').tap();
     expect(await solved(page)).toBe(1);
   });
-  test('every mode fits, with its picture for a review', async ({ page }) => {
-    for (const mode of MODES) {
-      await page.goto('/?review');
-      await page.waitForFunction(() => window.numbers);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      await page.locator(`#tickets [data-mode=${mode}]`).tap();
-      await task(page); await skip(page, 2.5);
-      const { left, right } = await page.evaluate(() => numbers.edges());
-      expect(left).toBeGreaterThanOrEqual(-1); expect(right).toBeLessThanOrEqual(1);
-      await page.screenshot({ path: `screenshots/${name}-${mode}.png` });
-    }
+  // Each mode is a test of its own, because loading the page nine times takes minutes on a slow machine.
+  for (const mode of MODES) test(`${mode} fits, with its picture for a review`, async ({ page }) => {
+    await page.goto('/?review');
+    await page.waitForFunction(() => window.numbers);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.locator(`#tickets [data-mode=${mode}]`).tap();
+    await task(page); await skip(page, 2.5);
+    const { left, right } = await page.evaluate(() => numbers.edges());
+    expect(left).toBeGreaterThanOrEqual(-1); expect(right).toBeLessThanOrEqual(1);
+    await page.screenshot({ path: `screenshots/${name}-${mode}.png` });
   });
 });
 test('with reduced motion trains change without driving', async ({ browser }) => {

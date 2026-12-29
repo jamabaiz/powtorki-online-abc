@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { rowsFor } from '../core/places.ts';
 import { letterWidth } from '@abc/shared/letters/letter.ts';
-import { Actor, CLEARS, EXITS, GROUND, addToStage, badge, burst, calm, colorsOf, cut, ease, lineUp, removeFromStage, sheet, sticker, tween, view, type Exit } from '@abc/shared/theatre/index.ts';
+import { Actor, CLEARS, EXITS, GROUND, addToStage, badge, burst, calm, colorsOf, cut, ease, lineUp, removeFromStage, setPale, sheet, sticker, tween, view, type Exit } from '@abc/shared/theatre/index.ts';
 
 const { sin, max, min, PI } = Math;
 /** The most room between things and the number below them. */
@@ -30,6 +30,8 @@ export interface Cell { ch: string; as: 'given' | 'blank' | 'ready' | 'box' }
 export const cells = (text: string, as: Cell['as'] = 'given'): Cell[] => [...text].map((ch) => ({ ch, as }));
 /** All boxes are equally wide, so an empty one does not give away its digit. */
 const BOX = 0.92;
+/** The white and navy paper around a letter, for a letter of the height 1. */
+const OUTLINE = 0.08;
 interface Box { frame: THREE.Group; rim: THREE.Mesh; shake: number }
 export class Row {
   actors: Actor[];
@@ -56,13 +58,23 @@ export class Row {
   place(x: number, y: number, width: number, height: number, z = 0) {
     const { size, feet, xs } = lineUp(this.cells.map((c) => c.ch).join(''), height, width, this.cells.map((c) => (c.as === 'box' ? BOX : letterWidth(c.ch))));
     this.size = size;
-    this.wide = 2 * max(...xs.map((c, i) => c + (this.cells[i]!.as === 'box' ? BOX : letterWidth(this.cells[i]!.ch)) * size / 2));
+    const reach = this.cells.map(({ ch, as }) => (as === 'box' ? BOX * 0.52 : letterWidth(ch) / 2 + OUTLINE) * size), low = y + feet - GROUND;
+    this.bounds = { left: x + min(...xs.map((c, i) => c - reach[i]!)), right: x + max(...xs.map((c, i) => c + reach[i]!)), bottom: low - OUTLINE * size, top: low + (this.boxes.some(Boolean) ? 1.15 : 1 + OUTLINE) * size };
     this.actors.forEach((a, i) => a.place(x + xs[i]!, y + feet - GROUND, size, z));
     this.boxes.forEach((b, i) => b?.frame.position.set(x + xs[i]!, y + feet - GROUND + 0.55 * size, z - 0.12));
   }
+  /** Fits it like `place`, but so that nothing of it, not even the outline, leaves the area. It stands on the lower edge. */
+  fill(area: Area, height: number) {
+    let x = middle(area), y = area.bottom, width = widthOf(area);
+    // The outline grows with the letters, so the first try shows how much room it needs.
+    for (let i = 0; i < 3; i++) {
+      this.place(x, y, width, height);
+      width -= max(0, widthOf(this.bounds) - widthOf(area)); x += middle(area) - middle(this.bounds); y += area.bottom - this.bounds.bottom;
+    }
+  }
   size = 1;
-  /** From its left end to its right one. */
-  wide = 1;
+  /** What it covers, with the outline of its letters. */
+  bounds: Area = { left: 0, right: 0, top: 0, bottom: 0 };
   private grown = 0;
   /** Boxes that belong to something moving are there at once. */
   enter(wait = 0) {
@@ -135,13 +147,10 @@ export class Thing {
   jump() { this.bump = 1; }
   wrong() { this.shake = 1; }
   /** Makes it pale, so it does not count. */
-  dim() { this.paint(0.45); }
-  bright() { this.paint(1); }
-  private paint(opacity: number) {
-    const m = this.mesh.material as THREE.MeshBasicMaterial;
-    m.opacity = opacity; m.alphaTest = 0.4 * opacity; m.needsUpdate = true;
-    this.mesh.castShadow = opacity === 1;
-  }
+  dim() { this.fade(true); }
+  bright() { this.fade(false); }
+  private pale = false;
+  private fade(pale: boolean) { if (pale !== this.pale) setPale(this.mesh, this.emoji, this.pale = pale); }
   update(dt: number) {
     this.bump = max(0, this.bump - dt / 0.35); this.shake = max(0, this.shake - dt / 0.4);
     this.mesh.scale.setScalar(max(0.001, this.size * this.shown * (1 + sin(this.bump * PI) * 0.2)));
@@ -173,14 +182,14 @@ export class Paper {
   /** A clear pane with a bright edge instead, which keeps what stands on it apart from any scenery. */
   glaze({ left, right, top, bottom }: Area) {
     this.clear();
-    const w = right - left, h = top - bottom, rim = 0.07, edge = sheet(w, h, 0.32);
-    edge.holes.push(new THREE.Path(sheet(w - 2 * rim, h - 2 * rim, 0.27).getPoints(8)));
-    for (const [shape, opacity] of [[sheet(w, h, 0.32), 0.72], [edge, 0.85]] as const) {
+    // It stands a little farther away, so it has to be larger to look as large as asked.
+    const z = -0.4, far = 1 - z / 14, w = (right - left) * far, h = (top - bottom) * far;
+    for (const [shape, opacity] of [[sheet(w, h, 0.45), 0.3], [sheet(w, h, 0.45, 0.025), 0.55]] as const) {
       const m = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity, depthWrite: false }));
-      m.position.z = -0.4; m.renderOrder = -1; m.userData.own = true;
+      m.position.z = z; m.renderOrder = -1; m.userData.own = true;
       this.group.add(m);
     }
-    this.group.position.set((left + right) / 2, (top + bottom) / 2, 0);
+    this.group.position.set(((left + right) / 2) * far, ((top + bottom) / 2 + view.raised) * far - view.raised, 0);
   }
   private clear() { [...this.group.children].forEach(removeFromStage); }
   show(wait = 0) { tween(calm ? 0.05 : 0.35, (k) => { this.shown = ease.back(k); }, undefined, wait); }

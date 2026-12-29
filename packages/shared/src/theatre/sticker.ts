@@ -17,34 +17,43 @@ function draw(o: CanvasRenderingContext2D, image: HTMLImageElement) {
   }
   o.drawImage(art, 0, 0);
 }
+/** Covers a picture with thin white paper, so it is pale but stays in front of the scenery. */
+function fade(o: CanvasRenderingContext2D) { o.globalCompositeOperation = 'source-atop'; o.fillStyle = '#ffffff94'; o.fillRect(0, 0, n, n); }
 /** The same picture on the stage a few times needs one texture. */
 const maps = new Map<string, { map: THREE.CanvasTexture; users: number }>();
-function mapOf(emoji: string) {
-  let entry = maps.get(emoji);
+function mapOf(emoji: string, pale = false) {
+  const key = emoji + (pale ? ' pale' : '');
+  let entry = maps.get(key);
   if (!entry) {
     const [out, o] = make();
     const map = new THREE.CanvasTexture(out);
     map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
-    loadPicture(emoji).then((image) => { draw(o, image); map.needsUpdate = true; }, () => { /* no connection: the task can be solved without it */ });
-    maps.set(emoji, entry = { map, users: 0 });
+    loadPicture(emoji).then((image) => { draw(o, image); if (pale) fade(o); map.needsUpdate = true; }, () => { /* no connection: the task can be solved without it */ });
+    maps.set(key, entry = { map, users: 0 });
   }
   entry.users++;
   return entry.map;
 }
-function letGo(emoji: string) {
-  const entry = maps.get(emoji)!;
+function letGo(emoji: string, pale: boolean) {
+  const key = emoji + (pale ? ' pale' : ''), entry = maps.get(key)!;
   if (--entry.users) return;
   entry.map.dispose();
-  maps.delete(emoji);
+  maps.delete(key);
 }
 /** A picture on the stage. It is empty for the moment in which its file loads. */
 export function sticker(emoji: string, size: number) {
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: mapOf(emoji), transparent: true, alphaTest: 0.4 }));
   mesh.castShadow = true;
   mesh.userData.own = true;
-  mesh.userData.release = () => letGo(emoji);
+  mesh.userData.release = () => letGo(emoji, false);
   scene.add(mesh);
   return mesh;
+}
+/** Makes a sticker pale, or bright again. */
+export function setPale(mesh: THREE.Mesh, emoji: string, pale: boolean) {
+  (mesh.material as THREE.MeshBasicMaterial).map = mapOf(emoji, pale);
+  (mesh.userData.release as () => void)();
+  mesh.userData.release = () => letGo(emoji, pale);
 }
 
 const badges = new Map<number, THREE.CanvasTexture>();
