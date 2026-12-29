@@ -54,7 +54,7 @@ test('every new word stands in the middle of the screen', async ({ page }) => {
   }
 });
 
-test('tasks uncover a picture that moves to the album and survives a reload', async ({ page }) => {
+test('every task fills a dot and every fifth one drops a tile', async ({ page }) => {
   await page.goto('/prototype.html');
   await page.locator('#tickets [data-mode=letters]').click();
   await expect(page.locator('#goal .tiles i')).toHaveCount(4);
@@ -63,10 +63,15 @@ test('tasks uncover a picture that moves to the album and survives a reload', as
   await expect(page.locator('#goal .tiles .off')).toHaveCount(1);
   await page.keyboard.press(await page.evaluate(() => prototype.wanted()));
   await expect(page.locator('#goal .dots .on')).toHaveCount(1);
+});
+
+test('a finished picture moves to the album, brings its theme and survives a reload', async ({ page }) => {
+  await page.goto('/prototype.html');
+  await page.locator('#tickets [data-mode=letters]').click();
   await page.waitForFunction(() => prototype.wanted());
   await page.evaluate(() => prototype.demos['Cały obrazek']());
   await expect(page.locator('#goal')).toHaveClass(/present/);
-  await expect(page.locator('#goal .tiles i')).toHaveCount(6, { timeout: 40_000 });
+  await expect(page.locator('#goal .tiles i')).toHaveCount(6);
   await page.reload();
   await page.locator('#open-album').click();
   await expect(page.locator('#album section').first().locator('.picture')).toHaveCount(4);
