@@ -7,13 +7,13 @@ import { baseLetter, keyOrder, letterOf, matches } from '@abc/shared/core/input.
 import { FIRST_THEME, nextTheme, type Theme } from '@abc/shared/core/themes.ts';
 import { fetchFonts, fontNamed } from '@abc/shared/letters/fonts.ts';
 import { letterWidth } from '@abc/shared/letters/letter.ts';
-import { freeArea, heightOf } from '@abc/shared/page/area.ts';
+import { freeArea, halfway, heightOf } from '@abc/shared/page/area.ts';
 import { createGoal, party } from '@abc/shared/page/goal.ts';
 import { offerMarks, showKeys } from '@abc/shared/page/keys.ts';
 import { settings } from '@abc/shared/page/storage.ts';
 import { createVisits } from '@abc/shared/page/visit.ts';
 import { loadPicture } from '@abc/shared/pictures/index.ts';
-import { Actor, CLEARS, EXITS, EXIT_NAMES, LoadedTrain, addToStage, after, burst, colorsOf, cut, ease, evenWidths, frame, lineUp, look, lying, onPhone, paperBalloon, paperBubble, play, polygon, removeFromStage, showScene, sound, standing, sticker, tween, view, whenResized, type Exit } from '@abc/shared/theatre/index.ts';
+import { Actor, CLEARS, EXITS, EXIT_NAMES, FEET, GROUND, LoadedTrain, addToStage, after, burst, colorsOf, cut, ease, evenWidths, frame, lineUp, look, lying, onPhone, paperBalloon, paperBubble, play, polygon, removeFromStage, showScene, sound, standing, sticker, tween, view, whenResized, type Exit } from '@abc/shared/theatre/index.ts';
 import type { Mode } from '../core/languages.ts';
 import { createSession, type Session } from '../core/session.ts';
 import { letterId, tasks } from '../core/tasks.ts';
@@ -46,8 +46,11 @@ const wanted = () => (mode === 'balloons' ? floating[0]?.actor.ch : round || tra
 const PEG = 0.7;
 function layout(text: string, picture: boolean, hidden: boolean) {
   const small = onPhone(), single = text.length === 1;
+  // On a phone, letters without a picture stand halfway between the buttons and the keys.
+  const floats = small && !picture;
   const height = single ? (standing.matches ? 2.4 : small ? 3.2 : 4.1) : picture ? (lying.matches ? 1.7 : 2.3) : small ? 2.9 : 3.6;
-  return lineUp(text, height, view.w * (small && text.length < 3 ? 0.74 : 0.88), hidden ? evenWidths(text, PEG) : undefined);
+  const line = lineUp(text, height, view.w * (small && text.length < 3 ? 0.74 : 0.88), hidden ? evenWidths(text, PEG) : undefined), up = floats ? Math.max(0, halfway(freeArea()) - (line.head + GROUND) / 2 - FEET * line.size) : 0;
+  return { ...line, feet: line.feet + up, head: line.head + up };
 }
 function place() {
   train?.place(heightOf(freeArea()) * 0.42);
@@ -106,7 +109,7 @@ function next() {
   if (hidden) round.pegs = actors.map(() => { const p = cut(polygon([[-0.5, -0.07], [0.5, -0.07], [0.5, 0.07], [-0.5, 0.07]]), '#ffffff', 0.04); addToStage(p); return p; });
   place();
   if (round.picture) { const p = round.picture; p.scale.setScalar(0.001); tween(0.45, (k) => p.scale.setScalar(Math.max(0.001, ease.back(k))), undefined, 0.1); }
-  if (!hidden) actors.forEach((a, i) => a.enter(i * 0.07, i ? 'resting' : 'waiting'));
+  if (!hidden) actors.forEach((a, i) => a.enter(i * 0.07, i ? 'resting' : 'waiting', a.home.y - GROUND));
   play.rise();
   frame(task.text.length);
   keyboard();

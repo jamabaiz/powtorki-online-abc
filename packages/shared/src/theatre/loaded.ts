@@ -1,9 +1,13 @@
 // A train on its rail whose wagons carry letters or numbers. Some wagons are empty, and the child fills them.
+import { letterReach } from '../letters/letter.ts';
 import { addToStage, removeFromStage, view } from './engine.ts';
 import { cut, polygon } from './paper.ts';
 import { Row, cells } from './row.ts';
 import { GROUND } from './scenes.ts';
 import { createTrain } from './train.ts';
+
+/** How far the marks of a text reach over and under its letters. */
+const reachOf = (text: string) => { const all = [...text].map((ch) => letterReach(ch)); return { above: Math.max(...all.map((r) => r.above)), below: Math.max(...all.map((r) => r.below)) }; };
 
 export class LoadedTrain {
   rows: Row[];
@@ -12,7 +16,7 @@ export class LoadedTrain {
   /** For each letter that the child types: its row and its place there. */
   private route: [Row, number][] = [];
   /** `gaps` are the places of the empty wagons. */
-  constructor(texts: readonly string[], gaps: readonly number[], hue: number) {
+  constructor(private texts: readonly string[], gaps: readonly number[], hue: number) {
     this.train = createTrain(texts.length, hue);
     this.rows = texts.map((text, i) => {
       const gap = gaps.includes(i), row = new Row(cells(text, gap ? 'box' : 'given'), hue + i + 3, (o) => this.train.board(i, o));
@@ -26,7 +30,12 @@ export class LoadedTrain {
     this.rail.position.set(0, GROUND + 0.04, -0.1);
     this.train.place(0, GROUND + 0.12, Math.min((view.w * 0.97) / this.train.length, height, 2.1));
     const { y, width, height: tall } = this.train.seat;
-    this.rows.forEach((r) => r.place(0, y, width, tall, 0.24));
+    this.rows.forEach((r, i) => {
+      // C and Ć are equally large and stand on one line. A mark may look out of its wagon.
+      const { above, below } = reachOf(this.texts[i]!), height = tall * (1 + above + below);
+      r.place(0, y, width, height, 0.24);
+      if (below) r.place(0, y - below * r.size, width, height, 0.24);
+    });
   }
   arrive() { this.rows.forEach((r) => r.enter()); this.train.arrive(); }
   /** Whistles and leaves. It returns the seconds until the next one may come. */

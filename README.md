@@ -20,7 +20,7 @@ Planned work is in the [issues](https://github.com/jamabaiz/powtorki-online-abc/
     npm run dev
 
 This opens the game. Add `?review` to the address for a panel that replays each motion. At `/gallery.html` a key enlarges its letter, and Esc shows all letters again.
-`npm run outlines -w @abc/shared` rebuilds the shapes of letters and digits from the Fredoka font. `npm run pictures -w @abc/shared` copies the pictures again, after a new emoji was added or another set chosen.
+`npm run outlines -w @abc/shared` rebuilds the shapes of letters and digits from the Fredoka font. `npm run marks -w @abc/shared` adds the Polish letters that Fredoka lacks, for the texts of the page. `npm run pictures -w @abc/shared` copies the pictures again, after a new emoji was added or another set chosen.
 `packages/shared/tools/audio/speak.py --game letters` records new or changed letters, syllables and words, and `--game numbers` the numbers. It needs Python and a speech model, and the file says how to set them up. Listen to every new recording before you commit it.
 
 ## Test
@@ -86,6 +86,6 @@ Everything in the repository is in English: files, code, branches, commits, issu
 
 ## Licences
 
-Code: [MIT](LICENSE). The shapes of letters and digits in `packages/shared/src/letters/outlines.json` come from the Fredoka font and are under the [SIL OFL 1.1](packages/shared/src/letters/OFL.txt). The extra shapes for balloons come from three more fonts under [the same licence](packages/shared/src/letters/shapes/OFL.txt). The pictures come from [Noto Emoji](https://github.com/googlefonts/noto-emoji) by Google, under [Apache 2.0](packages/shared/src/pictures/LICENSE.txt).
+Code: [MIT](LICENSE). The shapes of letters and digits in `packages/shared/src/letters/outlines.json`, and the Polish letters in `marks.otf` beside it, come from the Fredoka font and are under the [SIL OFL 1.1](packages/shared/src/letters/OFL.txt). The extra shapes for balloons come from three more fonts under [the same licence](packages/shared/src/letters/shapes/OFL.txt). The pictures come from [Noto Emoji](https://github.com/googlefonts/noto-emoji) by Google, under [Apache 2.0](packages/shared/src/pictures/LICENSE.txt).
 
 The recordings in `games/letters/src/voice` and `games/numbers/src/voice` are synthetic speech made with [Wilga 1.5](https://huggingface.co/lion-ai/wilga-1.5) by lion-ai. They are under [CC BY-NC 4.0](games/letters/src/voice/LICENSE.txt), so they may not be used commercially.

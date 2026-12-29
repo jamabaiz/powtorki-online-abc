@@ -31,9 +31,8 @@ export function syllablesInPlay(language: Language, choice: Choice): readonly st
 
 /** Every train that carries a piece of the alphabet, with one empty wagon or two. Only letters in play are missing. */
 function trains(language: Language, choice: Choice): Task[] {
-  const { alphabet, letters } = PACKS[language], inPlay = lettersInPlay(language, choice);
-  // Letters with marks have their places in the alphabet only once the parent has chosen them.
-  const line = letters.filter((ch) => alphabet.includes(ch) || inPlay.includes(ch));
+  // The order is always the whole alphabet, with Ą after A, also while no letter with a mark is in play.
+  const { letters: line } = PACKS[language], inPlay = lettersInPlay(language, choice);
   return line.slice(WAGONS - 1).flatMap((_, first) => {
     const wagons = line.slice(first, first + WAGONS), can = wagons.flatMap((ch, i) => (inPlay.includes(ch) ? [i] : []));
     return [...can.map((i) => [i]), ...can.flatMap((i) => can.filter((j) => j > i).map((j) => [i, j]))].map((gaps) => ({

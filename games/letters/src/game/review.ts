@@ -55,6 +55,8 @@ window.game = {
   dresses: () => b.floating.map(({ actor: { dress } }) => `${dress.font?.name} ${dress.finish}`),
   /** Where the task begins and ends on the screen. */
   edges: () => b.round && { left: edge(b.round.actors[0]!, -1), right: edge(b.round.actors.at(-1)!, 1) },
+  /** Where the first letter begins and ends, from the top of the screen, from 0 to 1. */
+  heights: () => { const a = b.round?.actors[0]; return a && { top: (1 - screenY(a.home.y + 1.05 * a.size)) / 2, bottom: (1 - screenY(a.home.y + 0.05 * a.size)) / 2 }; },
   /** The middles of the lines under hidden letters, on the screen. */
   pegs: () => b.round?.pegs.map((p) => screenX(p.position.x)) ?? [],
   /** How far from the top of the screen letters stand, from 0 to 1. */

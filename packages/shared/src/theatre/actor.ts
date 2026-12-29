@@ -9,6 +9,8 @@ import { burst } from './scraps.ts';
 const { sin, PI, max } = Math;
 export const colorsOf = (i: number) => PALETTE[i % PALETTE.length]!;
 const blank = new THREE.MeshStandardMaterial({ color: '#d5cfe6', roughness: 0.75 });
+/** A letter stands this far over the ground, so that its outline is seen. */
+export const FEET = 0.05;
 export class Actor {
   root = new THREE.Group();
   /** Rotates and squashes around the feet. */
@@ -23,7 +25,7 @@ export class Actor {
   shake = 0;
   constructor(public ch: string, public color: number, painted = true, public dress: Dress = {}) {
     this.letter = makeLetter(ch, color, dress);
-    this.letter.position.y = 0.55;
+    this.letter.position.y = 0.5 + FEET;
     this.body = this.letter.children[2] as THREE.Mesh;
     this.paint = this.body.material as THREE.Material;
     if (!painted) this.body.material = blank;
@@ -34,12 +36,12 @@ export class Actor {
   }
   place(x: number, y: number, size: number, z = 0) { this.home.set(x, y, z); this.size = size; this.root.position.copy(this.home); this.pivot.scale.setScalar(size); }
   center() { return this.home.clone().add(new THREE.Vector3(0, 0.55 * this.size, 0)); }
-  /** Entrance: rises out of the slot behind the strip, overshoots once, settles. */
-  enter(wait = 0, mood: Actor['mood'] = 'waiting') {
+  /** Entrance: rises out of the slot behind the strip, overshoots once, settles. `above` is how far over the strip it will stand. */
+  enter(wait = 0, mood: Actor['mood'] = 'waiting', above = 0) {
     tween(calm ? 0.2 : 0.55, (k) => {
       this.root.visible = true;
       const e = ease.back(k);
-      this.root.position.y = this.home.y - (1 - e) * this.size * 1.3;
+      this.root.position.y = this.home.y - (1 - e) * (this.size * 1.3 + (e < 1 ? above : 0));
       const stretch = sin(k * PI) * 0.1;
       this.pivot.scale.set(this.size * (1 - stretch), this.size * (1 + stretch), this.size);
     }, () => { this.mood = mood; this.clock = 0; }, wait);

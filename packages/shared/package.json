@@ -6,6 +6,7 @@
   "exports": { "./*": "./src/*" },
   "scripts": {
     "outlines": "node tools/make-outlines.mjs",
+    "marks": "node tools/make-marks.mjs",
     "pictures": "node tools/get-pictures.mjs"
   },
   "dependencies": {

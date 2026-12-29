@@ -1,5 +1,5 @@
 // The paper theatre: scenery, letters, scraps and motion. It knows no rules of the game.
-export { Actor, colorsOf } from './actor.ts';
+export { Actor, FEET, colorsOf } from './actor.ts';
 export { celebrate } from './celebration.ts';
 export { addToStage, clock, frame, lift, removeFromStage, screenX, screenY, skip, stageInfo, start, under, view, whenResized } from './engine.ts';
 export { CLEARS, EXITS, EXIT_NAMES, paperBalloon, paperBubble, pieces, type Exit } from './exits.ts';
@@ -11,5 +11,5 @@ export { look, showScene } from './scenery.ts';
 export { GROUND, NEON, SCENES, sceneOf, sceneSvg, skyline, type SceneName } from './scenes.ts';
 export { Row, cells, type Cell } from './row.ts';
 export { burst } from './scraps.ts';
-export { CHANNELS, audible, mix, play, sound, speak, type Channel } from './sound.ts';
+export { CHANNELS, audible, mix, play, silence, sound, speak, type Channel } from './sound.ts';
 export { badge, setPale, sticker } from './sticker.ts';

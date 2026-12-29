@@ -240,13 +240,12 @@ test('trains carry a piece of the alphabet in its order, and only letters in pla
     for (const { wagons, gaps, text } of all) {
       const places = wagons.map((ch) => letters.indexOf(ch));
       assert.equal(wagons.length, WAGONS);
-      assert.deepEqual(places, places.toSorted((a, b) => a - b));
+      // Neighbours in the whole alphabet, Ą after A, whatever is in play.
+      assert.deepEqual(places, places.map((_, i) => places[0] + i));
       assert.equal(text, gaps.map((i) => wagons[i]).join(''));
       assert.ok([...text].every((ch) => inPlay.includes(ch)));
     }
     assert.deepEqual(new Set(all.map((t) => t.text).filter((t) => t.length === 1)), new Set(inPlay));
-    // A letter with a mark stands in the alphabet only once it is in play.
-    if (language === 'pl') assert.equal(all.some((t) => t.wagons.join('') === 'KLŁM'), inPlay.includes('Ł'));
   }
 });
 test('trains lose a second letter after a while, and get it back when a child needs help', () => {
@@ -255,4 +254,12 @@ test('trains lose a second letter after a while, and get it back when a child ne
   assert.equal(gaps(), 2);
   for (let i = 0; i < 2; i++) { session.wait(HINT.afterSeconds); solve(session); session.next(); }
   assert.equal(gaps(), 1);
+});
+test('a plain A for the Ą of a train counts only once help shows that key', () => {
+  const session = createSession('train', 'pl', seeded(5), { letters: ['Ą'], words: [] });
+  assert.equal(session.wanted, 'Ą');
+  for (let i = 0; i < HINT.afterMisses; i++) assert.equal(session.press('a').type, 'miss');
+  assert.equal(session.press('a').type, 'hit');
+  session.next();
+  assert.equal(session.press('ą').type, 'hit');
 });

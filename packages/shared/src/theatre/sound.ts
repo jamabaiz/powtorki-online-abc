@@ -40,21 +40,35 @@ function note(freq: number, to: number, time: number, type: OscillatorType, volu
   o.connect(g).connect(out.effects);
   o.start(t); o.stop(t + time);
 }
-let speaking: { source: AudioBufferSourceNode; gain: GainNode } | undefined;
-/** Plays a recording after `wait` seconds. One voice speaks at a time, so a quick child hears the newest one. */
+interface Speaking { source: AudioBufferSourceNode; gain: GainNode; end: number }
+let speaking: Speaking[] = [];
+/** More voices at once would only be noise. */
+const VOICES = 3;
+const fade = ({ source, gain }: Speaking, t: number) => { gain.gain.setTargetAtTime(0, t, 0.02); source.stop(t + 0.1); };
+/** Ends everything that is being said, or was about to be. */
+export function silence() {
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  speaking.forEach((s) => fade(s, t)); speaking = [];
+  hush.gain.cancelScheduledValues(t);
+  hush.gain.setTargetAtTime(1, t, 0.3);
+}
+/** Plays a recording after `wait` seconds. A quick child hears each one to its end: the older ones go on, a little quieter, under the newest. */
 export function speak(voice: AudioBuffer, wait = 0) {
   if (!audible('voice') || !ctx) return;
   const t = ctx.currentTime;
-  if (speaking) { speaking.gain.gain.setTargetAtTime(0, t, 0.02); speaking.source.stop(t + 0.1); }
-  const source = ctx.createBufferSource(), gain = ctx.createGain();
+  speaking = speaking.filter((s) => s.end > t);
+  while (speaking.length >= VOICES) fade(speaking.shift()!, t);
+  speaking.forEach((s) => s.gain.gain.setTargetAtTime(0.6, t + wait, 0.05));
+  const source = ctx.createBufferSource(), gain = ctx.createGain(), end = t + wait + voice.duration;
   source.buffer = voice;
   source.connect(gain).connect(out.voice);
   source.start(t + wait);
-  // The music steps back while the voice speaks.
+  // The music steps back while a voice speaks.
   hush.gain.cancelScheduledValues(t);
-  hush.gain.setTargetAtTime(0.3, t + wait, 0.08);
-  hush.gain.setTargetAtTime(1, t + wait + voice.duration, 0.5);
-  speaking = { source, gain };
+  hush.gain.setTargetAtTime(0.3, speaking.length ? t : t + wait, 0.08);
+  speaking.push({ source, gain, end });
+  hush.gain.setTargetAtTime(1, Math.max(...speaking.map((s) => s.end)), 0.5);
 }
 let hiss: AudioBuffer | undefined;
 /** One puff of a steam engine: a short breath of noise. */
