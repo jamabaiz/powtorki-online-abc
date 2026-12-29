@@ -1,4 +1,4 @@
-import type { Mode } from './content';
+import type { Mode } from '../core/languages.ts';
 
 /** Every text of the interface. A new interface language is one more entry. */
 const TEXTS = {

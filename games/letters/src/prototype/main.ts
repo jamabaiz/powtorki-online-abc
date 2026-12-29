@@ -1,5 +1,7 @@
 import * as THREE from 'three';
-import { PACKS, deck, tasks, type Lang, type Mode, type Task } from './content';
+import { deck } from '../core/deck.ts';
+import { PACKS, type Language as Lang, type Mode } from '../core/languages.ts';
+import { tasks, type Task } from '../core/tasks.ts';
 import { SCENES, cut, polygon, sceneSvg } from './paper';
 import { letterWidth } from '../letters/letter';
 import { Actor, CLEARS, EXITS, EXIT_NAMES, GROUND, addToStage, after, burst, celebrate, colorsOf, ease, frame, paperBalloon, removeFromStage, screenX, showScene, start, sticker, tween, view, whenResized, type Exit } from './stage';
@@ -23,7 +25,7 @@ const HINT_AFTER = 6, TASKS_PER_PARTY = 10;
 
 let lang: Lang = 'pl';
 let mode: Mode | null = null;
-let draw: () => Task = () => ({ text: 'A' });
+let draw: () => Task = () => ({ id: '', text: 'A' });
 let round: { task: Task; at: number; actors: Actor[]; picture?: THREE.Mesh; pegs: THREE.Mesh[] } | null = null;
 let titles: Actor[] = [];
 let floating: { actor: Actor; balloon: THREE.Group; slot: number; phase: number; age: number }[] = [];

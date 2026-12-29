@@ -5,7 +5,7 @@ import ClipperLib from 'clipper-lib';
 import data from '../letters/outlines.json';
 import { LAYERS, PALETTE, letterWidth, makeLetter } from '../letters/letter';
 import { LIT, SCENES, cloudMesh, cut, disc, layerMesh, paper, polygon, star } from './paper';
-import type { Mode } from './content';
+import type { Mode } from '../core/languages.ts';
 
 export const GROUND = -2.05;
 export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;

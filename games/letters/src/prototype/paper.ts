@@ -1,6 +1,6 @@
 // Paper theatre scenery: every scene is a few cut-paper layers behind the stage strip.
 import * as THREE from 'three';
-import type { Mode } from './content';
+import type { Mode } from '../core/languages.ts';
 
 type Kind = 'hills' | 'waves' | 'houses' | 'pines' | 'peaks' | 'clouds';
 export interface Layer { kind: Kind; color: string; y: number; amp: number; z: number }

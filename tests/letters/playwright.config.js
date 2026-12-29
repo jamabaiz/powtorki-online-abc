@@ -6,6 +6,7 @@ const gpu = process.env.CI
   : ['--ignore-gpu-blocklist', '--enable-gpu', '--use-angle=gl-egl'];
 
 export default defineConfig({
+  testMatch: '*.spec.js',
   timeout: 60_000,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,

@@ -4,7 +4,9 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "test": "playwright test"
+    "test": "npm run test:core && npm run test:browser",
+    "test:core": "node --test core.test.js",
+    "test:browser": "playwright test"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1"
