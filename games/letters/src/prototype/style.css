@@ -90,4 +90,10 @@ body:not(.in-menu) #review { top: 200px; }
   #tickets button { width: min(28vw, 17vh); } #tickets .art { font-size: min(8.4vw, 5vh); }
   #progress { top: 80px; } #review { top: auto; bottom: 27vh; } body:not(.in-menu) #review { top: 134px; bottom: auto; } .in-menu #review { display: none; }
 }
+/* A phone held sideways: two rows of larger keys fit below the letters, three would cover them. */
+@media (max-height: 480px) and (orientation: landscape) {
+  #keys { grid-template-columns: repeat(13, 6.6vw); gap: 1vh .7vw; justify-content: center; justify-items: stretch; } #keys div { display: contents; }
+  #keys button { width: auto; height: 10vh; min-height: 0; font-size: 6.5vh; }
+  #goal { width: 116px; } #goal .dots { gap: 3px; margin-top: 6px; } #goal .dots i { width: 8px; height: 8px; } body:not(.in-menu) #review { top: 134px; }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }

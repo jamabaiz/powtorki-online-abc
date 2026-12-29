@@ -13,7 +13,7 @@ A collection of browser games that teach the youngest children letters, syllable
     npm install
     npm run dev
 
-This opens the playable prototype. At `/gallery.html` a key enlarges its letter, and Esc shows all letters again.
+This opens the playable prototype. Add `?review` to the address for a panel that replays each motion. At `/gallery.html` a key enlarges its letter, and Esc shows all letters again.
 `npm run outlines -w @abc/letters` rebuilds the letter shapes from the Fredoka font.
 
 ## Test
