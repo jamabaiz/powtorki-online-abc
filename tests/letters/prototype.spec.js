@@ -13,13 +13,13 @@ for (const [lang, modes] of Object.entries(MODES)) for (const mode of modes) {
     await page.locator(`#langs [data-lang=${lang}]`).click();
     await expect(page.locator('#tickets button')).toHaveCount(modes.length);
     await page.locator(`#tickets [data-mode=${mode}]`).click();
-    const solved = page.locator('#progress li.on');
-    await expect(solved).toHaveCount(0);
+    const solved = () => page.evaluate(() => prototype.solved());
+    expect(await solved()).toBe(0);
     // Types whatever the game waits for until the first task is done.
     await expect(async () => {
       const key = await page.evaluate(() => prototype.wanted());
       if (key) await page.keyboard.press(key);
-      expect(await solved.count()).toBeGreaterThan(0);
+      expect(await solved()).toBeGreaterThan(0);
     }).toPass({ timeout: 40_000, intervals: [100] });
     await page.screenshot({ path: `screenshots/prototype-${lang}-${mode}.png` });
     expect(errors).toEqual([]);
@@ -45,11 +45,38 @@ test('every new word stands in the middle of the screen', async ({ page }) => {
     await page.waitForFunction(() => prototype.wanted());
     const { left, right } = await page.evaluate(() => prototype.edges());
     expect(Math.abs(left + right)).toBeLessThan(0.02);
-    const solved = await page.locator('#progress li.on').count();
+    const solved = await page.evaluate(() => prototype.solved());
     await expect(async () => {
       const key = await page.evaluate(() => prototype.wanted());
       if (key) await page.keyboard.press(key);
-      expect(await page.locator('#progress li.on').count()).toBe(solved + 1);
+      expect(await page.evaluate(() => prototype.solved())).toBe(solved + 1);
     }).toPass({ timeout: 40_000, intervals: [100] });
   }
+});
+
+test('tasks uncover a picture that moves to the album and survives a reload', async ({ page }) => {
+  await page.goto('/prototype.html');
+  await page.locator('#tickets [data-mode=letters]').click();
+  await expect(page.locator('#goal .tiles i')).toHaveCount(4);
+  await page.waitForFunction(() => prototype.wanted());
+  await page.evaluate(() => prototype.demos['Kafelek']());
+  await expect(page.locator('#goal .tiles .off')).toHaveCount(1);
+  await page.keyboard.press(await page.evaluate(() => prototype.wanted()));
+  await expect(page.locator('#goal .dots .on')).toHaveCount(1);
+  await page.waitForFunction(() => prototype.wanted());
+  await page.evaluate(() => prototype.demos['Cały obrazek']());
+  await expect(page.locator('#goal')).toHaveClass(/present/);
+  await expect(page.locator('#goal .tiles i')).toHaveCount(6, { timeout: 40_000 });
+  await page.reload();
+  await page.locator('#open-album').click();
+  await expect(page.locator('#album section').first().locator('.picture')).toHaveCount(4);
+  await expect(page.locator('#album section').first().locator('.tiles').first().locator('i')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#album')).not.toBeVisible();
+});
+test('balloons are free play without a picture', async ({ page }) => {
+  await page.goto('/prototype.html');
+  await page.locator('#tickets [data-mode=balloons]').click();
+  await expect(page.locator('#progress')).toBeVisible();
+  await expect(page.locator('#goal')).toBeHidden();
 });

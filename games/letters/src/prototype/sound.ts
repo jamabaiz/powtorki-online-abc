@@ -20,5 +20,6 @@ export const play = {
   hit(step: number) { const f = SCALE[step % SCALE.length]!; note(f, f, 0.35, 'triangle', 0.2); note(f * 2, f * 2, 0.2, 'sine', 0.06); },
   miss() { note(190, 150, 0.12, 'sine', 0.14); },
   done() { [0, 2, 4].forEach((s, i) => note(SCALE[s]!, SCALE[s]!, 0.4, 'triangle', 0.13, i * 0.07)); },
+  tile() { [1, 3, 6].forEach((s, i) => note(SCALE[s]!, SCALE[s]!, 0.3, 'triangle', 0.12, i * 0.09)); },
   party() { [0, 2, 4, 5, 4, 5].forEach((s, i) => note(SCALE[s]!, SCALE[s]!, 0.4, 'triangle', 0.16, i * 0.12)); },
 };

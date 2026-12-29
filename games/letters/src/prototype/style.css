@@ -27,7 +27,7 @@ body:not(.in-menu) #menu { transform: translateY(110%); visibility: hidden; tran
 
 #langs, #tools { position: fixed; top: 16px; display: flex; gap: 10px; }
 #langs { left: 16px; } #tools { right: 16px; }
-body:not(.in-menu) #langs, .in-menu #home, .in-menu #progress { display: none; }
+body:not(.in-menu) #langs, .in-menu #home, .in-menu #progress, [hidden] { display: none !important; }
 #langs button, #tools button { width: 56px; height: 56px; border-radius: 10px; background: #fff; display: grid; place-content: center; box-shadow: 0 5px 10px -3px #14203f70; }
 #langs button { width: 72px; opacity: .55; transition: opacity .2s; }
 #langs svg { width: 52px; display: block; border-radius: 4px; box-shadow: 0 0 0 1px #2b1a5a30; }
@@ -54,9 +54,35 @@ body:not(.in-menu) #langs, .in-menu #home, .in-menu #progress { display: none; }
 #review div { display: grid; padding-bottom: 8px; }
 #review div button { min-height: 38px; text-align: start; }
 #review div button:hover { text-decoration: underline; }
-body:not(.in-menu) #review { top: 16px; }
+body:not(.in-menu) #review { top: 200px; }
+/* The hidden picture: a framed sheet under paper tiles. */
+#goal { position: fixed; z-index: 2; left: 16px; top: 16px; width: 184px; transform-origin: 0 0; transition: transform .6s cubic-bezier(.5, 0, .2, 1); }
+.picture { position: relative; aspect-ratio: 4 / 3; border: 6px solid #fff; border-radius: 10px; background: #fff; box-shadow: 0 10px 18px -6px #14203f80, 0 2px 3px #14203f40; }
+.picture svg { display: block; width: 100%; height: 100%; border-radius: 4px; }
+.tiles { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--columns), 1fr); grid-auto-rows: 1fr; }
+.tiles i { box-shadow: 0 1px 4px #14203f59; }
+.tiles .off { visibility: hidden; }
+.tiles .fall { z-index: 1; animation: fall 1s cubic-bezier(.5, -.25, .9, .6) forwards; }
+@keyframes fall { 20% { transform: rotate(-7deg) scale(1.06); } 100% { transform: translateY(110vh) rotate(38deg); visibility: hidden; } }
+#goal .dots { display: flex; justify-content: center; gap: 5px; margin-top: 9px; }
+#goal .dots i { width: 12px; height: 12px; border-radius: 50%; background: #2b1a5a38; box-shadow: 0 0 0 2px #ffffffb0; }
+#goal .dots .on { background: #ffc94d; box-shadow: 0 0 0 2px #fff; }
+#goal.look { transform: scale(1.18); }
+#goal.present { transform: translate(calc(50vw - 16px - 50% * var(--s)), calc(47vh - 16px - 50% * var(--s))) scale(var(--s)); }
+#goal.present .dots, #goal.stow .dots { visibility: hidden; }
+#goal.stow { transform: translate(calc(100vw - 200px), 14px) scale(.12); }
+
+#album { width: min(1040px, 94vw); max-height: 90vh; padding: 26px clamp(16px, 3vw, 36px) 32px; border: 0; border-radius: 10px; background: #ece7fb; color: inherit; box-shadow: 0 24px 60px -12px #14203fb0; }
+#album::backdrop { background: #2b1a5a99; }
+#album > button { position: sticky; margin: 0 0 -52px auto; top: 0; z-index: 1; width: 52px; height: 52px; display: grid; place-content: center; border-radius: 10px; background: #fff; }
+#album > button svg { width: 26px; }
+#album h2 { margin: 0 0 12px; font-size: 24px; }
+#album section + section { margin-top: 28px; }
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 42%), 1fr)); gap: 16px; }
+.picture.empty { background: #ffffff59; border-color: #ffffff80; box-shadow: none; }
 @media (max-width: 700px) {
+  #goal { width: 116px; } #goal .dots { gap: 3px; margin-top: 6px; } #goal .dots i { width: 8px; height: 8px; } #goal.stow { transform: translate(calc(100vw - 200px), 14px) scale(.15); }
   #tickets button { width: min(28vw, 17vh); } #tickets .art { font-size: min(8.4vw, 5vh); }
-  #progress { top: 80px; } #review { top: auto; bottom: 27vh; } body:not(.in-menu) #review { top: 16px; bottom: auto; } .in-menu #review { display: none; }
+  #progress { top: 80px; } #review { top: auto; bottom: 27vh; } body:not(.in-menu) #review { top: 134px; bottom: auto; } .in-menu #review { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }

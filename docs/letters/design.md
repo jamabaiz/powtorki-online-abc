@@ -86,7 +86,7 @@ The child needs a reason to play one more word. Each mode except balloons hides 
 - **Pictures are unlocked, never modes.** A child who likes words can start with words.
 - **Nothing is lost.** Mistakes take nothing away, and an unfinished picture waits for the next visit. Progress is kept only in this browser, without an account, so clearing browser data clears it too.
 
-The prototype does not show this yet. It still counts ten pennants.
+In play the hidden picture sits in the top left corner, with a dot for each task until the next tile. A finished picture comes to the middle of the stage, stays for the celebration and flies to the album button. The prototype shows all of this with stickers as stand-ins for the drawn pictures. Its review panel can drop a tile, finish a picture or clear the album at once.
 
 ## Languages
 
