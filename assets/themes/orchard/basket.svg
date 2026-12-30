@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-90 -140 180 142">
+ <path class="handle" fill="#a86c34" d="M-66-60C-66-150 66-150 66-60H56C56-136-56-136-56-60Z"/>
+ <path class="apple" fill="#e5383b" d="M-66 -66a22 22 0 1 0 44 0a22 22 0 1 0-44 0ZM-22 -72a22 22 0 1 0 44 0a22 22 0 1 0-44 0ZM22 -66a22 22 0 1 0 44 0a22 22 0 1 0-44 0Z"/>
+ <path class="apple" fill="#ffc93c" d="M-42 -80a20 20 0 1 0 40 0a20 20 0 1 0-40 0ZM4 -82a20 20 0 1 0 40 0a20 20 0 1 0-40 0Z"/>
+ <path class="shine" fill="#ffffff" d="M-56 -74a4 4 0 1 0 8 0a4 4 0 1 0-8 0ZM-12 -80a4 4 0 1 0 8 0a4 4 0 1 0-8 0ZM32 -74a4 4 0 1 0 8 0a4 4 0 1 0-8 0ZM-34 -88a4 4 0 1 0 8 0a4 4 0 1 0-8 0ZM12 -90a4 4 0 1 0 8 0a4 4 0 1 0-8 0Z" fill-opacity=".7"/>
+ <path class="basket" fill="#c98a4b" d="M-76-62H76L60 0H-60Z"/>
+ <path class="weave" fill="#a86c34" d="M-72.400-48H-40V-38H-69.800ZM-16-48H16V-38H-16ZM40-48H72.400L69.800-38H40ZM-44-30H-12V-20H-44ZM12-30H44V-20H12Z"/>
+ <path class="rim" fill="#e0a763" d="M-82-68H82V-54H-82Z"/>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-145 -130 260 132">
+ <path class="dome" fill="#ffffff" d="M-140 0C-140-80-84-128-20-128C44-128 100-80 100 0Z"/>
+ <path class="joint" fill="#bcd9ee" d="M-137-32H97L95-38H-135ZM-124-68H84L80-74H-119ZM-94-102H54L46-107H-86ZM-60-102H-54V-71H-60ZM10-102H16V-71H10ZM-94-71H-88V-35H-94ZM-24-71H-18V-35H-24ZM48-71H54V-35H48ZM-60-35H-54V0H-60Z"/>
+ <path class="arch" fill="#d5e8f6" d="M-8 0V-36C-8-84 104-84 104-36V0Z"/>
+ <path class="door" fill="#4a6fa5" d="M14 0V-32C14-62 82-62 82-32V0Z"/>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -140 220 410">
+ <path class="string" fill="#fff" d="M-1.500 100H1.500V265H-1.500Z"/>
+ <path class="ring" fill="#e0a92e" d="M-14-134a14 14 0 1 1 28 0a14 14 0 1 1-28 0ZM-8-134a8 8 0 1 0 16 0a8 8 0 1 0-16 0Z" fill-rule="evenodd"/>
+ <path class="cap" fill="#ffc93c" d="M-24-122H24V-94H-24Z"/>
+ <circle class="paper" fill="#ff7a59" cx="0" cy="0" r="102"/>
+ <path class="snow" fill="#ffffff" d="M-88-52C-66-88-34-103 0-103C34-103 66-88 88-52C76-40 66-62 52-54C40-46 34-66 18-60C4-54-4-72-20-62C-34-54-44-66-54-52C-64-40-78-40-88-52Z"/>
+ <path class="shine" fill="#ffffff" d="M-84-14C-86 18-72 48-50 66C-58 40-66 14-68-16Z" fill-opacity=".45"/>
+</svg>

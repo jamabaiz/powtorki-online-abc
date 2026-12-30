@@ -11,13 +11,13 @@ export type SceneName = 'meadow' | 'sea' | 'town' | 'night' | 'sky' | 'dunes' | 
 const LAYERS = ['back', 'middle', 'front'] as const;
 /** `path` is the layer as in the file, `shapes` are ready for the stage. */
 export interface Layer { color: string; z: number; shapes: THREE.Shape[]; path: string }
-/** `lines` are the colours of the edges of the layers. A `drawn` landscape is chalk on a blackboard: it has no sun and throws no shadows. */
-export interface Scene { drawn?: boolean; lines?: readonly string[]; sky: string; sun: string; sunX: number; sunY: number; strip: string; front: THREE.Shape[]; layers: Layer[]; above: 'clouds' | 'stars' | null }
+/** `lines` are the colours of the edges of the layers. A `drawn` landscape is chalk on a blackboard: it throws no shadows. The sun is only in a `bright` one. */
+export interface Scene { bright?: boolean; drawn?: boolean; lines?: readonly string[]; sky: string; sun: string; sunX: number; sunY: number; strip: string; front: THREE.Shape[]; layers: Layer[]; above: 'clouds' | 'stars' | null }
 
 function readScene(name: SceneName): Scene {
   const { parts, root } = read(`scenes/${name}`), part = (name: string) => parts.find((p) => p.name === name)!, sun = part('sun').element;
   return {
-    sky: part('sky').color, sun: part('sun').color, sunX: Number(sun.getAttribute('cx')) / 100, sunY: -Number(sun.getAttribute('cy')) / 100,
+    bright: true, sky: part('sky').color, sun: part('sun').color, sunX: Number(sun.getAttribute('cx')) / 100, sunY: -Number(sun.getAttribute('cy')) / 100,
     strip: part('strip').color, front: part('strip').shapes, above: root.getAttribute('data-above') as Scene['above'],
     layers: LAYERS.map((layer, i) => ({ color: part(layer).color, z: [-5, -3.6, -2.2][i]!, shapes: part(layer).shapes, path: part(layer).element.getAttribute('d')! })),
   };
@@ -27,7 +27,9 @@ const scenes = new Map<SceneName, Scene>();
 export const NEON = ['#ff5fb8', '#45e0ff', '#ffe45c', '#8dff8a'];
 /** A theme keeps the landscape and changes its colours. The stage adds what lives in it. */
 const dark = (s: Scene, look: Pick<Scene, 'sky' | 'sun' | 'strip'>, colors: [string, string, string], above: Scene['above'] = null): Scene =>
-  ({ ...s, ...look, sunX: Math.sign(s.sunX) * 4.6, sunY: 2.7, above, layers: s.layers.map((l, i) => ({ ...l, color: colors[i]! })) });
+  ({ ...s, ...look, bright: false, sunX: Math.sign(s.sunX) * 4.6, sunY: 2.7, above, layers: s.layers.map((l, i) => ({ ...l, color: colors[i]! })) });
+/** Outdoors by day, so the sun stays in the sky. */
+const day = (...of: Parameters<typeof dark>): Scene => ({ ...dark(...of), bright: true });
 const CHALK = ['#bfe3ff', '#d9f2c8', '#ffffff'];
 const THEMED: Record<Theme, (s: Scene) => Scene> = {
   pastoral: (s) => s,
@@ -36,6 +38,11 @@ const THEMED: Record<Theme, (s: Scene) => Scene> = {
   underwater: (s) => dark(s, { sky: '#43b4d3', sun: '#d8f6ff', strip: '#b98a4e' }, ['#2f95bd', '#2179a3', '#175f87']),
   // The front sheet is the top of a desk, so it is straight.
   school: (s) => ({ ...dark(s, { sky: '#2f6f59', sun: '#f2b134', strip: '#c48a4f' }, ['#33755e', '#2d6a55', '#28604d']), drawn: true, lines: CHALK, front: read('themes/school/desk').parts.find((p) => p.name === 'desk')!.shapes }),
+  forest: (s) => dark(s, { sky: '#d3ecb9', sun: '#fff3b0', strip: '#4a3a24' }, ['#8cc48a', '#5fa56a', '#3c8052']),
+  winter: (s) => day(s, { sky: '#a9d8f2', sun: '#fff3c4', strip: '#6d9cc9' }, ['#bcdcf2', '#d8ebf8', '#ffffff']),
+  playground: (s) => day(s, { sky: '#8fdcff', sun: '#ffd23f', strip: '#e0903c' }, ['#c8ec8f', '#9fdb6c', '#6fc257'], 'clouds'),
+  farm: (s) => day(s, { sky: '#c9eefa', sun: '#ffb52e', strip: '#7a5228' }, ['#a8d672', '#f4d35e', '#e0ac3a'], 'clouds'),
+  orchard: (s) => day(s, { sky: '#ffe6c4', sun: '#ff8f4a', strip: '#5e3524' }, ['#f2bd6b', '#e0914a', '#b5673a']),
 };
 export function sceneOf(name: SceneName, theme: Theme = 'pastoral'): Scene {
   let scene = scenes.get(name);

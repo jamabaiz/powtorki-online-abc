@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -145 120 60">
+ <circle class="lid" fill="#a8713f" cx="-26" cy="-114" r="27"/>
+ <circle class="lid" fill="#a8713f" cx="26" cy="-114" r="27"/>
+ <path class="fold" fill="#6a4322" d="M-50-112C-40-98-12-98-2-112L-5-117C-14-106-38-106-47-117ZM50-112C40-98 12-98 2-112L5-117C14-106 38-106 47-117Z"/>
+</svg>

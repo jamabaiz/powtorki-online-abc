@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-200 -90 400 92">
+ <path class="rail" fill="#f0dcb8" d="M-200-66H200V-52H-200ZM-200-34H200V-20H-200Z"/>
+ <path class="post" fill="#ffffff" d="M-188 0V-76L-175-90L-162-76V0ZM-118 0V-76L-105-90L-92-76V0ZM-48 0V-76L-35-90L-22-76V0ZM22 0V-76L35-90L48-76V0ZM92 0V-76L105-90L118-76V0ZM162 0V-76L175-90L188-76V0Z"/>
+</svg>

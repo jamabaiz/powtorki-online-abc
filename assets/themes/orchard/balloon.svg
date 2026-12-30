@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-120 -150 240 420">
+ <path class="string" fill="#fff" d="M-1.500 100H1.500V265H-1.500Z"/>
+ <path class="stem" fill="#7a4a26" d="M-8-78C-8-108 0-128 16-146L28-137C16-122 10-104 10-78Z"/>
+ <path class="paper" fill="#e5383b" d="M0-86C34-116 112-104 112-20C112 52 66 110 32 110C18 110 10 104 0 104C-10 104-18 110-32 110C-66 110-112 52-112-20C-112-104-34-116 0-86Z"/>
+ <path class="leaf" fill="#6cc24a" d="M14-106C30-146 70-154 96-142C84-110 50-94 14-106Z"/>
+ <path class="shine" fill="#ffffff" d="M-90-34C-92-60-78-78-58-80C-72-66-78-48-78-22Z" fill-opacity=".5"/>
+</svg>

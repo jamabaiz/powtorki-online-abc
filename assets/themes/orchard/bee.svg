@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -60 120 100">
+ <path class="wing" fill="#e6f6ff" d="M-4-14C-26-30-30-54-14-58C2-58 6-34 4-14ZM6-14C4-36 16-56 32-52C42-44 30-22 12-12Z"/>
+ <path class="sting" fill="#3a2f3f" d="M-40 8L-56 12L-40 16Z"/>
+ <ellipse class="body" fill="#ffcf3a" cx="0" cy="10" rx="42" ry="27"/>
+ <path class="stripe" fill="#3a2f3f" d="M-24-11.500C-20 4-20 18-24 32C-20 34-16 35-12 36C-8 20-8 0-12-16C-16-15.500-20-14-24-11.500ZM2-17C6 0 6 20 2 37C6 37 10 36.500 14 35.500C18 20 18 0 14-15.500C10-16.500 6-17 2-17Z"/>
+ <circle class="eye" fill="#2a2340" cx="29" cy="4" r="5"/>
+ <path class="cheek" fill="#ff9a7a" d="M19 16a5 5 0 1 0 10 0a5 5 0 1 0-10 0Z"/>
+</svg>

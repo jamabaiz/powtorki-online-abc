@@ -16,7 +16,7 @@ export function pictureSvg({ scene, theme = FIRST_THEME, items }: AlbumPicture) 
   // What a theme adds is drawn for a sun on the right.
   const side = Math.sign(s.sunX), more = `themes/${theme}/album`, extra = hasDrawing(more) ? `<g transform="scale(${side * 0.01} .01)">${insideOf(more)}</g>` : '';
   const stickers = items.map(([name, x, y, size]) => `<image href="${pictureUrl(name)}" x="${x - size * 0.58}" y="${y - size * 0.58}" width="${size * 1.16}" height="${size * 1.16}" filter="url(#cut)"/>`).join('');
-  return `<svg viewBox="-4 -3 8 6" aria-hidden="true"><rect x="-5" y="-4" width="10" height="8" fill="${s.sky}"/>${s.drawn ? '' : `<circle cx="${side * 2.9}" cy="-1.9" r=".62" fill="${s.sun}"/>`}${extra}<g transform="translate(0 .4) scale(.01)">${layers}</g>${stickers}</svg>`;
+  return `<svg viewBox="-4 -3 8 6" aria-hidden="true"><rect x="-5" y="-4" width="10" height="8" fill="${s.sky}"/>${s.drawn || theme === 'forest' ? '' : `<circle cx="${side * 2.9}" cy="-1.9" r=".62" fill="${s.sun}"/>`}${extra}<g transform="translate(0 .4) scale(.01)">${layers}</g>${stickers}</svg>`;
 }
 /** A picture under its tiles, which have the colours of the scene `cover`. Tiles go in a scattered order, so the subject stays a surprise. */
 export function card(picture: AlbumPicture, cover: SceneName, tiles = 0, uncovered = 0) {

@@ -22,6 +22,11 @@ const STYLES: Record<Theme, Style> = {
   disco: { beat: 0.56, beats: 4, wave: 'triangle', attack: 0.012, ring: 0.7, octave: 0, busy: 0.55, echo: 0, drum: true },
   space: { beat: 1.05, beats: 3, wave: 'sine', attack: 0.25, ring: 2.8, octave: 0, busy: 0.4, echo: 0.55 },
   school: { beat: 0.62, beats: 4, wave: 'triangle', attack: 0.008, ring: 0.9, octave: 0, busy: 0.6, echo: 0 },
+  forest: { beat: 0.8, beats: 3, wave: 'sine', attack: 0.02, ring: 1.3, octave: 0, busy: 0.5, echo: 0.4 },
+  winter: { beat: 0.76, beats: 4, wave: 'sine', attack: 0.006, ring: 2, octave: 1, busy: 0.5, echo: 0.38 },
+  playground: { beat: 0.5, beats: 4, wave: 'triangle', attack: 0.008, ring: 0.6, octave: 0, busy: 0.65, echo: 0 },
+  farm: { beat: 0.6, beats: 3, wave: 'triangle', attack: 0.01, ring: 0.8, octave: -1, busy: 0.65, echo: 0 },
+  orchard: { beat: 0.84, beats: 3, wave: 'triangle', attack: 0.03, ring: 1.6, octave: 0, busy: 0.5, echo: 0 },
   underwater: { beat: 0.9, beats: 3, wave: 'sine', attack: 0.07, ring: 1.8, octave: -1, busy: 0.6, echo: 0.3 },
 };
 /** Semitones above C: C, A minor, F, G, C, F, G, C. */

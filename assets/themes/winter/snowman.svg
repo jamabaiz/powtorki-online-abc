@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-120 -300 240 302">
+ <path class="arm" fill="#7a5238" d="M30-136C70-146 92-162 104-180L98-196L106-198L112-184L126-190L128-182L114-172C104-152 84-136 34-120ZM-30-138C-76-146-94-140-110-126L-104-112L-112-110L-118-122L-130-116L-132-124L-118-134C-100-150-78-158-30-154Z"/>
+ <circle class="snow" fill="#ffffff" cx="0" cy="-62" r="66"/>
+ <path class="shade" fill="#d7e8f6" d="M58-94C74-50 46 2 0 4C-26 4-46-8-56-24C-20-2 44-14 58-94Z"/>
+ <circle class="snow" fill="#ffffff" cx="0" cy="-150" r="48"/>
+ <path class="shade" fill="#d7e8f6" d="M44-168C54-132 26-102 0-102C-18-102-32-110-40-122C-12-108 34-118 44-168Z"/>
+ <circle class="head" fill="#ffffff" cx="0" cy="-218" r="38"/>
+ <path class="scarf" fill="#ef4d5a" d="M-38-196C-16-180 16-180 38-196L42-180C16-164-16-164-42-180ZM16-178L38-184L48-128L26-124Z"/>
+ <path class="stripe" fill="#ffd7da" d="M20.600-156L42.400-160L44.200-150L22.300-146Z"/>
+ <path class="hat" fill="#3b4a7a" d="M-44-240H44V-252H28L24-298H-24L-28-252H-44Z"/>
+ <path class="band" fill="#ef4d5a" d="M-27.200-262H27.200L28-252H-28Z"/>
+ <circle class="eye" fill="#2a2340" cx="-13" cy="-226" r="5"/>
+ <circle class="eye" fill="#2a2340" cx="13" cy="-226" r="5"/>
+ <path class="carrot" fill="#ff8a3c" d="M-3-218C14-222 34-214 48-206C32-202 10-202-3-206Z"/>
+ <path class="button" fill="#3b4a7a" d="M-5.5 -164a5.5 5.5 0 1 0 11.0 0a5.5 5.5 0 1 0-11.0 0ZM-5.5 -142a5.5 5.5 0 1 0 11.0 0a5.5 5.5 0 1 0-11.0 0ZM-5.5 -88a5.5 5.5 0 1 0 11.0 0a5.5 5.5 0 1 0-11.0 0ZM-5.5 -62a5.5 5.5 0 1 0 11.0 0a5.5 5.5 0 1 0-11.0 0Z"/>
+</svg>

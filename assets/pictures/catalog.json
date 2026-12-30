@@ -19,6 +19,12 @@
  "school": "🏫", "backpack": "🎒", "books": "📚", "pencil": "✏️",
  "car": "🚗", "bus": "🚌", "bike": "🚲", "plane": "✈️", "rocket": "🚀", "ufo": "🛸",
 
+ "deer": "🦌", "moose": "🫎", "hedgehog": "🦔", "squirrel": "🐿️", "snail": "🐌",
+ "snowman": "⛄", "penguin": "🐧", "seal": "🦭", "sled": "🛷", "gift": "🎁", "christmas-tree": "🎄",
+ "teddy": "🧸", "kite": "🪁", "slide": "🛝",
+ "tractor": "🚜", "horse": "🐴", "sheep": "🐑", "chick": "🐥",
+ "pear": "🍐", "basket": "🧺",
+
  "forest": ["pine", "tree", "pine"],
  "ice-cream": ["ice-cream-bowl", "ice-cream-cone", "ice-cream-cone"]
 }

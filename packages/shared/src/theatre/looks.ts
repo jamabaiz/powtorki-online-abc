@@ -3,16 +3,17 @@ import * as THREE from 'three';
 import type { Theme } from '../core/themes.ts';
 import type { FontName } from '../letters/fonts.ts';
 import type { Finish } from '../letters/letter.ts';
-import type { Exit } from './exits.ts';
+import type { Carrier, Exit } from './exits.ts';
 import { view } from './engine.ts';
 import { rand } from './motion.ts';
 import { chalk, cut, edgeGeometry, polygon, smudges, spot } from './paper.ts';
+import { cheer, farm, forest, orchard, playground, winter } from './outdoors.ts';
 import { flat, prop, read } from './prop.ts';
 import { GROUND, NEON, type Scene } from './scenes.ts';
 
 const { sin, cos, PI, pow } = Math;
-type Add = (m: THREE.Object3D, wait: number, from?: number) => void;
-type Lights = ((time: number) => void)[];
+export type Add = (m: THREE.Object3D, wait: number, from?: number) => void;
+export type Lights = ((time: number) => void)[];
 
 function disco(add: Add, s: Scene, x: number): Lights {
   const lights: Lights = [];
@@ -152,19 +153,20 @@ function school(add: Add, s: Scene, x: number, drifting: THREE.Object3D[]): Ligh
 interface Look {
   /** Adds what lives in the scene. Returns what changes with time. */
   decorate: (add: Add, scene: Scene, sunX: number, drifting: THREE.Object3D[]) => Lights;
-  /** How scraps fly and which colours join those of the letter. Bubbles replace them underwater, in these colours only, and powder of chalk at school. */
-  scraps: { gravity: number; colors: string[]; as?: 'bubbles' | 'powder' };
+  /** How scraps fly and which colours join those of the letter. Bubbles, leaves and flakes replace them, in these colours only, and powder of chalk at school. */
+  scraps: { gravity: number; colors: string[]; as?: 'bubbles' | 'powder' | 'leaves' | 'flakes' };
   /** The balloon mode: the font, the material and the exit of its letters, how fast and how far they sway, and what carries them. */
-  balloons: { font: FontName; finish: Finish; exit: Exit; pace: number; sway: number; bubble?: boolean; slate?: boolean };
+  balloons: { font: FontName; finish: Finish; exit: Exit; pace: number; sway: number; carrier: Carrier };
   /** What the scenery does in a celebration. */
   cheer?: () => void;
   /** The move of the awaited letter: how long it stands still, how often it moves and how, `t` seconds after it began. */
   idle: { still: number; every: number; move: (t: number) => { y?: number; sq?: number; lean?: number } };
 }
+const BALLOON: Carrier = { drawing: 'modes/balloons/balloon', size: 0.92 };
 export const LOOKS: Record<Theme, Look> = {
   pastoral: {
     decorate: () => [], scraps: { gravity: 6.5, colors: [] },
-    balloons: { font: 'fredoka', finish: 'enamel', exit: 'puzzle', pace: 1, sway: 1 },
+    balloons: { font: 'fredoka', finish: 'enamel', exit: 'puzzle', pace: 1, sway: 1, carrier: BALLOON },
     /** One small hop. */
     idle: { still: 1.8, every: 2.6, move: (t) => {
       if (t < 0.14) return { sq: sin((t / 0.14) * PI) * 0.09 };
@@ -174,27 +176,65 @@ export const LOOKS: Record<Theme, Look> = {
   },
   disco: {
     decorate: disco, scraps: { gravity: 6.5, colors: NEON },
-    balloons: { font: 'block', finish: 'neon', exit: 'confetti', pace: 1.6, sway: 1.2 },
+    balloons: { font: 'block', finish: 'neon', exit: 'confetti', pace: 1.6, sway: 1.2, carrier: BALLOON },
     /** Two steps to the side and back. */
     idle: { still: 1.4, every: 2.6, move: (t) => { const k = (t / 1.2) * PI * 2; return { lean: -sin(k) * 0.1, y: Math.abs(sin(k)) * 0.05 }; } },
   },
   space: {
     decorate: space, scraps: { gravity: 1.3, colors: ['#ffe9a8', '#ffffff'] },
-    balloons: { font: 'slab', finish: 'metal', exit: 'flip', pace: 0.5, sway: 1.9 },
+    balloons: { font: 'slab', finish: 'metal', exit: 'flip', pace: 0.5, sway: 1.9, carrier: BALLOON },
     /** Floats up as if it weighed nothing and comes down slowly. */
     idle: { still: 1.2, every: 4, move: (t) => { const k = t / 2.8; return { y: pow(sin(k * PI), 2) * 0.16, lean: sin(k * PI * 2) * 0.07 }; } },
   },
   school: {
     decorate: school, scraps: { gravity: 7, colors: ['#ffffff', '#fff6dc'], as: 'powder' },
-    balloons: { font: 'fredoka', finish: 'chalk', exit: 'confetti', pace: 0.9, sway: 1.1, slate: true },
+    balloons: { font: 'fredoka', finish: 'chalk', exit: 'confetti', pace: 0.9, sway: 1.1, carrier: { drawing: 'themes/school/balloon', size: 0.96 } },
     cheer: () => ring(),
     /** Stands on its toes twice, like a child who knows the answer. */
     idle: { still: 1.6, every: 2.9, move: (t) => { const k = t / 1.1; return k < 1 ? { y: Math.abs(sin(k * PI * 2)) * 0.09, sq: -Math.abs(sin(k * PI * 2)) * 0.05, lean: sin(k * PI) * 0.05 } : {}; } },
   },
   underwater: {
     decorate: underwater, scraps: { gravity: -5, colors: ['#ffffff', '#d8f6ff', '#ffffff'], as: 'bubbles' },
-    balloons: { font: 'plump', finish: 'jelly', exit: 'leap', pace: 0.8, sway: 1.4, bubble: true },
+    balloons: { font: 'plump', finish: 'jelly', exit: 'leap', pace: 0.8, sway: 1.4, carrier: { drawing: 'modes/balloons/bubble', size: 1.05 } },
     /** Sways like seaweed. */
     idle: { still: 1, every: 4, move: (t) => { const k = t / 3; return { lean: sin(k * PI * 4) * 0.08 * sin(k * PI), sq: -sin(k * PI * 2) * 0.02 }; } },
+  },
+  forest: {
+    decorate: forest, scraps: { gravity: 1.6, colors: ['#f0a63a', '#d9682e', '#8fbf4a', '#c7432e', '#ffd257'], as: 'leaves' }, cheer,
+    balloons: { font: 'slab', finish: 'wood', exit: 'confetti', pace: 0.8, sway: 1.2, carrier: { drawing: 'themes/forest/acorn', size: 1 } },
+    /** Looks to one side and to the other, like the owl. */
+    idle: { still: 1.7, every: 3.2, move: (t) => { const k = t / 1.5; return k < 1 ? { lean: sin(k * PI * 2) * 0.09, sq: Math.abs(sin(k * PI * 2)) * 0.03 } : {}; } },
+  },
+  winter: {
+    decorate: winter, scraps: { gravity: 1.1, colors: ['#ffffff', '#e4f4ff', '#c9e9ff'], as: 'flakes' }, cheer,
+    balloons: { font: 'plump', finish: 'ice', exit: 'puzzle', pace: 0.7, sway: 1.2, carrier: { drawing: 'themes/winter/bauble', size: 1.05 } },
+    /** Waddles like a penguin. */
+    idle: { still: 1.6, every: 3, move: (t) => { const k = t / 1.3; return k < 1 ? { lean: sin(k * PI * 4) * 0.075, y: Math.abs(sin(k * PI * 4)) * 0.035 } : {}; } },
+  },
+  playground: {
+    decorate: playground, scraps: { gravity: 6.5, colors: ['#ef4d5a', '#ffc93c', '#3fa9f0', '#3fbf8f'] }, cheer,
+    balloons: { font: 'fredoka', finish: 'enamel', exit: 'leap', pace: 1.3, sway: 1.7, carrier: { drawing: 'themes/playground/kite', size: 1.14 } },
+    /** Bounces like a ball, lower each time. */
+    idle: { still: 1.5, every: 2.9, move: (t) => {
+      let from = 0;
+      for (const [time, high] of [[0.5, 0.22], [0.36, 0.11], [0.24, 0.05]] as const) {
+        const k = (t - from) / time;
+        if (k < 1) return { y: high * 4 * k * (1 - k), sq: k < 0.15 || k > 0.85 ? high * 0.35 : 0 };
+        from += time;
+      }
+      return {};
+    } },
+  },
+  farm: {
+    decorate: farm, scraps: { gravity: 5, colors: ['#ffd34a', '#f2c14a', '#d99a2e'] }, cheer,
+    balloons: { font: 'block', finish: 'boards', exit: 'flip', pace: 0.9, sway: 1, carrier: { drawing: 'themes/farm/sunflower', size: 1.08 } },
+    /** Bows twice, like a hen that finds a grain. */
+    idle: { still: 1.7, every: 3, move: (t) => { const k = t / 1; return k < 1 ? { lean: -Math.abs(sin(k * PI * 2)) * 0.1, sq: Math.abs(sin(k * PI * 2)) * 0.05 } : {}; } },
+  },
+  orchard: {
+    decorate: orchard, scraps: { gravity: 2, colors: ['#d9682e', '#f0a63a', '#c7432e', '#ffd257', '#a8432a'], as: 'leaves' }, cheer,
+    balloons: { font: 'fredoka', finish: 'polish', exit: 'puzzle', pace: 0.8, sway: 1.1, carrier: { drawing: 'themes/orchard/balloon', size: 1.05, colors: ['#e5383b', '#ffc93c', '#9ccc3f', '#ff7a4a'] } },
+    /** Swings like an apple on its twig. */
+    idle: { still: 1.4, every: 3.4, move: (t) => { const k = t / 2; return k < 1 ? { lean: sin(k * PI * 4) * 0.1 * (1 - k) } : {}; } },
   },
 };

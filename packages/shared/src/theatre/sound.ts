@@ -23,11 +23,23 @@ export function mix() {
 const disco = () => sound.theme === 'disco';
 /** A school bell from far away: the tones of a bell are no multiples of the lowest one. */
 const bell = (wait = 0) => [[1, 1.1, 0.09], [2.76, 0.6, 0.035], [5.4, 0.25, 0.015]].forEach(([k, time, volume]) => note(784 * k!, 784 * k!, time!, 'sine', volume!, wait));
-/** Space: long, soft notes with an echo. Underwater: bubbles that slide up. School: a tap of chalk and a wooden note. */
+/** Sleigh bells: a few high, short tones at once. */
+const sleigh = (wait = 0) => [2093, 2637, 3322].forEach((f, i) => note(f, f, 0.16, 'sine', 0.035, wait + i * 0.012));
+/** A bird: two or three quick slides. */
+const chirp = (wait = 0, f = 2100) => [0, 0.11, 0.2].forEach((w, i) => note(f * (1 + i * 0.12), f * (1.3 + i * 0.1), 0.08, 'sine', 0.05, wait + w));
+/** A hen, small and friendly. */
+const cluck = (wait = 0) => [0, 0.15].forEach((w, i) => note(520 + i * 90, 330 + i * 160, 0.1, 'triangle', 0.09, wait + w));
+/** Space: long, soft notes with an echo. Underwater: bubbles that slide up. School: a tap of chalk and a wooden note.
+ * Forest: a knock on wood and a bird. Winter: glass and sleigh bells. Playground: a rubber ball. Farm: a plucked string. Orchard: a ripe apple that drops. */
 const soft = (f: number) => {
   if (sound.theme === 'space') { [0, 0.2, 0.4].forEach((w, i) => note(f, f, 0.7, 'sine', 0.16 / (i * 2 + 1), w)); return true; }
   if (sound.theme === 'underwater') { note(f * 0.5, f, 0.14, 'sine', 0.24); note(f * 0.75, f * 1.5, 0.1, 'sine', 0.1, 0.1); return true; }
   if (sound.theme === 'school') { puff(0, 0.12, 2600, 0.05); note(f, f, 0.22, 'triangle', 0.18); note(f * 4, f * 4, 0.05, 'sine', 0.05); return true; }
+  if (sound.theme === 'forest') { note(f, f, 0.12, 'triangle', 0.2); note(f * 2.7, f * 2.7, 0.04, 'sine', 0.06); chirp(0.12, f * 3); return true; }
+  if (sound.theme === 'winter') { note(f * 2, f * 2, 0.6, 'sine', 0.13); note(f * 5.4, f * 5.4, 0.2, 'sine', 0.02); sleigh(0.08); return true; }
+  if (sound.theme === 'playground') { note(f * 0.5, f * 1.1, 0.13, 'triangle', 0.2); note(f * 0.7, f * 1.3, 0.1, 'triangle', 0.09, 0.17); return true; }
+  if (sound.theme === 'farm') { note(f, f, 0.18, 'sawtooth', 0.05); note(f * 0.5, f * 0.5, 0.3, 'triangle', 0.16); return true; }
+  if (sound.theme === 'orchard') { note(f, f, 0.4, 'triangle', 0.16); note(f * 1.5, f * 1.5, 0.3, 'sine', 0.05, 0.05); note(210, 120, 0.09, 'sine', 0.16, 0.02); return true; }
   return false;
 };
 const beat = (wait = 0) => note(130, 45, 0.18, 'sine', 0.28, wait);
@@ -122,5 +134,10 @@ export const play = {
   /** The puffs of an engine at the given seconds, each quieter than the last. */
   steam(at: readonly number[]) { at.forEach((wait, i) => puff(wait, 0.17 - i * 0.013)); },
   tile() { [1, 3, 6].forEach((s, i) => note(SCALE[s]!, SCALE[s]!, 0.3, 'triangle', 0.12, i * 0.09)); },
-  party() { if (sound.theme === 'school') [0, 0.29, 0.58, 0.87].forEach((wait) => bell(wait)); if (disco()) [0, 1, 2, 3].forEach((i) => beat(i * 0.24)); [0, 2, 4, 5, 4, 5].forEach((s, i) => note(SCALE[s]!, SCALE[s]!, 0.4, 'triangle', 0.16, i * 0.12)); },
+  party() {
+    if (sound.theme === 'winter') [0, 0.24, 0.48, 0.72, 0.96, 1.2].forEach((wait) => sleigh(wait));
+    if (sound.theme === 'forest') [0.2, 0.9, 1.5].forEach((wait, i) => chirp(wait, 1900 + i * 300));
+    if (sound.theme === 'farm') [0.1, 0.7, 1.2].forEach((wait) => cluck(wait));
+    if (sound.theme === 'school') [0, 0.29, 0.58, 0.87].forEach((wait) => bell(wait)); if (disco()) [0, 1, 2, 3].forEach((i) => beat(i * 0.24)); [0, 2, 4, 5, 4, 5].forEach((s, i) => note(SCALE[s]!, SCALE[s]!, 0.4, 'triangle', 0.16, i * 0.12));
+  },
 };

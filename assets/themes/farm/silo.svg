@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -290 100 292">
+ <path class="wall" fill="#dfe6ee" d="M-42 0V-220H42V0Z"/>
+ <path class="shade" fill="#bcc8d6" d="M14 0V-220H42V0Z"/>
+ <path class="ring" fill="#9fafc0" d="M-42-60H42V-54H-42ZM-42-120H42V-114H-42ZM-42-180H42V-174H-42Z"/>
+ <path class="roof" fill="#c8453b" d="M-46-218C-46-268-20-286 0-286C20-286 46-268 46-218Z"/>
+</svg>

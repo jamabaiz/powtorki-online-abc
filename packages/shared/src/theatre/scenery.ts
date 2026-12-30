@@ -39,7 +39,7 @@ export function showScene(name: SceneName, theme: Theme = 'pastoral') {
   face.position.z = 0.25;
   sun.add(halo, face);
   sun.position.set(s.sunX * side, s.sunY, -6);
-  if (theme === 'pastoral') add(sun, 0.1);
+  if (s.bright) add(sun, 0.1);
   s.layers.forEach((l, i) => { const layer = cut(l.shapes, l.color); layer.position.z = l.z; if (s.drawn) layer.castShadow = layer.receiveShadow = false; add(layer, 0.12 + i * 0.1); });
   if (s.above === 'clouds') for (const [x, y, k] of [[-6, 2.7, 0.9], [1.6, 4, 0.6], [8.5, 1.5, 0.7]] as const) {
     const c = prop('themes/pastoral/cloud', {}, 0.04);

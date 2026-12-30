@@ -21,7 +21,7 @@ export const LOOKS: Readonly<Record<Mode, Look>> = {
   ten: { scene: 'sky', ticket: () => text('7+?', 'pair') },
 };
 
-/** One album for the whole game, so a child can change modes and still uncover the same picture. The first four bring themes. */
+/** One album for the whole game, so a child can change modes and still uncover the same picture. The first four and the last five bring themes. New ones go to the end, because what is saved counts finished pictures. */
 export const ALBUM = 'numbers';
 const PICTURES: AlbumPicture[] = [
   { scene: 'orchard', theme: 'disco', items: [['frog', -0.7, 0.7, 3.2], ['note', 2.4, -0.4, 1.3], ['balloon', -3, -0.5, 1.4]] },
@@ -32,5 +32,10 @@ const PICTURES: AlbumPicture[] = [
   { scene: 'orchard', title: ui.titles.orchard, items: [['bee', 1.6, -0.9, 1.8], ['flower', -2.2, 1.3, 2], ['bear', 0.2, 1, 2.6]] },
   { scene: 'town', title: ui.titles.town, items: [['car', -1.2, 1.4, 2.6], ['dog', 1.9, 1, 2.4], ['bone', 0.5, 2.2, 1]] },
   { scene: 'night', title: ui.titles.night, items: [['rocket', -1.2, 0, 3], ['cat', 2, 1.4, 2.1], ['shining-star', 2.6, -1.7, 1.1]] },
+  { scene: 'reef', theme: 'forest', items: [['squirrel', -1.1, 0.7, 2.8], ['mushroom', 1.6, 1.6, 1.7], ['snail', 2.9, 2, 1.1]] },
+  { scene: 'sky', theme: 'winter', items: [['snowman', -1.1, 0.5, 3], ['christmas-tree', 1.8, 1, 2.4]] },
+  { scene: 'meadow', theme: 'playground', items: [['slide', -0.9, 0.6, 3], ['teddy', 2, 1.4, 2]] },
+  { scene: 'dunes', theme: 'farm', items: [['tractor', -0.9, 0.8, 3], ['sheep', 2.1, 1.4, 1.9]] },
+  { scene: 'orchard', theme: 'orchard', items: [['hedgehog', -1.1, 0.9, 2.8], ['basket', 1.7, 1.2, 2.2]] },
 ];
 export const albums = createAlbums('numbers', { [ALBUM]: { title: ui.album, cover: 'orchard', pictures: PICTURES } });

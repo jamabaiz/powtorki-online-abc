@@ -6,7 +6,7 @@ import { colorsOf, type Actor } from './actor.ts';
 import { scene } from './engine.ts';
 import { after, ease, rand, tween } from './motion.ts';
 import { polygon } from './paper.ts';
-import { prop } from './prop.ts';
+import { prop, solid } from './prop.ts';
 import { GROUND } from './scenes.ts';
 import { burst } from './scraps.ts';
 
@@ -132,9 +132,12 @@ export type Exit = keyof typeof EXITS;
 export const CLEARS: Record<Exit, number> = { leap: 0.5, puzzle: 0.75, confetti: 0.35, balloon: 1.15, flip: 0.75 };
 export const EXIT_NAMES = Object.keys(EXITS) as Exit[];
 
+/** What carries a letter through the air: a drawing, and its size beside that of a plain balloon. The parts "paper" get the colour, one of `colors` if there are any. */
+export interface Carrier { drawing: string; size: number; colors?: readonly string[] }
+export function carrier({ drawing, size, colors }: Carrier, turn: number, r: number) {
+  const g = solid(drawing, { paper: colors ? colors[turn % colors.length]! : colorsOf(turn)[0] }, 0.04);
+  g.scale.set(r * size, r * size, 1);
+  return g;
+}
 /** `r` is about half of its width. */
 export function paperBalloon(color: string, r: number) { const g = prop('modes/balloons/balloon', { paper: color }); g.scale.set(r, r, 1); return g; }
-/** A balloon like a small blackboard. */
-export function slateBalloon(color: string, r: number) { const g = prop('themes/school/balloon', { rim: color }); g.scale.set(r, r, 1); return g; }
-/** What carries a letter underwater instead of a balloon. */
-export function paperBubble(r: number) { const g = prop('modes/balloons/bubble', {}, 0.04); g.scale.set(r, r, 1); return g; }

@@ -12,7 +12,7 @@ const TEXTS = {
     parent: 'Ustawienia dla rodzica. Przytrzymaj przez 2 sekundy.', parentHint: 'Dla rodzica: przytrzymaj 2 sekundy', parentTitle: 'Dla rodzica',
     onDevice: 'Ustawienia zostają tylko na tym urządzeniu.',
     keys: 'Klawiatura na ekranie dotykowym', keyOrders: { auto: 'Zależnie od zabawy', abc: 'Alfabetyczna', qwerty: 'QWERTY' } satisfies Record<KeyOrder, string>,
-    themes: { pastoral: 'Słoneczny dzień', disco: 'Bal', space: 'Kosmos', underwater: 'Pod wodą', school: 'Szkoła' } satisfies Record<Theme, string>, chooseTheme: (name: string) => `Włącz motyw: ${name}`,
+    themes: { pastoral: 'Słoneczny dzień', disco: 'Bal', space: 'Kosmos', underwater: 'Pod wodą', school: 'Szkoła', forest: 'Las', winter: 'Zima', playground: 'Plac zabaw', farm: 'Farma', orchard: 'Jesienny sad' } satisfies Record<Theme, string>, chooseTheme: (name: string) => `Włącz motyw: ${name}`,
     volume: 'Głośność', volumes: { effects: 'Efekty', voice: 'Mowa', music: 'Muzyka' } satisfies Record<Channel, string>, volumeInfo: 'Głośnik w rogu gry wycisza wszystko naraz.',
     voices: (source: string, licence: string) => `Czyta głos z komputera, nie żywa osoba. Nagrania powstały w programie ${source}, na licencji ${licence}.`,
     review: 'Pokaż ruch',

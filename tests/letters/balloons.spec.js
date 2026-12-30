@@ -6,6 +6,8 @@ test.use({ viewport: { width: 640, height: 400 } });
 const SETS = {
   pastoral: ['fredoka enamel', 'puzzle'], disco: ['block neon', 'confetti'],
   space: ['slab metal', 'flip'], underwater: ['plump jelly', 'leap'], school: ['fredoka chalk', 'confetti'],
+  forest: ['slab wood', 'confetti'], winter: ['plump ice', 'puzzle'], playground: ['fredoka enamel', 'leap'],
+  farm: ['block boards', 'flip'], orchard: ['fredoka polish', 'puzzle'],
 };
 const open = async (page) => {
   await page.goto('/?review');
@@ -26,14 +28,15 @@ const dresses = (page) => page.evaluate(() => game.dresses());
 
 test('every theme has its own letters and its own way of leaving', async ({ page }) => {
   await open(page);
-  for (const [name, [dress, exit]] of Object.entries(SETS)) {
-    if (name !== 'pastoral') await page.evaluate((label) => game.demos[label](), { disco: 'Balony: Bal', space: 'Balony: Kosmos', underwater: 'Balony: Pod wodą', school: 'Balony: Szkoła' }[name]);
-    await expect.poll(() => dresses(page), name).toEqual(Array(5).fill(dress));
+  // Near the tenth hit fewer balloons go up.
+  for (const [i, [name, [dress, exit]]] of Object.entries(SETS).entries()) {
+    if (name !== 'pastoral') await page.evaluate((label) => game.demos[label](), { disco: 'Balony: Bal', space: 'Balony: Kosmos', underwater: 'Balony: Pod wodą', school: 'Balony: Szkoła', forest: 'Balony: Las', winter: 'Balony: Zima', playground: 'Balony: Plac zabaw', farm: 'Balony: Farma', orchard: 'Balony: Jesienny sad' }[name]);
+    await expect.poll(() => dresses(page), name).toEqual(Array(Math.min(5, 10 - i)).fill(dress));
     await pop(page, 1);
     expect(await page.evaluate(() => game.lastExit()), name).toBe(exit);
   }
-  // Two lights, the sky, two kinds of scraps, the powder, the scenery and five balloons: nothing stays behind.
-  await expect.poll(() => page.evaluate(() => game.stage().objects)).toBe(12);
+  // Two lights, the sky, four kinds of scraps, the powder, the scenery and five balloons: nothing stays behind.
+  await expect.poll(() => page.evaluate(() => game.stage().objects)).toBe(14);
 });
 test('ten hits bring the next theme, and no balloon is left over', async ({ page }) => {
   await open(page);

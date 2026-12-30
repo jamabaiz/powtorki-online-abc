@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 -100 160 102">
+ <circle class="snow" fill="#ffffff" cx="-38" cy="-34" r="34"/>
+ <path class="shade" fill="#d7e8f6" d="M-8-50C2-24-14 2-40 0C-54-1-64-8-68-18C-46-8-16-16-8-50Z"/>
+ <circle class="snow" fill="#ffffff" cx="36" cy="-32" r="32"/>
+ <path class="shade" fill="#d7e8f6" d="M64-48C74-22 58 2 34 0C22-1 12-8 8-16C30-6 56-14 64-48Z"/>
+ <circle class="snow" fill="#ffffff" cx="0" cy="-76" r="28"/>
+ <path class="shade" fill="#d7e8f6" d="M24-90C32-68 20-48 0-48C-10-48-20-54-24-62C-6-56 18-64 24-90Z"/>
+</svg>

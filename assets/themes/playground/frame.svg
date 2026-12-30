@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-150 -280 300 282">
+ <path class="far" fill="#c9762a" d="M-112-262H-100L-84 0H-98ZM112-262H100L84 0H98Z"/>
+ <path class="leg" fill="#f29a3c" d="M-116-266H-104L-134 0H-148ZM116-266H104L134 0H148Z"/>
+ <path class="bar" fill="#ef4d5a" d="M-126-280H126V-262H-126Z"/>
+</svg>
