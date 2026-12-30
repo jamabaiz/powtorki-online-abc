@@ -14,7 +14,7 @@ Leaving 3D out of the engine saves only 0.07 MB once the unused classes are gone
 |---|---|
 | `flags` | Options of the build |
 | `classes.gd`, `profile.py` | List the classes that are left out |
-| `pack.py`, `unpack.js` | Pack an export with Brotli, and unpack it in the browser |
+| `pack.py`, `unpack.js` | Pack an export with Brotli, and unpack it in the browser. With `?pomiar` in the address the game shows its speed |
 
 ## Build
 

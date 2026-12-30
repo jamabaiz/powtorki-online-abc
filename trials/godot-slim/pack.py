@@ -8,8 +8,11 @@ for f in os.listdir(src):
     d=open(f'{src}/{f}','rb').read()
     if f in('index.wasm','index.pck'): open(f'{out}/{f}.br.bin','wb').write(brotli.compress(d,quality=11,lgwin=24))
     elif f=='index.html':
-        t=d.decode();assert '<script src="index.js"></script>' in t
-        open(f'{out}/{f}','w').write(t.replace('<script src="index.js"></script>','<script src="unpack.js"></script>\n\t\t<script src="index.js"></script>'))
+        t=d.decode()
+        for old,new in (('<script src="index.js"></script>','<script src="unpack.js"></script>\n\t\t<script src="index.js"></script>'),
+                        ('const GODOT_CONFIG = {"args":[],','const GODOT_CONFIG = {"args":meterArgs,')):
+            assert t.count(old)==1,old; t=t.replace(old,new)
+        open(f'{out}/{f}','w').write(t)
     else: open(f'{out}/{f}','wb').write(d)
 shutil.copy(f'{here}/unpack.js',out)
 shutil.copy(f'{dec}/pkg/brotli_dec_wasm.js',f'{out}/brotli.js');shutil.copy(f'{dec}/LICENSE-MIT.txt',f'{out}/brotli.LICENSE.txt')

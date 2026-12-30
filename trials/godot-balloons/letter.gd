@@ -47,7 +47,7 @@ var clock := randf() * 0.4
 var shake := 0.0
 
 static func font(name: String) -> LetterSet:
-	if not fonts.has(name): fonts[name] = load("res://data/%s.res" % name).read()
+	if not fonts.has(name): fonts[name] = load("res://data/%s.res" % name)
 	return fonts[name]
 
 static func material(finish: Dictionary, light: Color, dark: Color) -> ShaderMaterial:
@@ -88,7 +88,7 @@ func _init(letter: String, colour: int, theme: Dictionary) -> void:
 	add_child(pivot)
 	pivot.add_child(body)
 
-static func width_of(letter: String, name: String) -> float: return font(name).widths[letter]
+static func width_of(letter: String, name: String) -> float: return font(name).width(letter)
 func centre() -> Vector3: return home + Vector3(0, 0.55 * size, 0)
 func miss() -> void: shake = 1
 

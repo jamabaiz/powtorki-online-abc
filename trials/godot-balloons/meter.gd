@@ -5,7 +5,7 @@ class_name Meter extends Control
 const PERIOD := 10000.0
 const ENOUGH := 60.0
 var camera: Camera3D
-var font := SystemFont.new()
+var font: Font = load("res://ui/meter.ttf")
 ## Each frame: when, how long after the one before, and how long the processor worked on it.
 var frames: Array[Vector3] = []
 var began := 0.0
@@ -24,7 +24,6 @@ static func pl(n: float, digits := 1) -> String: return String.num(n, digits).pa
 
 func _ready() -> void:
 	process_priority = -1000
-	font.font_names = PackedStringArray(["sans-serif"])
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_IGNORE
 	RenderingServer.frame_post_draw.connect(_drawn)
@@ -35,7 +34,8 @@ func _ready() -> void:
 func picture(sharpness: float) -> Vector2i:
 	return Vector2i((Vector2(get_window().size) * minf(1, sharpness / density())).floor())
 
-func density() -> float: return maxf(1, DisplayServer.screen_get_scale())
+## Android counts 160 dots to an inch as 1, and so do browsers there. Its screen_get_scale() is a smaller number.
+func density() -> float: return maxf(1, DisplayServer.screen_get_dpi() / 160.0 if OS.has_feature("android") else DisplayServer.screen_get_scale())
 
 func apply() -> void:
 	Engine.max_fps = int(ENOUGH) if limited else 0
@@ -59,6 +59,8 @@ func _drawn() -> void:
 
 func show_numbers() -> void:
 	var rate := DisplayServer.screen_get_refresh_rate()
+	# Godot does not know it in a browser, so the page counts it: see ../godot-slim/unpack.js.
+	for word in OS.get_cmdline_user_args(): if word.begins_with("--hz="): rate = word.substr(5).to_float()
 	var refresh := 1000 / (rate if rate > 0 else 60.0)
 	var steps := maxi(1, floori(1000 / ENOUGH / refresh + 0.4)) if limited else 1
 	var sum := Vector3.ZERO
@@ -114,7 +116,8 @@ func run() -> void:
 			root.disable_3d = true
 			RenderingServer.force_draw(false)
 			root.disable_3d = false
-			var each := (now() - from) / count
+			var extra := reading(copy)
+			var each := (now() - from - 2 * extra) / count
 			if from - start > 1000: times.append(each)
 			count = clampi(roundi(100 / each), 2, 200)
 		times.sort()
@@ -124,8 +127,18 @@ func run() -> void:
 	testing = false
 	apply()
 
+## In a browser glFinish does not wait, but reading the picture does. Gives the time of the reading alone.
+static func reading(from: Viewport) -> float:
+	if not OS.has_feature("web"): return 0
+	from.get_texture().get_image()
+	var ready := now()
+	from.get_texture().get_image()
+	return now() - ready
+
 func _input(event: InputEvent) -> void:
-	if not (event is InputEventScreenTouch and event.pressed): return
+	# A touch also comes as a click that the engine makes up.
+	var click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.device != InputEvent.DEVICE_ID_EMULATION
+	if not ((event is InputEventScreenTouch or click) and event.pressed): return
 	for name in buttons:
 		if not buttons[name].has_point(event.position): continue
 		get_viewport().set_input_as_handled()

@@ -48,7 +48,8 @@ func _ready() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	layer.add_child(keys)
-	# The readout of speed is only in the Android app. On a computer, start the game with `-- --meter`.
+	# The readout of speed is in the Android app, and in a browser when the address ends with ?pomiar.
+	# On a computer, start the game with `-- --meter`.
 	if OS.has_feature("meter") or "--meter" in OS.get_cmdline_user_args():
 		var meter := Meter.new()
 		meter.camera = camera
@@ -221,9 +222,10 @@ func show_keys() -> void:
 	var shown := SERIES if solved and solved % SERIES == 0 and floating.is_empty() else solved % SERIES
 	keys.show_state(floating[0].letter.ch if floating else "", help, shown, not sounds.on)
 
-## Makes the solid letters ahead of time, one in a while, so no balloon has to wait for its own.
+## Makes the letters and the next theme ahead of time, a little in each frame, so nothing has to wait for them.
 func _prepare() -> void:
-	if Engine.get_process_frames() % 4: return
+	scenery.prepare(Looks.next(theme))
+	if Engine.get_process_frames() % 2: return
 	for i in 2:
 		if Letter.font(Looks.LOOKS[theme if i == 0 else Looks.next(theme)].font).prepare(): return
 

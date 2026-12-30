@@ -14,3 +14,9 @@ put(`    if (!due(now)) return;`, `    const began = performance.now(), regular 
 put(`    quality.frame(time);`, `    if (meter.ratio === undefined) quality.frame(time);`);
 put(`    renderer.render(scene, camera);\n  });`, `    if (!meter.testing) renderer.render(scene, camera);\n    meter.frame(now, began);\n  });`);
 writeFileSync(`${theatre}/engine.ts`, code);
+
+// The copy may lie in a folder of the same site as the real game. It must not touch its progress and settings.
+const storage = `${process.argv[2]}/packages/shared/src/page/storage.ts`;
+const kept = readFileSync(storage, 'utf8');
+if (kept.split('Item(key').length !== 4) throw new Error('storage.ts has changed');
+writeFileSync(storage, kept.replaceAll('Item(key', "Item('measure.' + key"));

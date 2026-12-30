@@ -10,8 +10,8 @@ const pl = (n: number, digits = 1) => n.toFixed(digits).replace('.', ',');
 
 export function createMeter(renderer: THREE.WebGLRenderer, draw: () => void, usual: () => number) {
   let frames: { at: number; took: number; work: number }[] = [];
-  let last: number | undefined, seen: number | undefined, shown = 0;
-  let gaps: number[] = [], refresh = Infinity;
+  let last: number | undefined, shown = 0;
+  let times: number[] = [], refresh = Infinity;
   let limited = true, full = false, testing = false;
   const results: string[] = [];
 
@@ -95,11 +95,11 @@ export function createMeter(renderer: THREE.WebGLRenderer, draw: () => void, usu
     get testing() { return testing; },
     /** For every refresh of the screen. Says whether to draw although the game would leave it out. */
     refresh(now: number) {
-      if (seen !== undefined) gaps.push(now - seen);
-      seen = now;
-      if (gaps.length === 12) {
-        refresh = Math.min(refresh, Math.max(1, gaps.sort((a, b) => a - b)[3]!));
-        gaps = [];
+      // Over twelve pictures, as clocks in browsers are coarse.
+      times.push(now);
+      if (times.length > 12) {
+        refresh = Math.min(refresh, Math.max(1, (now - times[0]!) / 12));
+        times = [];
       }
       return !limited;
     },

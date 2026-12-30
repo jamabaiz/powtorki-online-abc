@@ -197,6 +197,7 @@ func _process(dt: float) -> void:
 	dt = minf(dt, 0.1)
 	if floating: quiet += dt
 	show_keys()
+	scenery.prepare(Looks.next(theme))
 	var look: Dictionary = Looks.LOOKS[theme]
 	# Changes gently, so letters in the air do not jump when the theme does.
 	sway += (look.sway - sway) * (1 - exp(-dt * 1.5))

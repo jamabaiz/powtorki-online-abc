@@ -36,6 +36,7 @@ void fragment() {
 // Paper is therefore painted as if it lay in the shadow, and the light only adds the small step to full brightness.
 void light() { DIFFUSE_LIGHT += vec3(0.008 * ATTENUATION); }"
 static var material: ShaderMaterial
+static var kept := {}
 
 static func paper() -> ShaderMaterial:
 	if material: return material
@@ -146,4 +147,6 @@ static func plain(color: Color) -> StandardMaterial3D:
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.albedo_color = color
 	if color.a < 1: m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	# Godot throws a shader away with its last material, so one of each kind stays.
+	if not kept.has(color.a < 1): kept[color.a < 1] = m.duplicate()
 	return m

@@ -13,7 +13,7 @@ const SHARP := 0.766
 ## Whether these letters ever show their backs.
 @export var turns := false
 
-var widths := {}
+var _widths := {}
 var _shapes := {}
 var _pieces := {}
 var _meshes := {}
@@ -44,17 +44,22 @@ func _layer() -> Array:
 		shapes.append([rings, triangles])
 	return shapes
 
-func read() -> LetterSet:
-	for ch in LETTERS:
-		widths[ch] = _next() / FINE
-		_shapes[ch] = [_layer(), _layer(), _layer()]
-		var parts := []
-		for i in _next(): parts.append([Vector2(_next(), _next()) / FINE, [_layer(), _layer(), _layer()]])
-		_pieces[ch] = parts
-	data.clear()
-	return self
+## Reads the next letter of the file.
+func _read() -> void:
+	var ch := LETTERS[_widths.size()]
+	_widths[ch] = _next() / FINE
+	_shapes[ch] = [_layer(), _layer(), _layer()]
+	var parts := []
+	for i in _next(): parts.append([Vector2(_next(), _next()) / FINE, [_layer(), _layer(), _layer()]])
+	_pieces[ch] = parts
+	if _widths.size() == LETTERS.length(): data.clear()
+
+func width(ch: String) -> float:
+	while not _widths.has(ch): _read()
+	return _widths[ch]
 
 func mesh(ch: String) -> ArrayMesh:
+	width(ch)
 	if not _meshes.has(ch):
 		var made := ArrayMesh.new()
 		for i in 3: _solid(made, _shapes[ch][i], LAYERS[i][0], LAYERS[i][1], LAYERS[i][2], LAYERS[i][3])
@@ -63,6 +68,7 @@ func mesh(ch: String) -> ArrayMesh:
 
 ## What the letter falls apart into: the middle, the mesh and the layers of its surfaces for every piece.
 func pieces(ch: String) -> Array:
+	width(ch)
 	if not _parts.has(ch):
 		var all := []
 		for piece in _pieces[ch]:
@@ -79,8 +85,11 @@ func pieces(ch: String) -> Array:
 		_parts[ch] = all
 	return _parts[ch]
 
-## Makes one letter that is still missing. Says whether there was one.
+## Reads or makes one letter that is still missing. Says whether there was one.
 func prepare() -> bool:
+	if _widths.size() < LETTERS.length():
+		_read()
+		return true
 	for ch in LETTERS:
 		if not _meshes.has(ch):
 			mesh(ch)
