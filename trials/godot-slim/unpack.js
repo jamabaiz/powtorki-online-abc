@@ -17,5 +17,6 @@
   };
 })();
 
-// With ?pomiar at the end of the address the game shows its speed.
+// With ?pomiar at the end of the address the game shows its speed, and with ?pomiar&bez-limitu it starts without the limit of 60 pictures.
 const meterArgs = /[?&]pomiar\b/.test(location.search) ? ['--', '--meter'] : [];
+if (/[?&]bez-limitu\b/.test(location.search)) meterArgs.push('--free');

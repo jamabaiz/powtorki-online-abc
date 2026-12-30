@@ -11,7 +11,7 @@ var frames: Array[Vector3] = []
 var began := 0.0
 var last := 0.0
 var shown := 0.0
-var limited := true
+var limited := not "--free" in OS.get_cmdline_user_args()
 ## Pictures a second that the screen can show. A browser does not tell, so they are counted at the start, without the limit.
 var counted := 0.0
 var counting := OS.has_feature("web")
@@ -149,9 +149,8 @@ static func reading(from: Viewport) -> float:
 	return now() - ready
 
 func _input(event: InputEvent) -> void:
-	# A touch also comes as a click that the engine makes up.
-	var click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.device != InputEvent.DEVICE_ID_EMULATION
-	if not ((event is InputEventScreenTouch or click) and event.pressed): return
+	# A click of the mouse comes as a touch too: see the settings of the project.
+	if not (event is InputEventScreenTouch and event.pressed): return
 	for name in buttons:
 		if not buttons[name].has_point(event.position): continue
 		get_viewport().set_input_as_handled()
