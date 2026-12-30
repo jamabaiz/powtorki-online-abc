@@ -1,6 +1,8 @@
 // Shapes cut from paper.
 import * as THREE from 'three';
+import ClipperLib from 'clipper-lib';
 
+const { ClipperOffset, JoinType, EndType, PolyTree, JS } = ClipperLib;
 export type Point = [number, number];
 
 let grain: THREE.Texture | undefined;
@@ -42,15 +44,18 @@ export function sheet(w: number, h: number, r: number, rim = 0) {
   if (rim) shape.holes.push(trace(new THREE.Path(), w - 2 * rim, h - 2 * rim, Math.max(0.01, r - rim)));
   return shape;
 }
-/** A line of even width along the top of a landscape layer, which is all of it that lies above -10. */
+/** Clipper counts in whole numbers, so lengths grow by this much for it. */
+const FINE = 1e4;
+/** A line of even width along the top of a landscape layer, which is all of it that lies above -10. It is one shape without overlaps, round at every bend. */
 export function edgeGeometry(layer: THREE.Shape[], width: number) {
-  const top = layer.flatMap((s) => s.getPoints()).filter(({ y }) => y > -10), at: number[] = [];
-  top.slice(1).forEach(({ x, y }, i) => {
-    const { x: px, y: py } = top[i]!, d = Math.hypot(x - px, y - py) || 1, ux = ((x - px) / d) * (width / 2), uy = ((y - py) / d) * (width / 2);
-    const [a, b, c, e] = [[px - ux - uy, py - uy + ux], [px - ux + uy, py - uy - ux], [x + ux + uy, y + uy - ux], [x + ux - uy, y + uy + ux]] as const;
-    for (const p of [a, b, c, a, c, e]) at.push(p[0]!, p[1]!, 0);
-  });
-  return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(at, 3));
+  const line = new ClipperOffset(2, 0.002 * FINE), tree = new PolyTree();
+  for (const s of layer) line.AddPath(s.getPoints().filter(({ y }) => y > -10).map(({ x, y }) => ({ X: Math.round(x * FINE), Y: Math.round(y * FINE) })), JoinType.jtRound, EndType.etOpenButt);
+  line.Execute(tree, (width / 2) * FINE);
+  return new THREE.ShapeGeometry(JS.PolyTreeToExPolygons(tree).map(({ outer, holes }) => {
+    const [shape, ...inner] = [outer, ...holes].map((ring) => polygon(ring.map(({ X, Y }): Point => [X / FINE, Y / FINE])));
+    shape!.holes.push(...inner);
+    return shape!;
+  }));
 }
 /** A soft round spot of light. */
 let spotMap: THREE.Texture | undefined;

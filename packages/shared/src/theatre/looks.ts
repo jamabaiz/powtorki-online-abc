@@ -17,7 +17,7 @@ type Lights = ((time: number) => void)[];
 function disco(add: Add, s: Scene, x: number): Lights {
   const lights: Lights = [];
   s.layers.forEach((l, i) => {
-    const line = new THREE.MeshBasicMaterial(), glow = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.22, depthFunc: THREE.LessDepth });
+    const line = new THREE.MeshBasicMaterial(), glow = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.22 });
     const edge = new THREE.Group().add(new THREE.Mesh(edgeGeometry(l.shapes, 0.34), glow), new THREE.Mesh(edgeGeometry(l.shapes, 0.07), line));
     edge.children[1]!.position.z = 0.01;
     edge.position.z = l.z + 0.07;
@@ -61,7 +61,7 @@ function space(add: Add, s: Scene, x: number, drifting: THREE.Object3D[]): Light
 function underwater(add: Add, s: Scene, _x: number, drifting: THREE.Object3D[]): Lights {
   const lights: Lights = [];
   for (let i = 0; i < 5; i++) {
-    const ray = new THREE.Mesh(new THREE.ShapeGeometry(polygon([[-0.4, 0], [0.4, 0], [1.3, -11], [-1.3, -11]])), new THREE.MeshBasicMaterial({ color: s.sun, transparent: true, opacity: 0.13, depthWrite: false }));
+    const ray = new THREE.Mesh(new THREE.ShapeGeometry(polygon([[-0.16, 3], [0.16, 3], [1.3, -11], [-1.3, -11]])), new THREE.MeshBasicMaterial({ color: s.sun, transparent: true, opacity: 0.13, depthWrite: false }));
     ray.position.set(-8 + i * 4, 6.5, -6.6 + i * 0.01);
     add(ray, 0.1, 8);
     lights.push((t) => { ray.rotation.z = 0.2 + sin(t * 0.25 + i) * 0.07; });
