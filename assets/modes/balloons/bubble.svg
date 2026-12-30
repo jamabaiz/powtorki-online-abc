@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-105 -105 210 210">
+ <circle class="film" fill="#d8f6ff" fill-opacity=".35" r="94"/>
+ <path class="rim" fill="#fff" fill-rule="evenodd" d="M100 0A100 100 0 0 1-100 0A100 100 0 0 1 100 0ZM92 0A92 92 0 0 0-92 0A92 92 0 0 0 92 0Z"/>
+ <circle class="shine" fill="#fff" cx="-48" cy="-50" r="13"/>
+</svg>

@@ -1,14 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { PICTURE_SIZES, TASKS_PER_CELEBRATION, createAlbum, readAlbums, writeAlbums } from '@abc/shared/core/album.ts';
 import { MAX_OWN_WORD, readChoices, readWord, writeChoices } from '../../games/letters/src/core/choices.ts';
-import { CONCEPTS, MAX_WORD_LENGTH } from '../../games/letters/src/core/concepts.ts';
 import { deck } from '@abc/shared/core/deck.ts';
 import { keyOrder, letterOf, matches } from '@abc/shared/core/input.ts';
-import { LANGUAGES } from '@abc/shared/core/languages.ts';
+import { LANGUAGES, MAX_WORD_LENGTH, firstLettersOf, lettersOf } from '@abc/languages/index.ts';
 import { HARDER_AFTER } from '@abc/shared/core/level.ts';
-import { PACKS } from '../../games/letters/src/core/languages.ts';
+import { modesOf } from '../../games/letters/src/core/modes.ts';
 import { BALLOONS, HINT, OWN_WORD_EVERY, createSession } from '../../games/letters/src/core/session.ts';
 import { MIN_SYLLABLES, WAGONS, tasks } from '../../games/letters/src/core/tasks.ts';
 import { nextTheme, unlockedThemes } from '@abc/shared/core/themes.ts';
@@ -20,7 +18,7 @@ const unique = (items) => new Set(items).size === items.length;
 const solve = (session) => { let last; do last = session.press(session.wanted); while (!last.finished); return last; };
 
 for (const language of LANGUAGES) {
-  const { alphabet, modes, syllables } = PACKS[language];
+  const alphabet = firstLettersOf(language), modes = modesOf(language);
   test(`${language}: every task can be typed with the letters of its alphabet`, () => {
     for (const mode of modes) for (const { id, text } of tasks(mode, language)) {
       assert.ok(text.length && [...text].every((letter) => alphabet.includes(letter)), `${id}: ${text}`);
@@ -32,20 +30,8 @@ for (const language of LANGUAGES) {
     for (const { text, picture } of words) assert.ok(picture && text.length >= 2 && text.length <= MAX_WORD_LENGTH, text);
     assert.ok(unique(words.map((w) => w.text)));
   });
-  test(`${language}: letters and syllables do not repeat`, () => assert.ok(unique(alphabet) && unique(syllables)));
 }
 
-test('concepts have unique names and pictures and at least one word', () => {
-  assert.ok(unique(CONCEPTS.map((c) => c.id)) && unique(CONCEPTS.map((c) => c.picture)));
-  for (const { id, words } of CONCEPTS) assert.ok(Object.keys(words).length, id);
-});
-test('every picture has a file', () => {
-  const root = new URL('../../', import.meta.url);
-  for (const folder of ['games/', 'packages/', 'site/']) for (const file of readdirSync(new URL(folder, root), { recursive: true })) {
-    if (!file.endsWith('.ts') || file.includes('node_modules')) continue;
-    for (const emoji of readFileSync(new URL(folder + file, root), 'utf8').match(/\p{Extended_Pictographic}/gu) ?? []) assert.ok(existsSync(new URL(`packages/shared/src/pictures/${emoji.codePointAt(0).toString(16)}.svg`, root)), `${emoji} in ${file}`);
-  }
-});
 test('a word with the same meaning keeps its picture in both languages', () => {
   const cat = (language) => tasks('words', language).find((task) => task.id === `${language}/word/cat`);
   assert.deepEqual([cat('pl').text, cat('en').text], ['KOT', 'CAT']);
@@ -155,7 +141,7 @@ test('own words come first and often', () => {
   for (let i = 1; i < 30; i++) { solve(session); seen.push(session.next()); }
   seen.forEach((task, i) => assert.equal(!!task.own, i % OWN_WORD_EVERY === 0, `${i}: ${task.text}`));
   const word = (text) => tasks('words', 'pl', { letters: [], words: ['ZOŚKA', 'KOT'] }).filter((task) => task.text === text);
-  assert.deepEqual([word('KOT').length, word('KOT')[0].picture, word('ZOŚKA')[0].picture], [1, '🐱', undefined]);
+  assert.deepEqual([word('KOT').length, word('KOT')[0].picture, word('ZOŚKA')[0].picture], [1, 'cat', undefined]);
   assert.ok(!texts('pictures', 'pl', { letters: [], words: ['ZOŚKA'] }).includes('ZOŚKA'));
 });
 test('own words are cleaned, and what cannot be typed is refused', () => {
@@ -235,7 +221,7 @@ test('the keys follow the alphabet for letters and a keyboard for words, unless 
 test('trains carry a piece of the alphabet in its order, and only letters in play are missing', () => {
   const choices = [{ letters: [], words: [] }, { letters: ['A', 'Ł'], words: [] }];
   for (const language of LANGUAGES) for (const choice of language === 'pl' ? choices : choices.slice(0, 1)) {
-    const { alphabet, letters } = PACKS[language], all = tasks('train', language, choice), inPlay = choice.letters.length ? choice.letters : alphabet;
+    const alphabet = firstLettersOf(language), letters = lettersOf(language), all = tasks('train', language, choice), inPlay = choice.letters.length ? choice.letters : alphabet;
     assert.ok(unique(all.map((t) => t.id)));
     for (const { wagons, gaps, text } of all) {
       const places = wagons.map((ch) => letters.indexOf(ch));

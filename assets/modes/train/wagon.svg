@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -135 130 140">
+ <rect class="wall" fill="#7be05a" x="-58" y="-132" width="116" height="102" rx="10"/>
+ <path class="rim" fill="#fff" fill-rule="evenodd" d="M-48-132H48A10 10 0 0 1 58-122V-40A10 10 0 0 1 48-30H-48A10 10 0 0 1-58-40V-122A10 10 0 0 1-48-132ZM-48-126.5A4.5 4.5 0 0 0-52.5-122V-40A4.5 4.5 0 0 0-48-35.5H48A4.5 4.5 0 0 0 52.5-40V-122A4.5 4.5 0 0 0 48-126.5Z"/>
+ <path class="frame" fill="#2b1a5a" d="M-67-22H58V-32H-67Z"/>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -45 180 90">
+ <path class="fin" fill="#ff7b54" d="M-45 0L-100-36L-88 0L-100 36Z"/>
+ <ellipse class="body" fill="#ffb347" rx="60" ry="36"/>
+ <path class="fin" fill="#ff7b54" d="M5-2L-25-16L-20 14Z"/>
+ <circle class="eye" fill="#2b1a5a" cx="34" cy="-8" r="6"/>
+</svg>

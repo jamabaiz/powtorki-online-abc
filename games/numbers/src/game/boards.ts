@@ -93,7 +93,7 @@ export abstract class Board {
   /** Takes everything away at once. */
   remove() { for (const part of [...this.rows, ...this.things, ...this.papers]) part.remove(); }
 }
-const many = (count: number, emoji: string) => Array.from({ length: count }, () => new Thing(emoji));
+const many = (count: number, picture: string) => Array.from({ length: count }, () => new Thing(picture));
 /** What is free above a row. */
 const above = (row: Row, area: Area): Area => ({ ...area, bottom: row.bounds.top + CLEAR });
 /** From the upper left corner to the lower right one, as in a book. */
@@ -157,7 +157,7 @@ class Scattered extends Board {
     super(stage);
     this.answer = new Row([...before, ...cells(task.answer, 'box')], stage.hue);
     this.rows = [this.answer];
-    this.things = task.things.map((emoji) => new Thing(emoji));
+    this.things = task.things.map((picture) => new Thing(picture));
   }
   /** Low screens have no height to spare, so there the box stands beside the things. */
   protected override get beside() { return lying.matches; }
@@ -174,8 +174,8 @@ class Scattered extends Board {
     const top = field.bottom + rows * y + (this.beside ? max(0, this.answer!.middles[0]![1] - field.bottom - (rows * y) / 2) : min(0.6, (h - rows * y) / 2));
     at.forEach(([c, r], i) => this.things[i]!.place(middle(field) + (c - columns / 2) * x, top - r * y, cell * LARGEST * 1.06));
   }
-  protected right() { return inReadingOrder(this.things.filter((t) => t.emoji === this.task.wanted)); }
-  protected dimOthers() { this.things.forEach((t) => { if (t.emoji !== this.task.wanted) t.dim(); }); }
+  protected right() { return inReadingOrder(this.things.filter((t) => t.picture === this.task.wanted)); }
+  protected dimOthers() { this.things.forEach((t) => { if (t.picture !== this.task.wanted) t.dim(); }); }
   override touched(index: number, number: number | null) {
     const thing = this.things[index]!;
     if (number === 0) thing.wrong();

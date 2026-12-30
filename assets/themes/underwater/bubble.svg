@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-55 -55 110 110">
+ <path class="rim" fill="#fff" fill-rule="evenodd" d="M50 0A50 50 0 0 1-50 0A50 50 0 0 1 50 0ZM40 0A40 40 0 0 0-40 0A40 40 0 0 0 40 0Z"/>
+ <circle class="shine" fill="#fff" cx="-17" cy="-17" r="8"/>
+</svg>

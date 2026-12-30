@@ -5,7 +5,8 @@ import { FREDOKA, LAYERS, letterWidth, makeLetter } from '../letters/letter.ts';
 import { colorsOf, type Actor } from './actor.ts';
 import { scene } from './engine.ts';
 import { after, ease, rand, tween } from './motion.ts';
-import { cut, disc, polygon } from './paper.ts';
+import { polygon } from './paper.ts';
+import { prop } from './prop.ts';
 import { GROUND } from './scenes.ts';
 import { burst } from './scraps.ts';
 
@@ -107,7 +108,8 @@ export const EXITS = {
     b.position.z = -0.1;
     a.root.add(b);
     const from = a.home.clone(), sway = rand(0.4, 0.8);
-    tween(0.3, (k) => b.scale.setScalar(max(0.001, ease.back(k))));
+    const { x: full } = b.scale;
+    tween(0.3, (k) => b.scale.setScalar(max(0.001, full * ease.back(k))));
     tween(1.6, (k) => {
       a.root.position.set(from.x + sin(k * 5) * sway * k, from.y + 11 * ease.in(k) + 0.9 * k, from.z);
       a.root.rotation.z = sin(k * 7) * 0.07;
@@ -130,29 +132,7 @@ export type Exit = keyof typeof EXITS;
 export const CLEARS: Record<Exit, number> = { leap: 0.5, puzzle: 0.75, confetti: 0.35, balloon: 1.15, flip: 0.75 };
 export const EXIT_NAMES = Object.keys(EXITS) as Exit[];
 
-export function paperBalloon(color: string, r: number) {
-  const g = new THREE.Group(), s = new THREE.Shape();
-  s.moveTo(0, -1.2 * r);
-  s.bezierCurveTo(-0.75 * r, -0.8 * r, -1.05 * r, -0.2 * r, -1.02 * r, 0.2 * r);
-  s.bezierCurveTo(-0.98 * r, 0.85 * r, -0.5 * r, 1.2 * r, 0, 1.2 * r);
-  s.bezierCurveTo(0.5 * r, 1.2 * r, 0.98 * r, 0.85 * r, 1.02 * r, 0.2 * r);
-  s.bezierCurveTo(1.05 * r, -0.2 * r, 0.75 * r, -0.8 * r, 0, -1.2 * r);
-  const knot = cut(polygon([[0, -1.1 * r], [-0.16 * r, -1.42 * r], [0.16 * r, -1.42 * r]]), color, 0.04);
-  const string = new THREE.Mesh(new THREE.PlaneGeometry(0.03, r * 1.3), new THREE.MeshLambertMaterial({ color: '#ffffff' }));
-  string.position.set(0, -2 * r, -0.02);
-  string.userData.own = true;
-  g.add(cut(s, color, 0.06), knot, string);
-  return g;
-}
-
+/** `r` is about half of its width. */
+export function paperBalloon(color: string, r: number) { const g = prop('modes/balloons/balloon', { paper: color }); g.scale.set(r, r, 1); return g; }
 /** What carries a letter underwater instead of a balloon. */
-export function paperBubble(r: number) {
-  const g = new THREE.Group(), rim = disc(r);
-  rim.holes.push(new THREE.Path().absarc(0, 0, r * 0.92, 0, PI * 2, true));
-  const film = new THREE.Mesh(new THREE.CircleGeometry(r * 0.94, 40), new THREE.MeshBasicMaterial({ color: '#d8f6ff', transparent: true, opacity: 0.35 }));
-  film.userData.own = true;
-  const shine = cut(disc(r * 0.13), '#ffffff', 0.02);
-  shine.position.set(-r * 0.48, r * 0.5, 0.04);
-  g.add(film, cut(rim, '#ffffff', 0.04), shine);
-  return g;
-}
+export function paperBubble(r: number) { const g = prop('modes/balloons/bubble', {}, 0.04); g.scale.set(r, r, 1); return g; }

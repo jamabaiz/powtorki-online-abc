@@ -1,9 +1,9 @@
 import { deck, type Random } from '@abc/shared/core/deck.ts';
 import { baseLetter, letterOf, matches } from '@abc/shared/core/input.ts';
 import { createLevel } from '@abc/shared/core/level.ts';
-import type { Language } from '@abc/shared/core/languages.ts';
+import type { Language } from '@abc/languages/index.ts';
 import { NO_CHOICE, type Choice } from './choices.ts';
-import type { Mode } from './languages.ts';
+import type { Mode } from './modes.ts';
 import { tasks, type Task } from './tasks.ts';
 
 export const BALLOONS = 5;

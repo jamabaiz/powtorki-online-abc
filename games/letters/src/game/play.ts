@@ -1,6 +1,8 @@
 // The play: brings the tasks of a mode on the stage and turns every key into motion and sound.
 // What a key means is decided in core/session.ts.
 import * as THREE from 'three';
+import { loadPicture, partsOf } from '@abc/assets/pictures.ts';
+import { voiceId } from '@abc/languages/index.ts';
 import { TASKS_PER_CELEBRATION } from '@abc/shared/core/album.ts';
 import { deck } from '@abc/shared/core/deck.ts';
 import { baseLetter, keyOrder, letterOf, matches } from '@abc/shared/core/input.ts';
@@ -12,13 +14,12 @@ import { createGoal, party } from '@abc/shared/page/goal.ts';
 import { offerMarks, showKeys } from '@abc/shared/page/keys.ts';
 import { settings } from '@abc/shared/page/storage.ts';
 import { createVisits } from '@abc/shared/page/visit.ts';
-import { loadPicture, partsOf } from '@abc/shared/pictures/index.ts';
+import { voices } from '@abc/shared/page/voices.ts';
 import { Actor, CLEARS, EXITS, EXIT_NAMES, FEET, GROUND, LoadedTrain, addToStage, after, burst, colorsOf, cut, ease, evenWidths, frame, lineUp, look, lying, onPhone, paperBalloon, paperBubble, play, polygon, removeFromStage, showScene, sound, standing, sticker, tween, view, whenResized, type Exit } from '@abc/shared/theatre/index.ts';
-import type { Mode } from '../core/languages.ts';
+import type { Mode } from '../core/modes.ts';
 import { createSession, type Session } from '../core/session.ts';
-import { letterId, tasks } from '../core/tasks.ts';
-import { voices } from '../voice/index.ts';
-import { albums, sceneFor } from './albums.ts';
+import { tasks } from '../core/tasks.ts';
+import { LOOKS, albums } from './modes.ts';
 import { choiceFor } from './storage.ts';
 
 let mode: Mode | null = null;
@@ -91,10 +92,10 @@ export function startMode(m: Mode) {
   balloonTheme = FIRST_THEME;
   const theme = m === 'balloons' ? balloonTheme : albums.themeOf(m);
   sound.theme = theme;
-  showScene(sceneFor(m), theme);
+  showScene(LOOKS[m].scene, theme);
   if (m === 'balloons') { fetchFonts(); sendUp(0.7); } else later(0.75, next);
   // A mode has about 200 KB of recordings. A quick child would be ahead of one that loads with its task.
-  all.forEach((t) => (t.wagons?.map((ch) => letterId(settings.language, ch)) ?? [t.id]).forEach(voices.load));
+  all.forEach((t) => (t.wagons?.map((ch) => voiceId(settings.language, 'letter', ch)) ?? [t.id]).forEach(voices.load));
   // The other pictures load while the child is busy with the first.
   if (m === 'words' || m === 'pictures') later(2, () => all.forEach((t) => t.picture && partsOf(t.picture).forEach((part) => void loadPicture(part).catch(() => {}))));
 }
@@ -140,7 +141,7 @@ export function useTheme(theme: Theme) {
   if (!mode || theme === albums.themeOf(mode)) return;
   albums.chooseTheme(mode, theme);
   sound.theme = theme;
-  showScene(sceneFor(mode), theme);
+  showScene(LOOKS[mode].scene, theme);
 }
 
 // ---------- the train ----------
@@ -169,7 +170,7 @@ function depart(t: LoadedTrain) {
   later(0.3, play.done);
   let end = 0.5;
   session.tasks[0]!.wagons!.forEach((ch, i) => {
-    const id = letterId(settings.language, ch);
+    const id = voiceId(settings.language, 'letter', ch);
     later(end, () => { t.hop(i); voices.say(id, 0); });
     end += Math.max(0.3, voices.length(id) + 0.08);
   });
@@ -200,7 +201,7 @@ function changeBalloons(theme: Theme) {
   floating = [];
   session = createSession('balloons', settings.language, undefined, choiceFor(settings.language));
   sound.theme = theme;
-  showScene('balloons', theme);
+  showScene(LOOKS.balloons.scene, theme);
   sendUp(1);
   keyboard();
 }

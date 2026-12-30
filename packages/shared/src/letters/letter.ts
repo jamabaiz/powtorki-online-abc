@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeVertices, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import data from './outlines.json';
+import data from '@abc/assets/letters/fredoka.json' with { type: 'json' };
 
 type Ring = number[][];
 interface Outline { width: number; body: Ring[][]; white: Ring[][]; navy: Ring[][] }

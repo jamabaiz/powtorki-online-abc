@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-130 -70 235 140">
+ <path class="fire" fill="#ffc94d" d="M-68-16L-125 0L-68 16Z"/>
+ <path class="fins" fill="#ff5f7e" d="M-25-20L-85-62L-70 0L-85 62L-25 20Z"/>
+ <path class="hull" fill="#fff" d="M-60 26L30 26Q80 16 100 0Q80-16 30-26L-60-26Z"/>
+ <circle class="window" fill="#7fd8ff" cx="25" r="14"/>
+</svg>

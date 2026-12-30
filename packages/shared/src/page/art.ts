@@ -1,2 +1,10 @@
-/** A ticket for a train: an engine and two wagons, the second one still empty. */
-export const trainArt = (text: string) => `<svg viewBox="0 0 100 46" style="position:static;width:2.9em;height:1.4em"><g stroke="#fff" stroke-width="2"><path fill="#1560f0" d="M6 24h16v12H6z"/><path fill="#2b1a5a" d="M9 12h7l-2 12h-4z"/><path fill="#e8114a" d="M20 11h15v25H20z"/><path fill="#4cc9ff" d="M41 10h26v26H41z"/><path fill="#ffb347" d="M72 10h26v26H72z"/></g><text x="54" y="31" text-anchor="middle" font-size="22" fill="#fff" stroke="#2b1a5a" stroke-width="4" paint-order="stroke">${text}</text><rect x="78" y="14" width="14" height="18" rx="3" fill="#fff"/><g fill="#2b1a5a"><circle cx="11" cy="39" r="4"/><circle cx="28" cy="38" r="6"/><circle cx="48" cy="39" r="4"/><circle cx="61" cy="39" r="4"/><circle cx="79" cy="39" r="4"/><circle cx="92" cy="39" r="4"/></g></svg>`;
+// What stands on the tickets of the menu, as HTML.
+import { drawing } from '@abc/assets/drawings.ts';
+import { pictureUrl, type PictureName } from '@abc/assets/pictures.ts';
+
+export const picture = (name: PictureName, big = false) => `<img src="${pictureUrl(name)}" alt=""${big ? ' class="big"' : ''}>`;
+export const text = (text: string, size?: 'big' | 'pair') => `<b${size ? ` class="${size}"` : ''}>${text}</b>`;
+/** Pictures that share the width of one. */
+export const together = (...names: PictureName[]) => `<span>${names.map((name) => picture(name)).join('')}</span>`;
+/** An engine and two wagons, the second one still empty. */
+export const train = (letter: string) => drawing('modes/train/ticket').replace('<svg ', '<svg class="train" ').replace('>A<', `>${letter}<`);

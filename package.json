@@ -2,7 +2,7 @@
   "name": "powtorki-online-abc",
   "private": true,
   "type": "module",
-  "workspaces": ["packages/*", "games/*", "site", "tests/*"],
+  "workspaces": ["assets", "languages", "packages/*", "games/*", "site", "tests/*"],
   "scripts": {
     "dev": "npm run dev -w @abc/site",
     "build": "npm run build -w @abc/site",

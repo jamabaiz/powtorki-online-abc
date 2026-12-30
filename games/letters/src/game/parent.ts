@@ -1,11 +1,10 @@
 // The page for the parent: which letters are in play, and own words.
 import { KEY_ORDERS, type KeyOrder } from '@abc/shared/core/input.ts';
-import { LANGUAGES, type Language } from '@abc/shared/core/languages.ts';
+import { LANGUAGES, PACKS, firstLettersOf, lettersOf, type Language } from '@abc/languages/index.ts';
 import { flatLetter } from '@abc/shared/letters/flat.ts';
 import { saveSettings, settings } from '@abc/shared/page/storage.ts';
 import { common } from '@abc/shared/page/text.ts';
 import { MAX_OWN_WORD, readWord, type Choice } from '../core/choices.ts';
-import { PACKS } from '../core/languages.ts';
 import { syllablesInPlay } from '../core/tasks.ts';
 import { choiceFor, saveChoice } from './storage.ts';
 import { ui } from './text.ts';
@@ -17,9 +16,9 @@ export const parent = { element: page, open() { language = settings.language; no
 
 function draw() {
   page.innerHTML = `<h2>${common.parentTitle}</h2>
-    <div class="row" role="group" aria-label="${common.learn}">${LANGUAGES.map((l) => `<button type="button" data-language="${l}">${common.languages[l]}</button>`).join('')}</div>
+    <div class="row" role="group" aria-label="${common.learn}">${LANGUAGES.map((l) => `<button type="button" data-language="${l}">${PACKS[l].name}</button>`).join('')}</div>
     <section><h3>${ui.letters}</h3>
-      <div class="letters">${PACKS[language].letters.map((ch) => `<button type="button" data-letter="${ch}" aria-label="${ch}">${flatLetter(ch)}</button>`).join('')}</div>
+      <div class="letters">${lettersOf(language).map((ch) => `<button type="button" data-letter="${ch}" aria-label="${ch}">${flatLetter(ch)}</button>`).join('')}</div>
       <div class="row">${(['start', 'all', 'none'] as const).filter((set) => set !== 'start' || marked()).map((set) => `<button type="button" data-set="${set}">${ui.letterSets[set]}</button>`).join('')}</div>
       <p id="letters-info" aria-live="polite"></p></section>
     <section><h3>${ui.ownWords}</h3><p>${ui.ownWordsInfo}</p>
@@ -31,16 +30,16 @@ function draw() {
   refresh();
 }
 /** Whether the language has letters beyond those a child starts with. */
-const marked = () => PACKS[language].letters.length > PACKS[language].alphabet.length;
+const marked = () => lettersOf(language).length > firstLettersOf(language).length;
 /** Shows the choice without drawing the page again, so the focus stays where it is. */
 function refresh() {
-  const choice = choiceFor(language), { alphabet, syllables } = PACKS[language], shown = choice.letters.length || none ? choice.letters : alphabet;
+  const choice = choiceFor(language), { syllables } = PACKS[language], shown = choice.letters.length || none ? choice.letters : firstLettersOf(language);
   page.querySelectorAll<HTMLElement>('[data-language]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.language === language)));
   page.querySelectorAll<HTMLElement>('[data-letter]').forEach((b) => b.setAttribute('aria-pressed', String(shown.includes(b.dataset.letter!))));
   page.querySelectorAll<HTMLElement>('[data-keys]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.keys === settings.keys)));
   page.querySelector('#keys-info')!.textContent = ui.keysInfo[settings.keys];
   const info = [shown.length ? ui.lettersInfo : ui.lettersNone];
-  if (syllables.length && shown.length) { const now = syllablesInPlay(language, choice); info.push(now === syllables ? ui.syllablesAll : ui.syllablesFrom(now.length)); }
+  if (syllables && shown.length) { const now = syllablesInPlay(language, choice); info.push(now === syllables ? ui.syllablesAll : ui.syllablesFrom(now.length)); }
   if (marked()) info.push(ui.marksInfo);
   page.querySelector('#letters-info')!.textContent = info.join(' ');
   page.querySelector('ul')!.innerHTML = choice.words.map((word) => `<li>${word}<button type="button" data-remove="${word}" aria-label="${ui.remove(word)}">×</button></li>`).join('');
@@ -49,20 +48,20 @@ function refresh() {
 let none = false;
 function change(part: Partial<Choice>) { saveChoice(language, { ...choiceFor(language), ...part }); refresh(); }
 function choose(letters: readonly string[]) {
-  const { alphabet, letters: all } = PACKS[language];
+  const first = firstLettersOf(language), all = lettersOf(language);
   none = !letters.length;
   // The usual letters are saved as no choice, so they follow the game when it changes.
-  const usual = letters.length === alphabet.length && alphabet.every((ch) => letters.includes(ch));
+  const usual = letters.length === first.length && first.every((ch) => letters.includes(ch));
   change({ letters: usual ? [] : all.filter((ch) => letters.includes(ch)) });
 }
 
 page.addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest('button'), { language: other, letter, set, remove, keys } = b?.dataset ?? {};
-  const { alphabet, letters: all } = PACKS[language], choice = choiceFor(language);
+  const first = firstLettersOf(language), all = lettersOf(language), choice = choiceFor(language);
   if (other) { language = other as Language; none = false; draw(); page.querySelector<HTMLElement>(`[data-language=${other}]`)!.focus(); }
-  if (letter) { const now = choice.letters.length || none ? choice.letters : alphabet; choose(now.includes(letter) ? now.filter((ch) => ch !== letter) : [...now, letter]); }
+  if (letter) { const now = choice.letters.length || none ? choice.letters : first; choose(now.includes(letter) ? now.filter((ch) => ch !== letter) : [...now, letter]); }
   if (keys) { settings.keys = keys as KeyOrder; saveSettings(); refresh(); }
-  if (set) choose(set === 'all' ? all : set === 'start' ? alphabet : []);
+  if (set) choose(set === 'all' ? all : set === 'start' ? first : []);
   if (remove) { change({ words: choice.words.filter((word) => word !== remove) }); page.querySelector('input')!.focus(); }
 });
 page.addEventListener('submit', (e) => {

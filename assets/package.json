@@ -1,0 +1,21 @@
+{
+  "name": "@abc/assets",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": { "./*": "./*" },
+  "scripts": {
+    "pictures": "node tools/get-pictures.mjs",
+    "outlines": "node tools/make-outlines.mjs",
+    "marks": "node tools/make-marks.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/alfa-slab-one": "5.3.1",
+    "@fontsource/bungee": "5.3.1",
+    "@fontsource/chango": "5.3.1",
+    "@fontsource/fredoka": "5.3.1",
+    "clipper-lib": "^6.4.2",
+    "opentype.js": "^2.0.2",
+    "three": "^0.188.0"
+  }
+}

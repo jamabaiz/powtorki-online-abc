@@ -18,7 +18,7 @@ export class Thing {
   private shown = 0;
   private bump = 0;
   private shake = 0;
-  constructor(public emoji: string) { this.mesh = sticker(emoji, 1); this.mesh.scale.setScalar(0.001); }
+  constructor(public picture: string) { this.mesh = sticker(picture, 1); this.mesh.scale.setScalar(0.001); }
   place(x: number, y: number, size: number, z = 0) { this.mesh.position.set(x, y, z); this.size = size; }
   show(wait = 0) { tween(calm ? 0.05 : 0.32, (k) => { this.shown = ease.back(k); }, undefined, wait); }
   hide(wait = 0) { tween(calm ? 0.05 : 0.22, (k) => { this.shown = 1 - ease.in(k); }, undefined, wait); }
@@ -37,7 +37,7 @@ export class Thing {
   dim() { this.fade(true); }
   bright() { this.fade(false); }
   private pale = false;
-  private fade(pale: boolean) { if (pale !== this.pale) setPale(this.mesh, this.emoji, this.pale = pale); }
+  private fade(pale: boolean) { if (pale !== this.pale) setPale(this.mesh, this.picture, this.pale = pale); }
   update(dt: number) {
     this.bump = max(0, this.bump - dt / 0.35); this.shake = max(0, this.shake - dt / 0.4);
     this.mesh.scale.setScalar(max(0.001, this.size * this.shown * (1 + sin(this.bump * PI) * 0.2)));

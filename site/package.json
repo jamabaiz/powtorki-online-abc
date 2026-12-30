@@ -9,6 +9,8 @@
     "build": "tsc --noEmit -p .. && vite build"
   },
   "dependencies": {
+    "@abc/assets": "*",
+    "@abc/languages": "*",
     "@abc/letters": "*",
     "@abc/numbers": "*",
     "@abc/shared": "*"

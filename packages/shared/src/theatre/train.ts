@@ -2,42 +2,31 @@
 import * as THREE from 'three';
 import { onFrame, removeFromStage, scene, view } from './engine.ts';
 import { calm, ease, rand, tween } from './motion.ts';
-import { cut, disc, polygon, sheet } from './paper.ts';
+import { cut, disc } from './paper.ts';
+import { prop } from './prop.ts';
 import { play } from './sound.ts';
 
-/** How far the engine reaches in front of its middle. */
+/** Sizes of the drawings in assets/modes/train. NOSE is how far the engine reaches in front of its middle. */
 const NOSE = 0.76;
 const ENGINE = 1.41, WAGON = 1.16, SPACE = 0.09, FLOOR = 0.3;
 /** One way in or out, in seconds. */
 export const RIDE = 1.7;
 const COLORS = ['#7be05a', '#4cc9ff', '#ffb347', '#ff8ed4', '#b48bff', '#3fe0bd', '#ffd23f'];
-const dark = '#2b1a5a';
 
-function part(shape: THREE.Shape, color: string, x: number, y: number, z: number, depth = 0.05) { const m = cut(shape, color, depth); m.position.set(x, y, z); return m; }
 function wheel(r: number, x: number) {
-  const g = new THREE.Group();
-  g.add(part(disc(r), dark, 0, 0, 0), part(disc(r * 0.62), '#ffffff', 0, 0, 0.055, 0.01), ...[0, 1].map((i) => { const spoke = part(polygon([[-r * 0.62, -r * 0.12], [r * 0.62, -r * 0.12], [r * 0.62, r * 0.12], [-r * 0.62, r * 0.12]]), dark, 0, 0, 0.06 + i * 0.004, 0.01); spoke.rotation.z = (i * Math.PI) / 2; return spoke; }));
+  const g = prop('modes/train/wheel');
+  g.scale.set(r, r, 1);
   g.position.set(x, r, 0.2);
   g.userData.r = r;
   return g;
 }
 function engine() {
-  const g = new THREE.Group(), block = (x: number, y: number, w: number, h: number) => polygon([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]);
-  g.add(
-    part(block(-0.55, FLOOR, 0.66, 0.42), '#1560f0', 0, 0, 0.02), part(block(-0.55, FLOOR + 0.3, 0.66, 0.12), '#4cc9ff', 0, 0, 0.08, 0.01),
-    part(polygon([[-0.42, 0.7], [-0.24, 0.7], [-0.19, 1.06], [-0.47, 1.06]]), dark, 0, 0, 0), part(block(-0.53, 1.04, 0.4, 0.12), '#ff7a59', 0, 0, 0.03),
-    part(disc(0.11), '#ffc94d', -0.04, 0.72, 0),
-    part(block(0.06, FLOOR, 0.54, 0.86), '#e8114a', 0, 0, 0.05), part(sheet(0.34, 0.32, 0.05), '#d8f6ff', 0.33, 0.87, 0.1, 0.02), part(block(0, 1.13, 0.68, 0.14), '#ff7a59', 0, 0, 0.08),
-    part(polygon([[-0.55, 0.4], [-0.55, 0.12], [-0.76, 0.12]]), '#ffc94d', 0, 0, 0.04), part(block(-0.55, 0.2, 1.15, 0.12), dark, 0, 0, 0.1),
-  );
-  const wheels = [wheel(0.15, -0.38), wheel(0.15, -0.04), wheel(0.21, 0.37)];
+  const g = prop('modes/train/engine'), wheels = [wheel(0.15, -0.38), wheel(0.15, -0.04), wheel(0.21, 0.37)];
   g.add(...wheels);
   return { g, wheels };
 }
 function wagon(color: string) {
-  const g = new THREE.Group(), w = WAGON;
-  g.add(part(sheet(w, 1.02, 0.1), color, 0, FLOOR + 0.51, 0), part(sheet(w, 1.02, 0.1, 0.055), '#ffffff', 0, FLOOR + 0.51, 0.05, 0.02), part(polygon([[-w / 2 - SPACE, 0.22], [w / 2, 0.22], [w / 2, 0.32], [-w / 2 - SPACE, 0.32]]), dark, 0, 0, 0.03));
-  const wheels = [wheel(0.15, -0.32), wheel(0.15, 0.32)];
+  const g = prop('modes/train/wagon', { wall: color }), wheels = [wheel(0.15, -0.32), wheel(0.15, 0.32)];
   g.add(...wheels);
   return { g, wheels };
 }

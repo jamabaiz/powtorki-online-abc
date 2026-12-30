@@ -2,17 +2,16 @@
 import * as THREE from 'three';
 import { onFrame, scene } from './engine.ts';
 import { calm, rand } from './motion.ts';
-import { LIT, disc } from './paper.ts';
+import { LIT } from './paper.ts';
+import { flat } from './prop.ts';
 import { LOOKS } from './looks.ts';
 import { look } from './scenery.ts';
 import { GROUND } from './scenes.ts';
 
 const { sin, cos, PI, min } = Math;
 const SCRAPS = 420;
-const rim = disc(0.5), shine = new THREE.Shape().absarc(-0.17, 0.17, 0.08, 0, PI * 2, false) as THREE.Shape;
-rim.holes.push(new THREE.Path().absarc(0, 0, 0.4, 0, PI * 2, true) as THREE.Path);
 const paper = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }), SCRAPS);
-const bubbles = new THREE.InstancedMesh(new THREE.ShapeGeometry([rim, shine], 10), new THREE.MeshBasicMaterial(), SCRAPS);
+const bubbles = new THREE.InstancedMesh(flat('themes/underwater/bubble'), new THREE.MeshBasicMaterial(), SCRAPS);
 for (const mesh of [paper, bubbles]) { mesh.frustumCulled = false; scene.add(mesh); }
 const scraps = Array.from({ length: SCRAPS }, () => ({ life: 0, bubble: false, p: new THREE.Vector3(), v: new THREE.Vector3(), r: new THREE.Euler(), s: new THREE.Vector3(), spin: 0, sway: 0 }));
 let nextScrap = 0;

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { LANGUAGES } from '@abc/shared/core/languages.ts';
+import { LANGUAGES } from '@abc/languages/index.ts';
 import { HARDER_AFTER } from '@abc/shared/core/level.ts';
 import { USUAL, OPERATIONS, RANGES, readChoice, writeChoice } from '../../games/numbers/src/core/choices.ts';
-import { NUMBERS } from '../../games/numbers/src/core/numbers.ts';
+import { numberWords } from '../../games/numbers/src/core/numbers.ts';
 import { LARGEST, places, rowsFor, seeded } from '../../games/numbers/src/core/places.ts';
 import { HINT, MOST_FOOD, createSession } from '../../games/numbers/src/core/session.ts';
 import { MODES, MOST_THINGS, sums } from '../../games/numbers/src/core/tasks.ts';
@@ -135,5 +135,5 @@ test('the choice of the parent survives a save, and damage brings the usual one'
 test('the content is complete', () => {
   assert.equal(new Set(THINGS).size, THINGS.length);
   assert.equal(new Set(MEALS.flat()).size, MEALS.length * 2);
-  for (const language of LANGUAGES) assert.equal(new Set(NUMBERS[language]).size, 11);
+  for (const language of LANGUAGES) assert.equal(new Set(numberWords(language)).size, 11);
 });

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 -130 152 135">
+ <path class="chimney" fill="#2b1a5a" d="M-42-70H-24L-19-106H-47Z"/>
+ <circle class="dome" fill="#ffc94d" cx="-4" cy="-72" r="11"/>
+ <rect class="boiler" fill="#1560f0" x="-55" y="-72" width="66" height="42"/>
+ <rect class="chimney-top" fill="#ff7a59" x="-53" y="-116" width="40" height="12"/>
+ <path class="plough" fill="#ffc94d" d="M-55-40V-12H-76Z"/>
+ <rect class="cab" fill="#e8114a" x="6" y="-116" width="54" height="86"/>
+ <rect class="stripe" fill="#4cc9ff" x="-55" y="-72" width="66" height="12"/>
+ <rect class="roof" fill="#ff7a59" x="0" y="-127" width="68" height="14"/>
+ <rect class="window" fill="#d8f6ff" x="16" y="-103" width="34" height="32" rx="5"/>
+ <rect class="frame" fill="#2b1a5a" x="-55" y="-32" width="115" height="12"/>
+</svg>

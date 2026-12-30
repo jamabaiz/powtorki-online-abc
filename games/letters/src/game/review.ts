@@ -5,8 +5,8 @@ import { letterWidth } from '@abc/shared/letters/letter.ts';
 import { dropTile, party } from '@abc/shared/page/goal.ts';
 import { common } from '@abc/shared/page/text.ts';
 import { CLEARS, EXIT_NAMES, GROUND, pieces, play, screenX, screenY, stageInfo, type Actor } from '@abc/shared/theatre/index.ts';
-import type { Mode } from '../core/languages.ts';
-import { albums } from './albums.ts';
+import type { Mode } from '../core/modes.ts';
+import { albums } from './modes.ts';
 import { backstage as b, useTheme } from './play.ts';
 import { ui } from './text.ts';
 

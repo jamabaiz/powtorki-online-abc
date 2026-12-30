@@ -1,12 +1,14 @@
 // What each mode asks. A task knows no graphics: the stage decides how it looks.
 import { deck, type Random } from '@abc/shared/core/deck.ts';
-import type { Language } from '@abc/shared/core/languages.ts';
+import type { Language } from '@abc/languages/index.ts';
 import type { Choice } from './choices.ts';
-import { NUMBERS, numbers } from './numbers.ts';
+import { numberWords, numbers } from './numbers.ts';
 import { MEALS, THINGS } from './things.ts';
 
 export const MODES = ['digits', 'words', 'numerals', 'count', 'find', 'sums', 'feed', 'train', 'ten'] as const;
 export type Mode = (typeof MODES)[number];
+/** The modes of a language. Two of them are about the words for numbers, the others need nothing from it. */
+export const modesOf = (language: Language) => MODES.filter((mode) => (mode !== 'words' && mode !== 'numerals') || numberWords(language).length > 0);
 
 /** `n` is the number the task is about, and `answer` what has to be typed. */
 interface Any { n: number; answer: string }
@@ -56,7 +58,7 @@ export function trains(range: number, gaps: 1 | 2) {
 
 /** Makes the tasks of a mode, one after another. `hard` is for the train: two gaps. */
 export function createTasks(mode: Mode, language: Language, choice: Choice, random: Random = Math.random): (hard: boolean) => Task {
-  const names = NUMBERS[language], thing = deck(THINGS, random), whole = (n: number) => ({ n, answer: String(n) });
+  const names = numberWords(language), thing = deck(THINGS, random), whole = (n: number) => ({ n, answer: String(n) });
   switch (mode) {
     case 'digits': { const next = inOrder(numbers(0, 9), random); return () => ({ mode, ...whole(next()), thing: thing() }); }
     case 'words': { const next = inOrder(numbers(1, 10), random, numbers(0, 10)); return () => { const n = next(); return { mode, n, answer: names[n]! }; }; }
