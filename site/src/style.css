@@ -129,6 +129,8 @@ body:not(.in-menu) #review { top: 200px; }
 #parent form button { background: var(--ink); color: #fff; }
 #parent #word-error { color: #b00032; font-weight: 600; } #parent #word-error:empty { display: none; }
 #parent ul { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; } #parent li { display: flex; align-items: center; padding-left: 16px; border-radius: 10px; background: #fff; font-weight: 600; } #parent li button { min-width: 48px; font-size: 24px; background: none; }
+/* As high as the button that closes, which would otherwise cover a corner of a picture. */
+#album section:first-child h2 { display: grid; align-content: center; min-height: 52px; }
 #album section + section { margin-top: 28px; }
 .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 42%), 1fr)); gap: 16px; }
 .shelf button { display: block; width: 100%; border-radius: 10px; transition: transform .16s; } .shelf button:hover { transform: scale(1.04); }
