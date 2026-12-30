@@ -29,6 +29,13 @@ Put the zip from `bin/` into `build/3d.zip` or `build/2d.zip` here; the export p
 
 `pack.py` needs the Python module brotli. Browsers that cannot unpack Brotli themselves load a 0.1 MB unpacker first.
 
+## Android
+
+    scons platform=android arch=arm64 swappy=no vulkan=no build_profile=3d.gdbuild <flags without the web ones>
+    cd platform/android/java && ./gradlew generateGodotTemplates    # needs scons on the PATH
+
+Put `bin/android_release.apk` into `build/3d.apk` or `build/2d.apk` here. The app takes 10.5 MB in both versions, and 32.3 MB with the official engine.
+
 ## Good to know
 
 - `brotli=no` means no WOFF2 fonts and no default font: fonts must be real TTF files, and `gui/theme/custom_font` must be set.
