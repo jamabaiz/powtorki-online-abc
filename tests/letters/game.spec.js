@@ -86,7 +86,7 @@ test('a finished picture moves to the album, brings its theme and survives a rel
   await expect(page.locator('#goal .tiles i')).toHaveCount(6);
   await page.reload();
   await page.locator('#open-album').click();
-  await expect(page.locator('#album section').first().locator('.picture')).toHaveCount(4);
+  await expect(page.locator('#album section').first().locator('.picture')).toHaveCount(5);
   await expect(page.locator('#album section').first().locator('.tiles').first().locator('i')).toHaveCount(0);
   // Only a finished picture can be enlarged, and any touch puts it back.
   const small = page.locator('#album section').first().locator('button[data-picture]');
