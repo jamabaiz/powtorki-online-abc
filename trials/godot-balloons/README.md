@@ -30,7 +30,7 @@ Android needs the SDK with build-tools 36.1.0, Java 17 or newer, and the key in 
 ## What turned up
 
 - This renderer adds lights with shadows in a second pass, after the conversion to sRGB, which burns out bright colours. `paper.gd` works around it.
-- Sounds made while playing do not work in web exports without threads, so music and effects are files. The music is a loop of 16 bars instead of an endless tune.
+- By default, web exports play only finished sounds, not ones made while playing (docs of Godot, "Audio playback"), so music and effects are files. The music is a loop of 16 bars instead of an endless tune.
 - The room mirrored in the letters is sampled in the shader. The sky of this renderer looked darker than the light in the web game.
 
 Letter shapes: SIL OFL 1.1 (`data/OFL.txt`, `ui/OFL.txt`). Voices: CC BY-NC 4.0 (`voice/LICENSE.txt`).
