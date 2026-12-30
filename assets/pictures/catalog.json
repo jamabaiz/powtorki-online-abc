@@ -1,0 +1,23 @@
+{
+ "mum": "👩", "dad": "👨", "robot": "🤖", "clown": "🤡", "alien": "👽", "fairy": "🧚",
+ "eye": "👁️", "nose": "👃", "ear": "👂", "leg": "🦵", "heart": "❤️",
+
+ "cat": "🐱", "dog": "🐶", "mouse": "🐭", "rabbit": "🐰", "fox": "🦊", "bear": "🐻", "panda": "🐼", "koala": "🐨", "monkey": "🐵",
+ "lion": "🦁", "tiger": "🐯", "zebra": "🦓", "elephant": "🐘", "unicorn": "🦄", "cow": "🐮", "pig": "🐷",
+ "hen": "🐔", "duck": "🦆", "owl": "🦉", "parrot": "🦜", "bird": "🐦", "frog": "🐸", "snake": "🐍", "turtle": "🐢",
+ "fish": "🐟", "tropical-fish": "🐠", "blowfish": "🐡", "dolphin": "🐬", "whale": "🐳", "shark": "🦈", "octopus": "🐙", "crab": "🦀",
+ "butterfly": "🦋", "bee": "🐝", "ladybird": "🐞", "fly": "🪰", "worm": "🪱",
+
+ "apple": "🍎", "banana": "🍌", "lemon": "🍋", "strawberry": "🍓", "watermelon": "🍉", "tomato": "🍅", "carrot": "🥕", "corn": "🌽",
+ "bread": "🍞", "cheese": "🧀", "egg": "🥚", "milk": "🥛", "honey": "🍯", "bone": "🦴", "cake": "🎂", "biscuit": "🍪", "ice-cream-bowl": "🍨", "ice-cream-cone": "🍦",
+
+ "tree": "🌳", "pine": "🌲", "flower": "🌸", "cactus": "🌵", "mushroom": "🍄",
+ "sun": "☀️", "star": "⭐", "shining-star": "🌟", "rainbow": "🌈", "water": "💧", "earth": "🌍",
+
+ "house": "🏠", "castle": "🏰", "circus": "🎪", "bed": "🛏️", "key": "🔑", "clock": "⏰", "shoe": "👟", "crown": "👑",
+ "ball": "⚽", "balloon": "🎈", "guitar": "🎸", "piano": "🎹", "microphone": "🎤", "note": "🎵",
+ "car": "🚗", "bus": "🚌", "bike": "🚲", "plane": "✈️", "rocket": "🚀", "ufo": "🛸",
+
+ "forest": ["pine", "tree", "pine"],
+ "ice-cream": ["ice-cream-bowl", "ice-cream-cone", "ice-cream-cone"]
+}

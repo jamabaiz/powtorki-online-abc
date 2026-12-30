@@ -1,23 +1,21 @@
 // The play: brings the tasks of a mode on the stage and turns every key and touch into motion and sound.
 // What they mean is decided in core/session.ts, and how a task looks in boards.ts.
+import { loadPicture, pictureUrl } from '@abc/assets/pictures.ts';
 import { baseLetter, keyOrder } from '@abc/shared/core/input.ts';
 import type { Theme } from '@abc/shared/core/themes.ts';
 import { createGoal } from '@abc/shared/page/goal.ts';
 import { fillPad, offerMarks, showKeys } from '@abc/shared/page/keys.ts';
 import { settings } from '@abc/shared/page/storage.ts';
 import { createVisits } from '@abc/shared/page/visit.ts';
-import { loadPicture, pictureUrl } from '@abc/shared/pictures/index.ts';
-import { frame, play, showScene, sound, under, whenResized, type SceneName } from '@abc/shared/theatre/index.ts';
-import { NUMBERS, numbers, voiceOf } from '../core/numbers.ts';
+import { voices } from '@abc/shared/page/voices.ts';
+import { frame, play, showScene, sound, under, whenResized } from '@abc/shared/theatre/index.ts';
+import { numberWords, numbers, voiceOf } from '../core/numbers.ts';
 import { MOST_FOOD, createSession, type Session } from '../core/session.ts';
 import type { Mode } from '../core/tasks.ts';
-import { voices } from '../voice/index.ts';
-import { ALBUM, albums } from './albums.ts';
 import { Feed, boardOf, type Board } from './boards.ts';
+import { ALBUM, LOOKS, albums } from './modes.ts';
 import { choice } from './storage.ts';
 import { ui } from './text.ts';
-
-export const SCENE: Record<Mode, SceneName> = { digits: 'letters', words: 'words', numerals: 'syllables', count: 'orchard', find: 'reef', sums: 'pictures', feed: 'candy', train: 'dunes', ten: 'balloons' };
 
 let mode: Mode | null = null;
 let session: Session;
@@ -46,12 +44,12 @@ export function startMode(m: Mode) {
   stopMode();
   mode = m;
   session = createSession(m, settings.language, choice);
-  offerMarks(new Set(m === 'words' ? NUMBERS[settings.language].flatMap((word) => [...word]).filter((ch) => ch !== baseLetter(ch)) : []));
+  offerMarks(new Set(m === 'words' ? numberWords(settings.language).flatMap((word) => [...word]).filter((ch) => ch !== baseLetter(ch)) : []));
   goal.open(ALBUM);
   if (m === 'feed') fillPad(pad(''));
   keys();
   sound.theme = albums.themeOf(ALBUM);
-  showScene(SCENE[m], sound.theme);
+  showScene(LOOKS[m].scene, sound.theme);
   later(0.75, () => bring());
   // Every mode may say any number, and all of them together are small.
   numbers(0, choice.range === 20 ? 20 : 10).forEach((n) => voices.load(voiceOf(settings.language, n)));
@@ -86,7 +84,7 @@ export function useTheme(theme: Theme) {
   if (!mode || theme === albums.themeOf(ALBUM)) return;
   albums.chooseTheme(ALBUM, theme);
   sound.theme = theme;
-  showScene(SCENE[mode], theme);
+  showScene(LOOKS[mode].scene, theme);
 }
 
 // ---------- keys and touches ----------

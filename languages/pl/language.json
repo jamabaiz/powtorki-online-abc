@@ -1,0 +1,46 @@
+{
+ "name": "Polski",
+ "learn": "Polskie słowa",
+ "voice": "tomasz",
+ "alphabet": {
+  "A": "a", "Ą": "ą", "B": "be", "C": "ce", "Ć": "cie", "D": "de", "E": "e", "Ę": "/ɛ̃/",
+  "F": "ef", "G": "gie", "H": "ha", "I": "i", "J": "jot", "K": "ka", "L": "el", "Ł": "eł",
+  "M": "em", "N": "en", "Ń": "eń", "O": "o", "Ó": "o z kreską", "P": "pe", "R": "er", "S": "es",
+  "Ś": "eś", "T": "te", "U": "u", "W": "wu", "Y": "igrek", "Z": "zet", "Ź": "ziet", "Ż": "żet"
+ },
+ "firstLetters": "ABCDEFGHIJKLMNOPRSTUWYZ",
+ "syllables": [
+  "BA", "BE", "BI", "BO", "BU", "BY",
+  "CA", "CE", "CI", "CO", "CU", "CY",
+  "DA", "DE", "DI", "DO", "DU", "DY",
+  "FA", "FE", "FI", "FO", "FU", "FY",
+  "GA", "GE", "GI", "GO", "GU",
+  "HA", "HE", "HI", "HO", "HU", "HY",
+  "JA", "JE", "JO", "JU",
+  "KA", "KE", "KI", "KO", "KU",
+  "LA", "LE", "LI", "LO", "LU",
+  "MA", "ME", "MI", "MO", "MU", "MY",
+  "NA", "NE", "NI", "NO", "NU", "NY",
+  "PA", "PE", "PI", "PO", "PU", "PY",
+  "RA", "RE", "RI", "RO", "RU", "RY",
+  "SA", "SE", "SI", "SO", "SU", "SY",
+  "TA", "TE", "TI", "TO", "TU", "TY",
+  "WA", "WE", "WI", "WO", "WU", "WY",
+  "ZA", "ZE", "ZI", "ZO", "ZU", "ZY"
+ ],
+ "words": {
+  "mum": "MAMA", "dad": "TATA", "cat": "KOT", "dog": "PIES", "fish": "RYBA", "fox": "LIS",
+  "lion": "LEW", "tiger": "TYGRYS", "cow": "KROWA", "hen": "KURA", "duck": "KACZKA", "owl": "SOWA",
+  "zebra": "ZEBRA", "panda": "PANDA", "koala": "KOALA", "mouse": "MYSZ", "crab": "KRAB", "dolphin": "DELFIN",
+  "butterfly": "MOTYL", "house": "DOM", "castle": "ZAMEK", "key": "KLUCZ", "clock": "ZEGAR", "eye": "OKO",
+  "nose": "NOS", "ear": "UCHO", "leg": "NOGA", "heart": "SERCE", "banana": "BANAN", "lemon": "CYTRYNA",
+  "tomato": "POMIDOR", "watermelon": "ARBUZ", "cheese": "SER", "bread": "CHLEB", "egg": "JAJKO", "milk": "MLEKO",
+  "cake": "TORT", "ice-cream": "LODY", "car": "AUTO", "bus": "BUS", "bike": "ROWER", "plane": "SAMOLOT",
+  "rocket": "RAKIETA", "forest": "LAS", "tree": "DRZEWO", "flower": "KWIAT", "cactus": "KAKTUS", "star": "GWIAZDA",
+  "water": "WODA", "robot": "ROBOT", "balloon": "BALON", "shoe": "BUT", "crown": "KORONA", "guitar": "GITARA"
+ },
+ "numbers": [
+  "zero", "jeden", "dwa", "trzy", "cztery", "pięć", "sześć", "siedem", "osiem", "dziewięć", "dziesięć",
+  "jedenaście", "dwanaście", "trzynaście", "czternaście", "piętnaście", "szesnaście", "siedemnaście", "osiemnaście", "dziewiętnaście", "dwadzieścia"
+ ]
+}

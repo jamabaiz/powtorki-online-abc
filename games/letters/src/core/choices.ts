@@ -1,5 +1,4 @@
-import { LANGUAGES, type Language } from '@abc/shared/core/languages.ts';
-import { PACKS } from './languages.ts';
+import { LANGUAGES, firstLettersOf, lettersOf, type Language } from '@abc/languages/index.ts';
 
 /** The longest own word. Longer ones would be too small to read on a phone. */
 export const MAX_OWN_WORD = 12;
@@ -14,10 +13,10 @@ export type Choices = Partial<Record<Language, Choice>>;
 export const NO_CHOICE: Choice = { letters: [], words: [] };
 
 /** Every letter the game can show. Names borrow letters: MAX in Polish, ZOŚKA in English. */
-const DRAWN = new Set(LANGUAGES.flatMap((language) => PACKS[language].letters));
+const DRAWN = new Set(LANGUAGES.flatMap(lettersOf));
 
 /** The letters in play. Without a choice these are the ones the language starts with. */
-export const lettersInPlay = (language: Language, { letters }: Choice) => (letters.length ? letters : PACKS[language].alphabet);
+export const lettersInPlay = (language: Language, { letters }: Choice) => (letters.length ? letters : firstLettersOf(language));
 
 /** An own word as the game shows it, or null when it cannot be typed letter by letter. */
 export function readWord(text: string): string | null {
@@ -38,7 +37,7 @@ export function readChoices(text: string | null): Choices {
       const { letters, words } = saved.choices?.[language] ?? {};
       const list = (value: unknown) => (Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : []);
       choices[language] = {
-        letters: PACKS[language].letters.filter((ch) => list(letters).includes(ch)),
+        letters: lettersOf(language).filter((ch) => list(letters).includes(ch)),
         words: [...new Set(list(words).flatMap((word) => readWord(word) ?? []))].slice(0, MAX_OWN_WORDS),
       };
     }

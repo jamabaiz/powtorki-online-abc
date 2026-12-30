@@ -35,6 +35,8 @@ jobs:
       - run: npm ci
       - name: Build the game
         run: npm run build
+      - name: Test the languages and the assets
+        run: npm test -w @abc/data-tests
       - name: Test the built game
         run: npm test -w @abc/${{ matrix.game }}-tests
       - name: Keep the screenshots of failed tests

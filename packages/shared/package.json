@@ -4,21 +4,13 @@
   "version": "0.1.0",
   "type": "module",
   "exports": { "./*": "./src/*" },
-  "scripts": {
-    "outlines": "node tools/make-outlines.mjs",
-    "marks": "node tools/make-marks.mjs",
-    "pictures": "node tools/get-pictures.mjs"
-  },
   "dependencies": {
+    "@abc/assets": "*",
+    "@abc/languages": "*",
     "clipper-lib": "^6.4.2",
     "three": "^0.188.0"
   },
   "devDependencies": {
-    "@fontsource/alfa-slab-one": "5.3.1",
-    "@fontsource/bungee": "5.3.1",
-    "@fontsource/chango": "5.3.1",
-    "@fontsource/fredoka": "5.3.1",
-    "@types/three": "^0.188.0",
-    "opentype.js": "^2.0.2"
+    "@types/three": "^0.188.0"
   }
 }

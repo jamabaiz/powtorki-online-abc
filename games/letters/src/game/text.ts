@@ -1,5 +1,5 @@
 import type { KeyOrder } from '@abc/shared/core/input.ts';
-import type { Mode } from '../core/languages.ts';
+import type { Mode } from '../core/modes.ts';
 
 /** The texts of this game. Those of all games are in the text.ts of the shared package. */
 const TEXTS = {

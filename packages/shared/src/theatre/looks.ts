@@ -6,7 +6,8 @@ import type { Finish } from '../letters/letter.ts';
 import type { Exit } from './exits.ts';
 import { view } from './engine.ts';
 import { rand } from './motion.ts';
-import { cut, disc, edgeGeometry, fishMesh, polygon, rocketMesh, spot, weedMesh } from './paper.ts';
+import { edgeGeometry, polygon, spot } from './paper.ts';
+import { prop } from './prop.ts';
 import { GROUND, NEON, type Scene } from './scenes.ts';
 
 const { sin, cos, PI, pow } = Math;
@@ -17,7 +18,7 @@ function disco(add: Add, s: Scene, x: number): Lights {
   const lights: Lights = [];
   s.layers.forEach((l, i) => {
     const line = new THREE.MeshBasicMaterial(), glow = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.22, depthFunc: THREE.LessDepth });
-    const edge = new THREE.Group().add(new THREE.Mesh(edgeGeometry(l, 0.34), glow), new THREE.Mesh(edgeGeometry(l, 0.07), line));
+    const edge = new THREE.Group().add(new THREE.Mesh(edgeGeometry(l.shapes, 0.34), glow), new THREE.Mesh(edgeGeometry(l.shapes, 0.07), line));
     edge.children[1]!.position.z = 0.01;
     edge.position.z = l.z + 0.07;
     add(edge, 0.12 + i * 0.1);
@@ -44,21 +45,14 @@ function disco(add: Add, s: Scene, x: number): Lights {
 }
 /** A ringed planet, a small moon and a rocket on its way. */
 function space(add: Add, s: Scene, x: number, drifting: THREE.Object3D[]): Lights {
-  const planet = new THREE.Group(), ring = (from: number, to: number) => {
-    const r = new THREE.Shape(); r.absellipse(0, 0, 1.75, 0.5, from, to, false, 0); r.absellipse(0, 0, 1.35, 0.3, to, from, true, 0);
-    return cut(r, '#ffe3b0', 0.03);
-  };
-  const front = ring(PI, PI * 2), back = ring(0, PI), band = cut(polygon([[-0.96, 0.3], [0.96, 0.3], [0.99, 0.12], [-0.99, 0.12]]), '#ffb98a', 0.02);
-  front.position.z = 0.16; back.position.z = -0.1; band.position.z = 0.05;
-  planet.add(cut(disc(1), s.sun), band, front, back);
+  const planet = prop('themes/space/planet');
   planet.rotation.z = 0.35;
   planet.position.set(x, s.sunY, -5.9);
   add(planet, 0.2);
-  const moon = new THREE.Group().add(cut(disc(0.5), '#d9d8f2'));
-  for (const [cx, cy, r] of [[-0.15, 0.12, 0.13], [0.2, -0.1, 0.09], [-0.05, -0.25, 0.07]] as const) { const c = cut(disc(r), '#b5b3dc', 0.01); c.position.set(cx, cy, 0.05); moon.add(c); }
+  const moon = prop('themes/space/moon');
   moon.position.set(-x * 0.62, 3.5, -6);
   add(moon, 0.3);
-  const rocket = rocketMesh();
+  const rocket = prop('themes/space/rocket');
   rocket.position.set(-11, 1.7, -5.4); rocket.rotation.z = 0.12; rocket.scale.setScalar(0.75);
   drifting.push(rocket); add(rocket, 0.4);
   return [(t) => { planet.rotation.z = 0.35 + sin(t * 0.2) * 0.06; }];
@@ -73,21 +67,21 @@ function underwater(add: Add, s: Scene, _x: number, drifting: THREE.Object3D[]):
     lights.push((t) => { ray.rotation.z = 0.2 + sin(t * 0.25 + i) * 0.07; });
   }
   for (let i = 0; i < 14; i++) {
-    const r = rand(0.07, 0.2), o = new THREE.Shape(); o.absarc(0, 0, r, 0, PI * 2, false);
-    o.holes.push(new THREE.Path().absarc(0, 0, r * 0.72, 0, PI * 2, true) as THREE.Path);
-    const bubble = cut(o, '#ffffff', 0.02), wrap = new THREE.Group().add(bubble), a = rand(0, 9), x = -9 + i * 1.4;
+    const r = rand(0.07, 0.2) * 2, bubble = prop('themes/underwater/bubble', {}, 0.02), wrap = new THREE.Group().add(bubble), a = rand(0, 9), x = -9 + i * 1.4;
+    bubble.scale.set(r, r, 1);
     wrap.position.z = i % 3 ? -4.2 : -1.6;
     add(wrap, 0.3);
     lights.push((t) => bubble.position.set(x + sin(t * 0.8 + a) * 0.2, ((t * 0.45 + a) % 9) - 3.5, 0));
   }
-  for (const [x, y, k, color, fin] of [[-7, 2.6, 0.8, '#ffb347', '#ff7b54'], [2.5, 3.6, 0.55, '#ff8fb8', '#e0558f'], [8, 1.4, 0.65, '#ffe066', '#ffb020']] as const) {
-    const fish = fishMesh(color, fin);
+  for (const [x, y, k, body, fin] of [[-7, 2.6, 0.8, '#ffb347', '#ff7b54'], [2.5, 3.6, 0.55, '#ff8fb8', '#e0558f'], [8, 1.4, 0.65, '#ffe066', '#ffb020']] as const) {
+    const fish = prop('themes/underwater/fish', { body, fin });
     fish.position.set(x, y, -5.3); fish.scale.setScalar(k);
     drifting.push(fish); add(fish, 0.3);
     lights.push((t) => { fish.rotation.z = sin(t * 0.9 + x) * 0.08; });
   }
   for (const [u, h, color] of [[-0.47, 3.4, '#1f9c7a'], [-0.41, 2.3, '#2fb58c'], [0.42, 2.7, '#2fb58c'], [0.48, 3.7, '#1f9c7a']] as const) {
-    const weed = weedMesh(h, color);
+    const weed = prop('themes/underwater/weed', { weed: color });
+    weed.scale.y = h;
     weed.position.set(u * view.w * 1.05, GROUND - 0.4, -1);
     add(weed, 0.35);
     lights.push((t) => { weed.rotation.z = sin(t * 0.7 + u * 9) * 0.07; });

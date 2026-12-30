@@ -1,4 +1,5 @@
 // Starts the website and connects the page with the game in play.
+import { drawing } from '@abc/assets/drawings.ts';
 import type { Theme } from '@abc/shared/core/themes.ts';
 import { createKeys } from '@abc/shared/page/keys.ts';
 import { saveSettings, settings } from '@abc/shared/page/storage.ts';
@@ -15,6 +16,7 @@ for (const e of document.querySelectorAll<HTMLElement>('[data-ui], [data-ui-labe
   if (text) e.textContent = String(common[text as keyof typeof common]);
   if (uiLabel) e.setAttribute('aria-label', String(common[uiLabel as keyof typeof common]));
 }
+for (const e of document.querySelectorAll<SVGElement>('[data-icon]')) e.outerHTML = drawing(`icons/${e.dataset.icon}`);
 
 addEventListener('keydown', (e) => {
   // Polish letters are typed with AltGr, which some systems report as Ctrl and Alt together.

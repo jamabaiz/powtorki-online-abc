@@ -1,0 +1,36 @@
+// How each mode looks: its landscape and its ticket in the menu, and the pictures that all of them uncover. What a mode asks
+// is in core/tasks.ts, what stands on the stage in boards.ts, and its name in text.ts.
+import { createAlbums } from '@abc/shared/page/albums.ts';
+import { picture, text, together, train } from '@abc/shared/page/art.ts';
+import type { AlbumPicture } from '@abc/shared/page/pictures.ts';
+import type { SceneName } from '@abc/shared/theatre/index.ts';
+import type { Mode } from '../core/tasks.ts';
+import { ui } from './text.ts';
+
+/** A ticket may show a word for a number, so it gets those from 0 to 10. */
+interface Look { scene: SceneName; ticket: (words: readonly string[]) => string }
+export const LOOKS: Readonly<Record<Mode, Look>> = {
+  digits: { scene: 'meadow', ticket: () => text('5', 'big') },
+  words: { scene: 'town', ticket: (words) => text('2') + text(words[2]!) },
+  numerals: { scene: 'sea', ticket: (words) => text(words[3]!) + text('3', 'pair') },
+  count: { scene: 'orchard', ticket: () => together('apple', 'apple') + picture('apple') },
+  find: { scene: 'reef', ticket: () => together('fish', 'crab') + together('ladybird', 'fish') },
+  sums: { scene: 'night', ticket: () => text('2+1', 'pair') },
+  feed: { scene: 'candy', ticket: () => together('frog', 'fly') },
+  train: { scene: 'dunes', ticket: () => train('3') },
+  ten: { scene: 'sky', ticket: () => text('7+?', 'pair') },
+};
+
+/** One album for the whole game, so a child can change modes and still uncover the same picture. The first three bring themes. */
+export const ALBUM = 'numbers';
+const PICTURES: AlbumPicture[] = [
+  { scene: 'orchard', theme: 'disco', items: [['frog', -0.7, 0.7, 3.2], ['note', 2.4, -0.4, 1.3], ['balloon', -3, -0.5, 1.4]] },
+  { scene: 'reef', theme: 'space', items: [['ufo', -1.2, -0.5, 2.6], ['monkey', 1.7, 1.3, 2.4], ['star', -3, 1.2, 1]] },
+  { scene: 'meadow', theme: 'underwater', items: [['octopus', -0.9, 0.5, 2.9], ['crab', 2.2, 1.6, 1.8], ['tropical-fish', 2.2, -1.2, 1.4]] },
+  { scene: 'dunes', items: [['elephant', -1.3, 0.7, 3], ['mouse', 1.9, 1.5, 1.8], ['cheese', 2.9, 2.1, 1]] },
+  { scene: 'candy', items: [['cake', -0.5, 0.8, 2.8], ['biscuit', 2.4, 1.6, 1.5], ['strawberry', -3, 1.7, 1.3]] },
+  { scene: 'orchard', items: [['bee', 1.6, -0.9, 1.8], ['flower', -2.2, 1.3, 2], ['bear', 0.2, 1, 2.6]] },
+  { scene: 'town', items: [['car', -1.2, 1.4, 2.6], ['dog', 1.9, 1, 2.4], ['bone', 0.5, 2.2, 1]] },
+  { scene: 'night', items: [['rocket', -1.2, 0, 3], ['cat', 2, 1.4, 2.1], ['shining-star', 2.6, -1.7, 1.1]] },
+];
+export const albums = createAlbums('numbers', { [ALBUM]: { title: ui.album, cover: 'orchard', pictures: PICTURES } });

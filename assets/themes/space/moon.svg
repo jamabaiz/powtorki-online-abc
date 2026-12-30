@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-55 -55 110 110">
+ <circle class="moon" fill="#d9d8f2" r="50"/>
+ <circle class="crater" fill="#b5b3dc" cx="-15" cy="-12" r="13"/>
+ <circle class="crater" fill="#b5b3dc" cx="20" cy="10" r="9"/>
+ <circle class="crater" fill="#b5b3dc" cx="-5" cy="25" r="7"/>
+</svg>

@@ -5,6 +5,8 @@
   "type": "module",
   "exports": { "./*": "./src/*" },
   "dependencies": {
+    "@abc/assets": "*",
+    "@abc/languages": "*",
     "@abc/shared": "*",
     "three": "^0.188.0"
   }

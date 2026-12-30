@@ -177,9 +177,9 @@ for (const [name, viewport] of Object.entries(PHONES)) test.describe(`on a phone
         for (const b of [goal, tools]) expect(x > b.x - half * 0.6 && x < b.x + b.width + half * 0.6 && y > b.y - half * 0.6 && y < b.y + b.height + half * 0.6).toBe(false);
         for (const other of things.slice(0, i)) expect(Math.max(Math.abs(x - other.at[0]), Math.abs(y - other.at[1]))).toBeGreaterThan(half * 1.8);
       }
-      const wrong = things.find((t) => t.emoji !== right);
+      const wrong = things.find((t) => t.picture !== right);
       await page.touchscreen.tap(...wrong.at);
-      for (const t of things.filter((t) => t.emoji === right)) await page.touchscreen.tap(...t.at);
+      for (const t of things.filter((t) => t.picture === right)) await page.touchscreen.tap(...t.at);
       const numbered = await page.evaluate(() => numbers.things().map((t) => t.number).filter(Boolean));
       expect(numbered.toSorted((a, b) => a - b)).toEqual(Array.from({ length: n }, (_, i) => i + 1));
       await page.locator(`#keys .digits [data-ch="${n}"]`).tap();

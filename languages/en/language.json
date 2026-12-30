@@ -1,0 +1,28 @@
+{
+ "name": "Angielski",
+ "learn": "Angielskie słowa",
+ "voice": "man_young",
+ "alphabet": {
+  "A": "a", "B": "bee", "C": "see", "D": "dee", "E": "ee", "F": "eff", "G": "gee", "H": "aitch",
+  "I": "eye", "J": "jay", "K": "kay", "L": "ell", "M": "em", "N": "en", "O": "oh", "P": "pee",
+  "Q": "cue", "R": "ar", "S": "ess", "T": "tee", "U": "you", "V": "vee", "W": "double you", "X": "ex",
+  "Y": "why", "Z": "zed"
+ },
+ "firstLetters": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+ "words": {
+  "mum": "MUM", "dad": "DAD", "cat": "CAT", "dog": "DOG", "fish": "FISH", "fox": "FOX",
+  "lion": "LION", "tiger": "TIGER", "cow": "COW", "hen": "HEN", "duck": "DUCK", "owl": "OWL",
+  "zebra": "ZEBRA", "panda": "PANDA", "koala": "KOALA", "mouse": "MOUSE", "crab": "CRAB", "dolphin": "DOLPHIN",
+  "pig": "PIG", "frog": "FROG", "bear": "BEAR", "snake": "SNAKE", "house": "HOUSE", "castle": "CASTLE",
+  "bed": "BED", "key": "KEY", "clock": "CLOCK", "eye": "EYE", "nose": "NOSE", "ear": "EAR",
+  "leg": "LEG", "heart": "HEART", "banana": "BANANA", "lemon": "LEMON", "tomato": "TOMATO", "apple": "APPLE",
+  "cheese": "CHEESE", "bread": "BREAD", "egg": "EGG", "milk": "MILK", "cake": "CAKE", "car": "CAR",
+  "bus": "BUS", "bike": "BIKE", "plane": "PLANE", "rocket": "ROCKET", "forest": "FOREST", "tree": "TREE",
+  "flower": "FLOWER", "cactus": "CACTUS", "sun": "SUN", "star": "STAR", "water": "WATER", "robot": "ROBOT",
+  "balloon": "BALLOON", "ball": "BALL", "shoe": "SHOE", "crown": "CROWN", "guitar": "GUITAR"
+ },
+ "numbers": [
+  "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+  "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"
+ ]
+}

@@ -1,6 +1,6 @@
 // What the parent chose, kept in this browser.
 import { load, store } from '@abc/shared/page/storage.ts';
-import type { Language } from '@abc/shared/core/languages.ts';
+import type { Language } from '@abc/languages/index.ts';
 import { NO_CHOICE, readChoices, writeChoices, type Choice } from '../core/choices.ts';
 
 const CHOICES_KEY = 'letters.choices', choices = readChoices(load(CHOICES_KEY));

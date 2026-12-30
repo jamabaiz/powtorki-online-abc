@@ -1,7 +1,7 @@
 import type { Random } from '@abc/shared/core/deck.ts';
 import { letterOf, matches } from '@abc/shared/core/input.ts';
 import { createLevel } from '@abc/shared/core/level.ts';
-import type { Language } from '@abc/shared/core/languages.ts';
+import type { Language } from '@abc/languages/index.ts';
 import type { Choice } from './choices.ts';
 import { createTasks, type Mode, type Task } from './tasks.ts';
 

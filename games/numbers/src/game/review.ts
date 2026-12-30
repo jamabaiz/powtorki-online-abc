@@ -9,7 +9,7 @@ declare global { interface Window { numbers: unknown } }
 window.numbers = {
   wanted, skip, clock, stage: stageInfo, task: () => (b.open ? b.session.task : null), hint: () => b.session.hint, given: () => b.session.given, solved: () => b.goal.solved,
   /** Things on the stage: where they are, how large, and which number they have. */
-  things: () => b.board?.things.map(({ emoji, number, mesh: { position, scale } }) => ({ emoji, number, x: position.x, y: position.y, size: scale.x, at: at(position) })),
+  things: () => b.board?.things.map(({ picture, number, mesh: { position, scale } }) => ({ picture, number, x: position.x, y: position.y, size: scale.x, at: at(position) })),
   food: () => b.board?.given.map((f) => at(f.mesh.position)),
   /** What each row covers, in pixels. */
   rows: () => b.board?.rows.map(({ bounds: { left, right, top, bottom } }) => [at({ x: left, y: top }), at({ x: right, y: bottom })].flat()),

@@ -1,6 +1,6 @@
 // Pictures as stickers with a cut edge.
 import * as THREE from 'three';
-import { loadPicture, partsOf } from '../pictures/index.ts';
+import { loadPicture, partsOf } from '@abc/assets/pictures.ts';
 import { scene } from './engine.ts';
 
 const { sin, cos, PI } = Math;
@@ -30,39 +30,39 @@ function draw(o: CanvasRenderingContext2D, image: HTMLImageElement, [x, y, size]
 function fade(o: CanvasRenderingContext2D) { o.globalCompositeOperation = 'source-atop'; o.fillStyle = '#ffffff94'; o.fillRect(0, 0, n, n); }
 /** The same picture on the stage a few times needs one texture. */
 const maps = new Map<string, { map: THREE.CanvasTexture; users: number }>();
-function mapOf(emoji: string, pale = false) {
-  const key = emoji + (pale ? ' pale' : '');
+function mapOf(picture: string, pale = false) {
+  const key = picture + (pale ? ' pale' : '');
   let entry = maps.get(key);
   if (!entry) {
     const [out, o] = make();
     const map = new THREE.CanvasTexture(out);
     map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
-    Promise.all(partsOf(emoji).map(loadPicture)).then((all) => { all.forEach((image, i) => draw(o, image, PLACES[all.length]![i]!)); if (pale) fade(o); map.needsUpdate = true; }, () => { /* no connection: the task can be solved without it */ });
+    Promise.all(partsOf(picture).map(loadPicture)).then((all) => { all.forEach((image, i) => draw(o, image, PLACES[all.length]![i]!)); if (pale) fade(o); map.needsUpdate = true; }, () => { /* no connection: the task can be solved without it */ });
     maps.set(key, entry = { map, users: 0 });
   }
   entry.users++;
   return entry.map;
 }
-function letGo(emoji: string, pale: boolean) {
-  const key = emoji + (pale ? ' pale' : ''), entry = maps.get(key)!;
+function letGo(picture: string, pale: boolean) {
+  const key = picture + (pale ? ' pale' : ''), entry = maps.get(key)!;
   if (--entry.users) return;
   entry.map.dispose();
   maps.delete(key);
 }
 /** A picture on the stage. It is empty for the moment in which its file loads. */
-export function sticker(emoji: string, size: number) {
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: mapOf(emoji), transparent: true, alphaTest: 0.4 }));
+export function sticker(picture: string, size: number) {
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: mapOf(picture), transparent: true, alphaTest: 0.4 }));
   mesh.castShadow = true;
   mesh.userData.own = true;
-  mesh.userData.release = () => letGo(emoji, false);
+  mesh.userData.release = () => letGo(picture, false);
   scene.add(mesh);
   return mesh;
 }
 /** Makes a sticker pale, or bright again. */
-export function setPale(mesh: THREE.Mesh, emoji: string, pale: boolean) {
-  (mesh.material as THREE.MeshBasicMaterial).map = mapOf(emoji, pale);
+export function setPale(mesh: THREE.Mesh, picture: string, pale: boolean) {
+  (mesh.material as THREE.MeshBasicMaterial).map = mapOf(picture, pale);
   (mesh.userData.release as () => void)();
-  mesh.userData.release = () => letGo(emoji, pale);
+  mesh.userData.release = () => letGo(picture, pale);
 }
 
 const badges = new Map<number, THREE.CanvasTexture>();

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-105 -105 210 210">
+ <circle class="tyre" fill="#2b1a5a" r="100"/>
+ <circle class="disc" fill="#fff" r="62"/>
+ <path class="spoke" fill="#2b1a5a" d="M-62-12H62V12H-62Z"/>
+ <path class="spoke" fill="#2b1a5a" d="M-12-62H12V62H-12Z"/>
+</svg>

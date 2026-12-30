@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-180 -105 360 210">
+ <path class="ring" fill="#ffe3b0" d="M-175 0A175 50 0 0 1 175 0L135 0A135 30 0 0 0-135 0Z"/>
+ <circle class="planet" fill="#ff9a5e" r="100"/>
+ <path class="band" fill="#ffb98a" d="M-96-30L96-30L99-12L-99-12Z"/>
+ <path class="ring" fill="#ffe3b0" d="M-175 0A175 50 0 0 0 175 0L135 0A135 30 0 0 1-135 0Z"/>
+</svg>

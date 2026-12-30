@@ -1,7 +1,7 @@
 // What this browser remembers. Storage can be blocked, for example in a private window or inside
 // another page. Then progress lasts until the page closes.
 import { KEY_ORDERS, type KeyOrder } from '../core/input.ts';
-import { LANGUAGES, type Language } from '../core/languages.ts';
+import { LANGUAGES, type Language } from '@abc/languages/index.ts';
 import { CHANNELS, sound, type Channel } from '../theatre/index.ts';
 
 export function load(key: string) { try { return localStorage.getItem(key); } catch { return null; } }
