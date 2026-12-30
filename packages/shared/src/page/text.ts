@@ -8,7 +8,7 @@ const TEXTS = {
     title: 'Literki i cyferki',
     chooseMode: 'Wybierz zabawę', games: 'Litery albo cyfry', learn: 'Czego się uczymy',
     home: 'Wróć do menu', sound: 'Dźwięk', keyboard: 'Klawiatura', progress: 'Do fety',
-    album: 'Album z obrazkami', enlarge: (n: number) => `Powiększ obrazek ${n}`, enlarged: 'Powiększony obrazek', close: 'Zamknij', tiles: (n: number, all: number) => `Odkryte kafelki: ${n} z ${all}`,
+    album: 'Album z obrazkami', enlarge: (title: string) => `Powiększ obrazek: ${title}`, enlarged: 'Powiększony obrazek', close: 'Zamknij', tiles: (n: number, all: number) => `Odkryte kafelki: ${n} z ${all}`,
     parent: 'Ustawienia dla rodzica. Przytrzymaj przez 2 sekundy.', parentHint: 'Dla rodzica: przytrzymaj 2 sekundy', parentTitle: 'Dla rodzica',
     onDevice: 'Ustawienia zostają tylko na tym urządzeniu.',
     keys: 'Klawiatura na ekranie dotykowym', keyOrders: { auto: 'Zależnie od zabawy', abc: 'Alfabetyczna', qwerty: 'QWERTY' } satisfies Record<KeyOrder, string>,

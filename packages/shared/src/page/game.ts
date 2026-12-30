@@ -28,6 +28,8 @@ export interface Game {
   targets(): string[];
   update(dt: number): void;
   albums: Albums;
+  /** The album that the mode in play fills, or null in the menu and in free play. */
+  readonly album: string | null;
   useTheme(theme: Theme): void;
   /** Says something, so that a parent hears how loud the voice is. */
   say(): void;

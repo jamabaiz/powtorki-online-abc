@@ -1,7 +1,7 @@
 // The bigger goal during play: the hidden picture in the corner, or the garland in a mode without one.
 import { PICTURE_SIZES, TASKS_PER_CELEBRATION, type Album, type Step } from '../core/album.ts';
 import type { Theme } from '../core/themes.ts';
-import { celebrate, colorsOf, play } from '../theatre/index.ts';
+import { celebrate, colorsOf, play, sound } from '../theatre/index.ts';
 import type { Albums } from './albums.ts';
 import { common } from './text.ts';
 
@@ -59,6 +59,9 @@ export function createGoal({ albums, later, useTheme, next }: Parts) {
       const step = album!.advance();
       solved++;
       albums.save(name!, album!);
+      // Remembered now, so the next visit starts in the new theme also when the child leaves during the party.
+      const theme = step.picture === undefined ? undefined : albums.themeFrom(name!, step.picture);
+      if (theme) albums.chooseTheme(name!, theme);
       if (step.tile === undefined) show();
       showGarland();
       return step;
@@ -75,7 +78,7 @@ export function createGoal({ albums, later, useTheme, next }: Parts) {
     save() { albums.save(name!, album!); },
     uncover(tile: number) { dropTile(tile); play.tile(); later(1.1, show); },
     finishPicture(tile: number, picture: number) {
-      const theme = albums.themeFrom(name!, picture), turns = !!theme && theme !== albums.themeOf(name!);
+      const theme = albums.themeFrom(name!, picture), turns = !!theme && theme !== sound.theme;
       present();
       later(0.7, () => { dropTile(tile); play.tile(); });
       later(1.3, party);

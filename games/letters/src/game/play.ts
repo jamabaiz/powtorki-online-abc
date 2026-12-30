@@ -138,7 +138,7 @@ function leave(a: Actor, exit: Exit) { lastExit = exit; a.mood = 'away'; finishi
 /** Changes the scenery under the letters. A chosen theme is remembered, except in balloons. */
 export function useTheme(theme: Theme) {
   if (mode === 'balloons') return changeBalloons(theme);
-  if (!mode || theme === albums.themeOf(mode)) return;
+  if (!mode || theme === sound.theme) return;
   albums.chooseTheme(mode, theme);
   sound.theme = theme;
   showScene(LOOKS[mode].scene, theme);

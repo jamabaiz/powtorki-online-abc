@@ -81,7 +81,7 @@ function finish() {
   });
 }
 export function useTheme(theme: Theme) {
-  if (!mode || theme === albums.themeOf(ALBUM)) return;
+  if (!mode || theme === sound.theme) return;
   albums.chooseTheme(ALBUM, theme);
   sound.theme = theme;
   showScene(LOOKS[mode].scene, theme);
