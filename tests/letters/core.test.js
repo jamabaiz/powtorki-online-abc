@@ -219,20 +219,25 @@ test('the keys follow the alphabet for letters and a keyboard for words, unless 
 });
 
 test('trains carry a piece of the alphabet in its order, and only letters in play are missing', () => {
-  const choices = [{ letters: [], words: [] }, { letters: ['A', 'Ł'], words: [] }];
+  const choices = [[], ['A', 'Ł'], lettersOf('pl')].map((letters) => ({ letters, words: [] }));
   for (const language of LANGUAGES) for (const choice of language === 'pl' ? choices : choices.slice(0, 1)) {
-    const alphabet = firstLettersOf(language), letters = lettersOf(language), all = tasks('train', language, choice), inPlay = choice.letters.length ? choice.letters : alphabet;
+    const alphabet = firstLettersOf(language), all = tasks('train', language, choice), inPlay = choice.letters.length ? choice.letters : alphabet;
+    const line = lettersOf(language).filter((ch) => alphabet.includes(ch) || inPlay.includes(ch));
     assert.ok(unique(all.map((t) => t.id)));
     for (const { wagons, gaps, text } of all) {
-      const places = wagons.map((ch) => letters.indexOf(ch));
+      const places = wagons.map((ch) => line.indexOf(ch));
       assert.equal(wagons.length, WAGONS);
-      // Neighbours in the whole alphabet, Ą after A, whatever is in play.
+      // Neighbours in the alphabet. Ą comes after A only while it is in play.
       assert.deepEqual(places, places.map((_, i) => places[0] + i));
       assert.equal(text, gaps.map((i) => wagons[i]).join(''));
       assert.ok([...text].every((ch) => inPlay.includes(ch)));
     }
     assert.deepEqual(new Set(all.map((t) => t.text).filter((t) => t.length === 1)), new Set(inPlay));
   }
+});
+test('letters with marks ride on a train only while the parent has them on', () => {
+  const first = (letters) => tasks('train', 'pl', { letters, words: [] })[0].wagons.join('');
+  assert.deepEqual([[], ['A', 'Ć'], lettersOf('pl')].map(first), ['ABCD', 'ABCĆ', 'AĄBC']);
 });
 test('trains lose a second letter after a while, and get it back when a child needs help', () => {
   const session = createSession('train', 'pl', seeded(31)), gaps = () => session.tasks[0].gaps.length;
