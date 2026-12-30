@@ -48,6 +48,11 @@ func _ready() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	layer.add_child(keys)
+	# The readout of speed is only in the Android app. On a computer, start the game with `-- --meter`.
+	if OS.has_feature("meter") or "--meter" in OS.get_cmdline_user_args():
+		var meter := Meter.new()
+		meter.camera = camera
+		layer.add_child(meter)
 	keys.pressed.connect(press)
 	keys.sound_pressed.connect(func(): sounds.toggle(); show_keys())
 	keys.theme_pressed.connect(func(): change_theme(Looks.next(theme)))

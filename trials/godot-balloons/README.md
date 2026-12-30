@@ -27,6 +27,8 @@ The first time, run `godot --headless --import`. The check plays 45 hits with th
 
 Android needs the SDK with build-tools 36.1.0, Java 17 or newer, and the key in `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` and `_PASSWORD`.
 
+The Android app also shows a readout of speed, see [../measure](../measure/README.md). On a computer: start the game with `-- --meter`.
+
 ## What turned up
 
 - This renderer adds lights with shadows in a second pass, after the conversion to sRGB, which burns out bright colours. `paper.gd` works around it.
