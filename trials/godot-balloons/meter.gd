@@ -12,6 +12,9 @@ var began := 0.0
 var last := 0.0
 var shown := 0.0
 var limited := true
+## Pictures a second that the screen can show. A browser does not tell, so they are counted at the start, without the limit.
+var counted := 0.0
+var counting := OS.has_feature("web")
 var full := false
 var testing := false
 var lines: PackedStringArray = []
@@ -38,7 +41,7 @@ func picture(sharpness: float) -> Vector2i:
 func density() -> float: return maxf(1, DisplayServer.screen_get_dpi() / 160.0 if OS.has_feature("android") else DisplayServer.screen_get_scale())
 
 func apply() -> void:
-	Engine.max_fps = int(ENOUGH) if limited else 0
+	Engine.max_fps = int(ENOUGH) if limited and not counting else 0
 	get_viewport().scaling_3d_scale = 1.0 if full else minf(1, 1.5 / density())
 	frames.clear()
 	last = 0
@@ -53,14 +56,24 @@ func _drawn() -> void:
 	if last and began - last < 1000: frames.append(Vector3(began, began - last, end - began))
 	last = began
 	while frames and began - frames[0].x > PERIOD: frames.pop_front()
+	if counting:
+		if frames.is_empty() or began - frames[0].x < 3000: return
+		var gaps := frames.filter(func(f): return began - f.x < 2000).map(func(f): return f.y)
+		gaps.sort()
+		# Clocks in browsers are coarse, so all gaps close to the middle one count.
+		var middle: float = gaps[gaps.size() / 2]
+		gaps = gaps.filter(func(g): return absf(g - middle) <= maxf(1, middle * 0.2))
+		counted = 1000.0 * gaps.size() / gaps.reduce(func(a, b): return a + b)
+		counting = false
+		apply()
+		return
 	if end - shown < 500 or frames.is_empty(): return
 	shown = end
 	show_numbers()
 
 func show_numbers() -> void:
 	var rate := DisplayServer.screen_get_refresh_rate()
-	# Godot does not know it in a browser, so the page counts it: see ../godot-slim/unpack.js.
-	for word in OS.get_cmdline_user_args(): if word.begins_with("--hz="): rate = word.substr(5).to_float()
+	if counted: rate = counted
 	var refresh := 1000 / (rate if rate > 0 else 60.0)
 	var steps := maxi(1, floori(1000 / ENOUGH / refresh + 0.4)) if limited else 1
 	var sum := Vector3.ZERO

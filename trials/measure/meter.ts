@@ -8,10 +8,21 @@ const ENOUGH = 60;
 
 const pl = (n: number, digits = 1) => n.toFixed(digits).replace('.', ',');
 
+/**
+ * The usual time between refreshes. Some are missed when the computer is busy, and Firefox makes up for a
+ * stop with several at once. Clocks in browsers are coarse, so all gaps close to the middle one count.
+ */
+function usualGap(times: number[]) {
+  const gaps = times.slice(1).map((t, i) => t - times[i]!).sort((a, b) => a - b), middle = gaps[gaps.length >> 1]!;
+  const near = gaps.filter((g) => Math.abs(g - middle) <= Math.max(1, middle * 0.2));
+  return Math.max(1, near.reduce((a, b) => a + b, 0) / near.length);
+}
+
 export function createMeter(renderer: THREE.WebGLRenderer, draw: () => void, usual: () => number) {
   let frames: { at: number; took: number; work: number }[] = [];
   let last: number | undefined, shown = 0;
-  let times: number[] = [], refresh = Infinity;
+  const times: number[] = [];
+  let refresh = Infinity;
   let limited = true, full = false, testing = false;
   const results: string[] = [];
 
@@ -95,12 +106,9 @@ export function createMeter(renderer: THREE.WebGLRenderer, draw: () => void, usu
     get testing() { return testing; },
     /** For every refresh of the screen. Says whether to draw although the game would leave it out. */
     refresh(now: number) {
-      // Over twelve pictures, as clocks in browsers are coarse.
       times.push(now);
-      if (times.length > 12) {
-        refresh = Math.min(refresh, Math.max(1, (now - times[0]!) / 12));
-        times = [];
-      }
+      if (times.length > 121) times.shift();
+      if (times.length % 12 === 1 && times.length > 12) refresh = usualGap(times);
       return !limited;
     },
     /** After every picture. `began` is when the work on it started. */
