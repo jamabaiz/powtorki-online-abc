@@ -28,6 +28,7 @@ const soft = (f: number) => {
   if (sound.theme === 'space') { [0, 0.2, 0.4].forEach((w, i) => note(f, f, 0.7, 'sine', 0.16 / (i * 2 + 1), w)); return true; }
   if (sound.theme === 'underwater') { note(f * 0.5, f, 0.14, 'sine', 0.24); note(f * 0.75, f * 1.5, 0.1, 'sine', 0.1, 0.1); return true; }
   if (sound.theme === 'school') { puff(0, 0.12, 2600, 0.05); note(f, f, 0.22, 'triangle', 0.18); note(f * 4, f * 4, 0.05, 'sine', 0.05); return true; }
+  if (sound.theme === 'sweets') { note(320, 720, 0.07, 'sine', 0.16); note(f * 2, f * 2, 0.45, 'sine', 0.1, 0.04); note(f * 3, f * 3, 0.2, 'sine', 0.03, 0.04); return true; }
   return false;
 };
 const beat = (wait = 0) => note(130, 45, 0.18, 'sine', 0.28, wait);

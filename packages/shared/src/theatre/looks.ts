@@ -3,10 +3,10 @@ import * as THREE from 'three';
 import type { Theme } from '../core/themes.ts';
 import type { FontName } from '../letters/fonts.ts';
 import type { Finish } from '../letters/letter.ts';
-import type { Exit } from './exits.ts';
+import type { Carrier, Exit } from './exits.ts';
 import { view } from './engine.ts';
 import { rand } from './motion.ts';
-import { chalk, cut, edgeGeometry, polygon, smudges, spot } from './paper.ts';
+import { chalk, cut, edgeGeometry, paper, polygon, smudges, spot } from './paper.ts';
 import { flat, prop, read } from './prop.ts';
 import { GROUND, NEON, type Scene } from './scenes.ts';
 
@@ -149,13 +149,51 @@ function school(add: Add, s: Scene, x: number, drifting: THREE.Object3D[]): Ligh
   return lights;
 }
 
+/** Icing over every hill, a doughnut in the sky, and lollipops, a cane and a cake at the sides. */
+function sweets(add: Add, s: Scene, x: number): Lights {
+  const lights: Lights = [], k = Math.min(1, view.w / 13);
+  s.layers.forEach((l, i) => {
+    const icing = paper(ICING[i]!), group = new THREE.Group(), top = l.shapes.flatMap((shape) => shape.getPoints()).filter(({ y }) => y > -10);
+    const heightAt = (x: number) => Math.max(...top.slice(1).flatMap((b, j) => { const a = top[j]!, low = Math.min(a.x, b.x), high = Math.max(a.x, b.x); return x < low || x > high ? [] : [high === low ? Math.max(a.y, b.y) : a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x)]; }));
+    const drips: THREE.Shape[] = [];
+    for (let at = -13; at < 13; at += rand(0.42, 0.75)) {
+      const r = rand(0.09, 0.15), long = rand(0.12, 0.5), y = heightAt(at);
+      if (!Number.isFinite(y)) continue;
+      const drip = new THREE.Shape();
+      drip.moveTo(at - r, y); drip.lineTo(at - r, y - long); drip.absarc(at, y - long, r, PI, PI * 2, false); drip.lineTo(at + r, y); drip.closePath();
+      drips.push(drip);
+    }
+    for (const g of [edgeGeometry(l.shapes, [0.28, 0.24, 0.15][i]!), new THREE.ShapeGeometry(drips)]) { const m = new THREE.Mesh(g, icing); m.userData.own = true; group.add(m); }
+    group.position.z = l.z + 0.12;
+    add(group, 0.12 + i * 0.1);
+  });
+  const { color, shapes } = read('themes/sweets/chocolate').parts.find((p) => p.name === 'pieces')!, pieces = cut(shapes, color, 0.05);
+  pieces.position.z = 0.77;
+  add(pieces, 0);
+  const donut = prop('themes/sweets/donut');
+  donut.position.set(x, s.sunY, -5.7); donut.scale.set(0.5 + k / 2, 0.5 + k / 2, 1);
+  add(donut, 0.2);
+  lights.push((t) => { donut.rotation.z = t * 0.06; });
+  const stand = (path: string, u: number, size: number, colors = {}) => {
+    const thing = prop(path, colors);
+    thing.scale.set(size * k, size * k, 1); thing.position.set(u * view.w * 1.04, GROUND - 0.1, -1);
+    add(thing, 0.35);
+    return thing;
+  };
+  const sticks = [stand('themes/sweets/lollipop', -0.44, 0.64), stand('themes/sweets/lollipop', -0.38, 0.46, { candy: '#8f6be8', swirl: '#ddd0ff' }), stand('themes/sweets/cane', 0.36, 0.8)];
+  stand('themes/sweets/cupcake', 0.44, 0.72);
+  sticks.forEach((m, i) => lights.push((t) => { m.rotation.z = sin(t * 0.6 + i * 2) * 0.035; }));
+  return lights;
+}
+const ICING = ['#fff0dc', '#ffdcb8', '#ff9fc4'];
+
 interface Look {
   /** Adds what lives in the scene. Returns what changes with time. */
   decorate: (add: Add, scene: Scene, sunX: number, drifting: THREE.Object3D[]) => Lights;
   /** How scraps fly and which colours join those of the letter. Bubbles replace them underwater, in these colours only, and powder of chalk at school. */
-  scraps: { gravity: number; colors: string[]; as?: 'bubbles' | 'powder' };
+  scraps: { gravity: number; colors: string[]; as?: 'bubbles' | 'puffs' | 'powder' };
   /** The balloon mode: the font, the material and the exit of its letters, how fast and how far they sway, and what carries them. */
-  balloons: { font: FontName; finish: Finish; exit: Exit; pace: number; sway: number; bubble?: boolean; slate?: boolean };
+  balloons: { font: FontName; finish: Finish; exit: Exit; pace: number; sway: number; carrier?: Carrier };
   /** What the scenery does in a celebration. */
   cheer?: () => void;
   /** The move of the awaited letter: how long it stands still, how often it moves and how, `t` seconds after it began. */
@@ -184,16 +222,22 @@ export const LOOKS: Record<Theme, Look> = {
     /** Floats up as if it weighed nothing and comes down slowly. */
     idle: { still: 1.2, every: 4, move: (t) => { const k = t / 2.8; return { y: pow(sin(k * PI), 2) * 0.16, lean: sin(k * PI * 2) * 0.07 }; } },
   },
+  sweets: {
+    decorate: sweets, scraps: { gravity: 0.6, colors: ['#ffffff', '#fff6dc'], as: 'puffs' },
+    balloons: { font: 'plump', finish: 'candy', exit: 'confetti', pace: 0.9, sway: 1.2, carrier: 'lollipop' },
+    /** Wobbles like jelly. */
+    idle: { still: 1.6, every: 3, move: (t) => ({ sq: sin(t * 13) * 0.07 * pow(Math.max(0, 1 - t / 1.3), 2) }) },
+  },
   school: {
     decorate: school, scraps: { gravity: 7, colors: ['#ffffff', '#fff6dc'], as: 'powder' },
-    balloons: { font: 'fredoka', finish: 'chalk', exit: 'confetti', pace: 0.9, sway: 1.1, slate: true },
+    balloons: { font: 'fredoka', finish: 'chalk', exit: 'confetti', pace: 0.9, sway: 1.1, carrier: 'slate' },
     cheer: () => ring(),
     /** Stands on its toes twice, like a child who knows the answer. */
     idle: { still: 1.6, every: 2.9, move: (t) => { const k = t / 1.1; return k < 1 ? { y: Math.abs(sin(k * PI * 2)) * 0.09, sq: -Math.abs(sin(k * PI * 2)) * 0.05, lean: sin(k * PI) * 0.05 } : {}; } },
   },
   underwater: {
     decorate: underwater, scraps: { gravity: -5, colors: ['#ffffff', '#d8f6ff', '#ffffff'], as: 'bubbles' },
-    balloons: { font: 'plump', finish: 'jelly', exit: 'leap', pace: 0.8, sway: 1.4, bubble: true },
+    balloons: { font: 'plump', finish: 'jelly', exit: 'leap', pace: 0.8, sway: 1.4, carrier: 'bubble' },
     /** Sways like seaweed. */
     idle: { still: 1, every: 4, move: (t) => { const k = t / 3; return { lean: sin(k * PI * 4) * 0.08 * sin(k * PI), sq: -sin(k * PI * 2) * 0.02 }; } },
   },
