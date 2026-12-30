@@ -27,7 +27,7 @@ const dresses = (page) => page.evaluate(() => game.dresses());
 test('every theme has its own letters and its own way of leaving', async ({ page }) => {
   await open(page);
   for (const [name, [dress, exit]] of Object.entries(SETS)) {
-    if (name !== 'pastoral') await page.evaluate((label) => game.demos[label](), { disco: 'Balony: Disco', space: 'Balony: Kosmos', underwater: 'Balony: Podwodny świat' }[name]);
+    if (name !== 'pastoral') await page.evaluate((label) => game.demos[label](), { disco: 'Balony: Bal', space: 'Balony: Kosmos', underwater: 'Balony: Pod wodą' }[name]);
     await expect.poll(() => dresses(page), name).toEqual(Array(5).fill(dress));
     await pop(page, 1);
     expect(await page.evaluate(() => game.lastExit()), name).toBe(exit);
@@ -51,7 +51,7 @@ test('ten hits bring the next theme, and no balloon is left over', async ({ page
 test('balloons work without the extra fonts', async ({ page }) => {
   await page.route(/(block|plump|slab)-.*\.js/, (route) => route.abort());
   await open(page);
-  await page.evaluate(() => game.demos['Balony: Disco']());
+  await page.evaluate(() => game.demos['Balony: Bal']());
   await expect.poll(() => dresses(page)).toEqual(Array(5).fill('fredoka neon'));
   await pop(page, 1);
 });

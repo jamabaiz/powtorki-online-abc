@@ -1,4 +1,4 @@
-import { PACKS, lettersOf, voiceId, type Language } from '@abc/languages/index.ts';
+import { PACKS, firstLettersOf, lettersOf, voiceId, type Language } from '@abc/languages/index.ts';
 import { NO_CHOICE, lettersInPlay, type Choice } from './choices.ts';
 import { modesOf, type Mode } from './modes.ts';
 
@@ -29,10 +29,11 @@ export function syllablesInPlay(language: Language, choice: Choice): readonly st
 
 /** Every train that carries a piece of the alphabet, with one empty wagon or two. Only letters in play are missing. */
 function trains(language: Language, choice: Choice): Task[] {
-  // The order is always the whole alphabet, with Ą after A, also while no letter with a mark is in play.
-  const line = lettersOf(language), inPlay = lettersInPlay(language, choice);
-  return line.slice(WAGONS - 1).flatMap((_, first) => {
-    const wagons = line.slice(first, first + WAGONS), can = wagons.flatMap((ch, i) => (inPlay.includes(ch) ? [i] : []));
+  // Plain letters always keep their places. One with a mark rides along, Ą after A, only while it is in play.
+  const inPlay = lettersInPlay(language, choice), first = firstLettersOf(language);
+  const line = lettersOf(language).filter((ch) => first.includes(ch) || inPlay.includes(ch));
+  return line.slice(WAGONS - 1).flatMap((_, start) => {
+    const wagons = line.slice(start, start + WAGONS), can = wagons.flatMap((ch, i) => (inPlay.includes(ch) ? [i] : []));
     return [...can.map((i) => [i]), ...can.flatMap((i) => can.filter((j) => j > i).map((j) => [i, j]))].map((gaps) => ({
       id: `${language}/train/${wagons[0]!.toLowerCase()}-${gaps.map((i) => i + 1).join('-')}`, text: gaps.map((i) => wagons[i]).join(''), wagons, gaps,
     }));
