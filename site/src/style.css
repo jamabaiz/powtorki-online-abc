@@ -132,8 +132,10 @@ body:not(.in-menu) #review { top: 200px; }
 #album section + section { margin-top: 28px; }
 .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 42%), 1fr)); gap: 16px; }
 .shelf button { display: block; width: 100%; border-radius: 10px; transition: transform .16s; } .shelf button:hover { transform: scale(1.04); }
+/* What a finished picture is called. */
+.title { display: block; margin-top: 8px; text-align: center; font-size: 18px; } #zoom .title { color: #fff; font-size: clamp(22px, 5vh, 40px); }
 /* A finished picture as large as the screen allows. */
-#zoom { width: min(94vw, 120vh); max-width: none; max-height: none; padding: 0 0 10px; border: 0; background: none; overflow: visible; }
+#zoom { width: min(94vw, 112vh); max-width: none; max-height: none; padding: 0 0 10px; border: 0; background: none; overflow: visible; }
 #zoom[open] { animation: grow .28s cubic-bezier(.2, .9, .3, 1.2); } #zoom::backdrop { background: #2b1a5ad0; }
 #zoom button { display: block; width: 100%; border-radius: 10px; cursor: zoom-out; } #zoom .picture { border-width: clamp(6px, 1.2vw, 14px); }
 @keyframes grow { 0% { transform: scale(.55); opacity: 0; } }

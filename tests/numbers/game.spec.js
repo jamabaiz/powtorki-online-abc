@@ -100,6 +100,24 @@ test('all modes uncover the same picture, and it is still there after a reload',
   await expect(page.locator('#album section')).toHaveCount(1);
   await expect(page.locator('#album .tiles .off')).toHaveCount(1);
 });
+test('a finished picture brings its theme, also when the child leaves at once', async ({ page }) => {
+  await open(page, 'digits');
+  // One task before the end of the second picture.
+  await page.evaluate(() => localStorage.setItem('numbers.albums', JSON.stringify({ version: 1, albums: { numbers: { pictures: 1, tasks: 29 } } })));
+  await page.reload();
+  await open(page, 'digits');
+  await type(page);
+  await page.keyboard.press('Escape');
+  await page.locator('#open-album').click();
+  await expect(page.locator('#album .shelf .title')).toHaveText(['Bal', 'Kosmos']);
+  await page.locator('#album > button').click();
+  await page.locator('#tickets [data-mode=ten]').click();
+  expect(await page.evaluate(() => numbers.theme())).toBe('space');
+  await page.locator('#open-album').click();
+  await page.locator('#album .themes button').nth(1).click();
+  await expect(page.locator('#album')).toBeHidden();
+  expect(await page.evaluate(() => numbers.theme())).toBe('disco');
+});
 test('the parent chooses the range and the sums', async ({ page }) => {
   await page.goto('/?review');
   const box = await page.locator('#open-parent').boundingBox();

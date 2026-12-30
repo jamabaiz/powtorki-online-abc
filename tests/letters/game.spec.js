@@ -99,12 +99,20 @@ test('a finished picture moves to the album, brings its theme and survives a rel
   await page.locator('#zoom button').click();
   await expect(page.locator('#zoom')).toBeHidden();
   await expect(page.locator('#album')).toBeVisible();
-  // The first picture switched on its theme. The first theme can be chosen again.
-  const themes = page.locator('#album section').first().locator('.themes button');
+  // From the menu the album is only for looking: pictures with their titles and no choice of a theme.
+  await expect(page.locator('#album .shelf .title')).toHaveText(['Bal']);
+  await expect(page.locator('#album .themes')).toHaveCount(0);
+  await page.locator('#album > button').click();
+  // The first picture switched on its theme, and the mode starts in it. During play the first theme can be chosen again.
+  await page.locator('#tickets [data-mode=letters]').click();
+  expect(await page.evaluate(() => game.theme())).toBe('disco');
+  await page.locator('#open-album').click();
+  const themes = page.locator('#album .themes button');
   await expect(themes).toHaveText(['Słoneczny dzień', 'Bal']);
   await expect(themes.nth(1)).toHaveAttribute('aria-pressed', 'true');
   await themes.nth(0).click();
   await expect(page.locator('#album')).not.toBeVisible();
+  expect(await page.evaluate(() => game.theme())).toBe('pastoral');
   await page.locator('#open-album').click();
   await expect(themes.nth(0)).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');

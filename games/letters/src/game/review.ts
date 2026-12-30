@@ -4,7 +4,7 @@ import { THEMES } from '@abc/shared/core/themes.ts';
 import { letterWidth } from '@abc/shared/letters/letter.ts';
 import { dropTile, party } from '@abc/shared/page/goal.ts';
 import { common } from '@abc/shared/page/text.ts';
-import { CLEARS, EXIT_NAMES, GROUND, pieces, play, screenX, screenY, stageInfo, type Actor } from '@abc/shared/theatre/index.ts';
+import { CLEARS, EXIT_NAMES, GROUND, pieces, play, screenX, screenY, sound, stageInfo, type Actor } from '@abc/shared/theatre/index.ts';
 import type { Mode } from '../core/modes.ts';
 import { albums } from './modes.ts';
 import { backstage as b, useTheme } from './play.ts';
@@ -51,7 +51,7 @@ const edge = (a: Actor, side: number) => screenX(a.home.x + (side * letterWidth(
 declare global { interface Window { game: unknown } }
 window.game = {
   demos, wanted: b.wanted, stage: stageInfo,
-  solved: () => b.goal.solved, lastExit: () => b.lastExit, balloonTheme: () => b.balloonTheme,
+  solved: () => b.goal.solved, theme: () => sound.theme, lastExit: () => b.lastExit, balloonTheme: () => b.balloonTheme,
   dresses: () => b.floating.map(({ actor: { dress } }) => `${dress.font?.name} ${dress.finish}`),
   /** Where the task begins and ends on the screen. */
   edges: () => b.round && { left: edge(b.round.actors[0]!, -1), right: edge(b.round.actors.at(-1)!, 1) },

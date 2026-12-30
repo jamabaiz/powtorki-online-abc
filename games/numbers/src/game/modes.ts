@@ -28,9 +28,9 @@ const PICTURES: AlbumPicture[] = [
   { scene: 'reef', theme: 'space', items: [['ufo', -1.2, -0.5, 2.6], ['monkey', 1.7, 1.3, 2.4], ['star', -3, 1.2, 1]] },
   { scene: 'meadow', theme: 'underwater', items: [['octopus', -0.9, 0.5, 2.9], ['crab', 2.2, 1.6, 1.8], ['tropical-fish', 2.2, -1.2, 1.4]] },
   { scene: 'dunes', theme: 'school', items: [['elephant', -1.3, 0.7, 3], ['mouse', 1.6, 1.6, 1.7], ['pencil', 2.9, 1.1, 1.5]] },
-  { scene: 'candy', items: [['cake', -0.5, 0.8, 2.8], ['biscuit', 2.4, 1.6, 1.5], ['strawberry', -3, 1.7, 1.3]] },
-  { scene: 'orchard', items: [['bee', 1.6, -0.9, 1.8], ['flower', -2.2, 1.3, 2], ['bear', 0.2, 1, 2.6]] },
-  { scene: 'town', items: [['car', -1.2, 1.4, 2.6], ['dog', 1.9, 1, 2.4], ['bone', 0.5, 2.2, 1]] },
-  { scene: 'night', items: [['rocket', -1.2, 0, 3], ['cat', 2, 1.4, 2.1], ['shining-star', 2.6, -1.7, 1.1]] },
+  { scene: 'candy', title: ui.titles.sweets, items: [['cake', -0.5, 0.8, 2.8], ['biscuit', 2.4, 1.6, 1.5], ['strawberry', -3, 1.7, 1.3]] },
+  { scene: 'orchard', title: ui.titles.orchard, items: [['bee', 1.6, -0.9, 1.8], ['flower', -2.2, 1.3, 2], ['bear', 0.2, 1, 2.6]] },
+  { scene: 'town', title: ui.titles.town, items: [['car', -1.2, 1.4, 2.6], ['dog', 1.9, 1, 2.4], ['bone', 0.5, 2.2, 1]] },
+  { scene: 'night', title: ui.titles.night, items: [['rocket', -1.2, 0, 3], ['cat', 2, 1.4, 2.1], ['shining-star', 2.6, -1.7, 1.1]] },
 ];
 export const albums = createAlbums('numbers', { [ALBUM]: { title: ui.album, cover: 'orchard', pictures: PICTURES } });

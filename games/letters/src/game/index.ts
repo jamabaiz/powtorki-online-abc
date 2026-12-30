@@ -13,6 +13,7 @@ export const letters = {
   name: 'letters', title: 'ABC', label: ui.game, scene: 'meadow', albums, parent, press, targets, update, useTheme,
   tickets: () => modesOf(settings.language).map((mode) => ({ mode, scene: LOOKS[mode].scene, art: LOOKS[mode].ticket(PACKS[settings.language]), label: ui.modes[mode] })),
   get mode() { return currentMode(); },
+  get album() { const mode = currentMode(); return mode && LOOKS[mode].pictures ? mode : null; },
   say: () => voices.sample(voiceId(settings.language, 'word', 'cat')),
   start: (mode) => startMode(mode as Mode),
   stop: stopMode,

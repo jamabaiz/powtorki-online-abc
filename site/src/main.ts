@@ -33,11 +33,11 @@ $('#tools').addEventListener('click', (e) => { if (e.detail) (e.target as HTMLEl
 $('#home').addEventListener('click', leaveGame);
 
 const album = $<HTMLDialogElement>('#album'), zoom = $<HTMLDialogElement>('#zoom');
-$('#open-album').addEventListener('click', () => { album.querySelector('div')!.innerHTML = game.albums.draw(game.mode); album.showModal(); });
+$('#open-album').addEventListener('click', () => { album.querySelector('div')!.innerHTML = game.albums.draw(game.album); album.showModal(); });
 album.addEventListener('click', (e) => {
-  const t = e.target as HTMLElement, { album: name, theme, picture } = t.closest<HTMLElement>('[data-album]')?.dataset ?? {};
+  const t = e.target as HTMLElement, { album: name, theme, picture } = t.closest<HTMLElement>('[data-album], [data-theme]')?.dataset ?? {};
   if (picture) { zoom.querySelector('button')!.innerHTML = game.albums.finished(name!, Number(picture)); zoom.showModal(); return; }
-  if (theme) { if (name === game.mode) game.useTheme(theme as Theme); else game.albums.chooseTheme(name!, theme as Theme); }
+  if (theme) game.useTheme(theme as Theme);
   if (t === album || t.closest('button')) album.close();
 });
 // The whole enlarged picture is a button, so any touch puts it back.

@@ -18,6 +18,8 @@ export function createAlbums(game: string, shelves: Readonly<Record<string, Shel
   try { chosen = JSON.parse(load(THEME_KEY) ?? '{}') ?? {}; } catch { /* damaged */ }
 
   const open = (name: string): Album => createAlbum(shelves[name]?.pictures.length ?? 0, saved[name]);
+  const titleOf = ({ title, theme }: AlbumPicture) => title ?? (theme ? common.themes[theme] : '');
+  const titled = (picture: AlbumPicture, cover: SceneName) => `${card(picture, cover)}<span class="title">${titleOf(picture)}</span>`;
   const themeOf = (name: string): Theme => THEMES.find((t) => t === chosen[name]) ?? FIRST_THEME;
   return {
     open, themeOf,
@@ -35,14 +37,14 @@ export function createAlbums(game: string, shelves: Readonly<Record<string, Shel
       return card(pictures[picture]!, cover, tiles, uncovered);
     },
     /** A finished picture on its own. */
-    finished: (name: string, picture: number) => card(shelves[name]!.pictures[picture]!, shelves[name]!.cover),
-    /** One album, or all when the name has none. */
+    finished: (name: string, picture: number) => titled(shelves[name]!.pictures[picture]!, shelves[name]!.cover),
+    /** The album of the mode in play, where a theme can be chosen, or all of them to look at. */
     draw(name: string | null) {
-      const shown = Object.entries(shelves).filter(([other]) => !name || !shelves[name] || other === name);
-      return shown.map(([name, { title, cover, pictures }]) => {
-        const album = open(name), finished = album.progress.pictures, c = album.current;
-        const themes = unlockedThemes(pictures, finished).map((theme) => `<button data-album="${name}" data-theme="${theme}" aria-pressed="${theme === themeOf(name)}" aria-label="${common.chooseTheme(common.themes[theme])}">${pictureSvg({ scene: cover, theme, items: [] })}<span>${common.themes[theme]}</span></button>`).join('');
-        return `<section><h2>${title}</h2><div class="themes">${themes}</div><div class="shelf">${pictures.map((picture, i) => (i < finished ? `<button data-picture="${i}" data-album="${name}" aria-label="${common.enlarge(i + 1)}">${card(picture, cover)}</button>` : i === c?.picture ? card(picture, cover, c.tiles, c.uncovered) : '<div class="picture empty"></div>')).join('')}</div></section>`;
+      const shown = Object.entries(shelves).filter(([other]) => !name || other === name);
+      return shown.map(([of, { title, cover, pictures }]) => {
+        const album = open(of), finished = album.progress.pictures, c = album.current;
+        const themes = name && unlockedThemes(pictures, finished).map((theme) => `<button data-theme="${theme}" aria-pressed="${theme === themeOf(of)}" aria-label="${common.chooseTheme(common.themes[theme])}">${pictureSvg({ scene: cover, theme, items: [] })}<span>${common.themes[theme]}</span></button>`).join('');
+        return `<section><h2>${title}</h2>${themes ? `<div class="themes">${themes}</div>` : ''}<div class="shelf">${pictures.map((picture, i) => (i < finished ? `<button data-picture="${i}" data-album="${of}" aria-label="${common.enlarge(titleOf(picture))}">${name ? card(picture, cover) : titled(picture, cover)}</button>` : i === c?.picture ? card(picture, cover, c.tiles, c.uncovered) : '<div class="picture empty"></div>')).join('')}</div></section>`;
       }).join('');
     },
   };

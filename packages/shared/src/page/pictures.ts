@@ -6,8 +6,8 @@ import { sceneOf, type SceneName } from '../theatre/index.ts';
 
 /** 8 by 6 units, y pointing down. */
 type Item = [picture: PictureName, x: number, y: number, size: number];
-/** A picture may bring a theme, and is painted in its colours. */
-export interface AlbumPicture { scene: SceneName; items: Item[]; theme?: Theme }
+/** A picture may bring a theme: it is painted in its colours and has its name, unless it has a title of its own. */
+export interface AlbumPicture { scene: SceneName; items: Item[]; theme?: Theme; title?: string }
 const GRIDS: Record<number, [columns: number, step: number]> = { 4: [2, 3], 6: [3, 5], 8: [4, 3], 12: [4, 5] };
 
 export function pictureSvg({ scene, theme = FIRST_THEME, items }: AlbumPicture) {

@@ -6,6 +6,7 @@ const TEXTS = {
   pl: {
     game: 'Cyfry', album: 'Cyferki',
     modes: { digits: 'Cyfry', words: 'Słowa', numerals: 'Jaka cyfra?', count: 'Policz', find: 'Znajdź', sums: 'Działania', feed: 'Karmienie', train: 'Pociąg', ten: 'Do dziesięciu' } satisfies Record<Mode, string>,
+    titles: { sweets: 'Słodkości', orchard: 'Sad', town: 'Miasto', night: 'Noc' },
     ready: 'Gotowe', give: 'Podaj',
     range: 'Zakres liczb', rangeTo: (n: number) => `Do ${n}`, rangeInfo: 'Dotyczy zabaw Działania i Pociąg. Wynik nigdy nie jest mniejszy od zera ani większy od zakresu.',
     operations: 'Działania', operationNames: { both: 'Dodawanie i odejmowanie', plus: 'Tylko dodawanie', minus: 'Tylko odejmowanie' } satisfies Record<Choice['operations'], string>,
