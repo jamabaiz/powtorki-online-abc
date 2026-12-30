@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { calm, runTweens } from './motion.ts';
+import { createPace } from './pace.ts';
 import { createQuality } from './quality.ts';
 import { GROUND } from './scenes.ts';
 
@@ -77,7 +78,9 @@ export function start(update: (dt: number) => void) {
   };
   resize();
   let last = performance.now();
+  const due = createPace();
   renderer.setAnimationLoop((now) => {
+    if (!due(now)) return;
     const time = now - last;
     last = now;
     quality.frame(time);
