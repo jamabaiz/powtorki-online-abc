@@ -97,6 +97,12 @@ test.describe('on a phone', () => {
     await page.reload();
     await page.locator('#tickets [data-mode=letters]').click();
     await expect(page.locator('#keys')).toHaveAttribute('data-order', 'qwerty');
+    // Two fingers that move apart do not zoom the page.
+    const touch = await page.context().newCDPSession(page);
+    for (const gap of [20, 50, 80, 110, 140]) await touch.send('Input.dispatchTouchEvent', { type: gap === 20 ? 'touchStart' : 'touchMove', touchPoints: [{ x: 195 - gap, y: 300, id: 0 }, { x: 195 + gap, y: 300, id: 1 }] });
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => visualViewport.scale)).toBe(1);
   });
   test('a long press on A types Ą', async ({ page }) => {
     await choose(page, { letters: ['Ą'] });
