@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-90 -210 180 215">
+ <circle class="cherry" fill="#e0263f" cy="-184" r="19"/>
+ <circle class="shine" fill="#ff9aa8" cx="-7" cy="-191" r="5"/>
+ <path class="cup" fill="#4fbfb0" d="M-66-88H66L50 0H-50Z"/>
+ <path class="pleats" fill="#8fe0d4" d="M-59.0-84H-49.0L-37.2 0H-44.8ZM-37.5-84H-27.5L-20.9 0H-28.5ZM-16.0-84H-6.0L-4.6 0H-12.2ZM5.5-84H15.5L11.8 0H4.2ZM27.0-84H37.0L28.1 0H20.5ZM48.5-84H58.5L44.5 0H36.9Z"/>
+ <rect class="low" fill="#ffc6da" x="-80" y="-116" width="160" height="42" rx="21"/>
+ <rect class="middle" fill="#ffd9e6" x="-60" y="-146" width="120" height="40" rx="20"/>
+ <rect class="high" fill="#ffeaf1" x="-37" y="-173" width="74" height="36" rx="18"/>
+</svg>

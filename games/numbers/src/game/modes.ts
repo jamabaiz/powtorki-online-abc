@@ -21,14 +21,14 @@ export const LOOKS: Readonly<Record<Mode, Look>> = {
   ten: { scene: 'sky', ticket: () => text('7+?', 'pair') },
 };
 
-/** One album for the whole game, so a child can change modes and still uncover the same picture. The first four and the last five bring themes. New ones go to the end, because what is saved counts finished pictures. */
+/** One album for the whole game, so a child can change modes and still uncover the same picture. The first five and the last five bring themes. New ones go to the end, because what is saved counts finished pictures. */
 export const ALBUM = 'numbers';
 const PICTURES: AlbumPicture[] = [
   { scene: 'orchard', theme: 'disco', items: [['frog', -0.7, 0.7, 3.2], ['note', 2.4, -0.4, 1.3], ['balloon', -3, -0.5, 1.4]] },
   { scene: 'reef', theme: 'space', items: [['ufo', -1.2, -0.5, 2.6], ['monkey', 1.7, 1.3, 2.4], ['star', -3, 1.2, 1]] },
   { scene: 'meadow', theme: 'underwater', items: [['octopus', -0.9, 0.5, 2.9], ['crab', 2.2, 1.6, 1.8], ['tropical-fish', 2.2, -1.2, 1.4]] },
   { scene: 'dunes', theme: 'school', items: [['elephant', -1.3, 0.7, 3], ['mouse', 1.6, 1.6, 1.7], ['pencil', 2.9, 1.1, 1.5]] },
-  { scene: 'candy', title: ui.titles.sweets, items: [['cake', -0.5, 0.8, 2.8], ['biscuit', 2.4, 1.6, 1.5], ['strawberry', -3, 1.7, 1.3]] },
+  { scene: 'candy', theme: 'sweets', items: [['cake', -0.5, 0.8, 2.8], ['biscuit', 2.4, 1.6, 1.5], ['strawberry', -3, 1.7, 1.3]] },
   { scene: 'orchard', title: ui.titles.orchard, items: [['bee', 1.6, -0.9, 1.8], ['flower', -2.2, 1.3, 2], ['bear', 0.2, 1, 2.6]] },
   { scene: 'town', title: ui.titles.town, items: [['car', -1.2, 1.4, 2.6], ['dog', 1.9, 1, 2.4], ['bone', 0.5, 2.2, 1]] },
   { scene: 'night', title: ui.titles.night, items: [['rocket', -1.2, 0, 3], ['cat', 2, 1.4, 2.1], ['shining-star', 2.6, -1.7, 1.1]] },

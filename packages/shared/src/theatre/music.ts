@@ -21,6 +21,7 @@ const STYLES: Record<Theme, Style> = {
   pastoral: { beat: 0.72, beats: 3, wave: 'sine', attack: 0.012, ring: 1.5, octave: 0, busy: 0.6, echo: 0 },
   disco: { beat: 0.56, beats: 4, wave: 'triangle', attack: 0.012, ring: 0.7, octave: 0, busy: 0.55, echo: 0, drum: true },
   space: { beat: 1.05, beats: 3, wave: 'sine', attack: 0.25, ring: 2.8, octave: 0, busy: 0.4, echo: 0.55 },
+  sweets: { beat: 0.66, beats: 3, wave: 'sine', attack: 0.006, ring: 1.1, octave: 1, busy: 0.6, echo: 0 },
   school: { beat: 0.62, beats: 4, wave: 'triangle', attack: 0.008, ring: 0.9, octave: 0, busy: 0.6, echo: 0 },
   forest: { beat: 0.8, beats: 3, wave: 'sine', attack: 0.02, ring: 1.3, octave: 0, busy: 0.5, echo: 0.4 },
   winter: { beat: 0.76, beats: 4, wave: 'sine', attack: 0.006, ring: 2, octave: 1, busy: 0.5, echo: 0.38 },

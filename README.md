@@ -115,7 +115,7 @@ Everything in the repository is in English: files, code, branches, commits, issu
 | **hint** | Help after a pause or repeated misses. In `numbers` it first shows how to count, then the key |
 | **album**, **tile** | The finished pictures of a mode, or of the whole numbers game, and a piece of paper that hides a part of one |
 | **celebration** | The show after a finished picture. In free play, after every tenth task |
-| **theme** | How a mode looks, moves and sounds: `pastoral`, `disco`, `space`, `underwater`, `school`, `forest`, `winter`, `playground`, `farm`, `orchard` |
+| **theme** | How a mode looks, moves and sounds: `pastoral`, `disco`, `space`, `underwater`, `school`, `sweets`, `forest`, `winter`, `playground`, `farm`, `orchard` |
 | **voice beat** | The pause after a finished word, where its recording plays |
 
 ## Licences

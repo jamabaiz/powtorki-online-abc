@@ -132,10 +132,10 @@ export type Exit = keyof typeof EXITS;
 export const CLEARS: Record<Exit, number> = { leap: 0.5, puzzle: 0.75, confetti: 0.35, balloon: 1.15, flip: 0.75 };
 export const EXIT_NAMES = Object.keys(EXITS) as Exit[];
 
-/** What carries a letter through the air: a drawing, and its size beside that of a plain balloon. The parts "paper" get the colour, one of `colors` if there are any. */
+/** What carries a letter through the air: a drawing, and its size beside that of a plain balloon. The parts "paper" get the colour, one of `colors` if there are any, and the parts "pale" a lighter one. */
 export interface Carrier { drawing: string; size: number; colors?: readonly string[] }
 export function carrier({ drawing, size, colors }: Carrier, turn: number, r: number) {
-  const g = solid(drawing, { paper: colors ? colors[turn % colors.length]! : colorsOf(turn)[0] }, 0.04);
+  const paper = colors ? colors[turn % colors.length]! : colorsOf(turn)[0], pale = `#${new THREE.Color(paper).lerp(new THREE.Color('#ffffff'), 0.22).getHexString()}`, g = solid(drawing, { paper, pale }, 0.04);
   g.scale.set(r * size, r * size, 1);
   return g;
 }

@@ -76,6 +76,8 @@ const PAINTS = {
 float strokes = cloudy(along * vec2(5.0, 38.0)), grain = cloudy(vAt * 75.0);
 diffuseColor.rgb = mix(uLight, vec3(1.0), 0.22);
 diffuseColor.a = mix(0.72, 1.0, smoothstep(0.2, 0.52, strokes * 0.6 + grain * 0.4));`,
+  candy: `float stripe = (vAt.x + vAt.y) * 3.1, wave = abs(fract(stripe) - 0.5), soft = fwidth(stripe);
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), 0.8 * smoothstep(0.34 - soft, 0.34 + soft, wave));`,
   /** Rings of a tree that run from top to bottom, and moss at the foot. */
   wood: `float ring = sin((vAt.x + cloudy(vAt * vec2(3.0, 1.3)) * 0.35) * 60.0) * 0.5 + 0.5, fibre = cloudy(vAt * vec2(70.0, 5.0));
 diffuseColor.rgb *= mix(0.62, 1.12, ring * 0.65 + fibre * 0.35);
@@ -100,6 +102,8 @@ const FINISHES = {
   neon: { body: { ...gloss, clearcoat: 1 }, shade: 0.5, glow: 0.25, rim: (light) => new THREE.MeshBasicMaterial({ color: light }) },
   metal: { body: { metalness: 0.8, roughness: 0.2, envMapIntensity: 2.2 }, glow: 0.18 },
   jelly: { body: { roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true, opacity: 0.8 }, glow: 0.22 },
+  /** Hard candy with white stripes. */
+  candy: { body: { roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05 }, glow: 0.12, paint: 'candy' },
   /** Drawn on a slate: no plates, matte, with the grain of the board in it. */
   chalk: { body: { roughness: 1, transparent: true }, glow: 0.3, paint: 'chalk', bare: true },
   wood: { body: { roughness: 0.75 }, glow: 0.12, paint: 'wood' },
