@@ -1,0 +1,34 @@
+<!doctype html><meta charset=utf-8><canvas id="stage"></canvas><div id="goal"></div><div id="progress"></div><div id="tools"></div><div id="keys"></div>
+<!-- Belongs into site/ of the web game, next to index.html. Exports shapes, light, music and effects for the Godot trial. -->
+<script type="module">
+import * as THREE from 'three';
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { layerGeometry, letterWidth, FREDOKA } from '@abc/shared/letters/letter.ts';
+import { fetchFonts, fontNamed } from '@abc/shared/letters/fonts.ts';
+import { pieces } from '@abc/shared/theatre/exits.ts';
+import { createMusic } from '@abc/shared/theatre/music.ts';
+const LETTERS = [...'ABCDEFGHIJKLMNOPRSTUWYZ'];
+const b64 = (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
+const dump = (g) => { g = mergeVertices(g, 1e-5); return { p: b64(new Float32Array(g.attributes.position.array).buffer), n: b64(new Float32Array(g.attributes.normal.array).buffer), i: b64(new Int32Array(g.index.array).buffer), v: g.attributes.position.count }; };
+window.bakeFont = async (name) => { fetchFonts(); for (let i = 0; i < 100 && name !== 'fredoka' && fontNamed(name).name !== name; i++) await new Promise((r) => setTimeout(r, 50));
+  const font = fontNamed(name); if (font.name !== name) throw name;
+  return Object.fromEntries(LETTERS.map((ch) => [ch, { width: letterWidth(ch, font), ...Object.fromEntries(['navy', 'white', 'body'].map((l) => [l, dump(layerGeometry(ch, l, font))])) }])); };
+window.bakePieces = () => Object.fromEntries(LETTERS.map((ch) => [ch, pieces(ch, FREDOKA).map((p) => ({ c: [p.center.x, p.center.y], parts: Object.fromEntries(p.parts.filter((q) => q.geometry.attributes.position?.count).map((q) => { const g = q.geometry.clone(); g.deleteAttribute('uv'); return [q.layer, dump(g)]; })) }))]));
+window.bakeRoom = () => { const W = 256, H = 128, r = new THREE.WebGLRenderer(); const t = new THREE.WebGLCubeRenderTarget(256, { type: THREE.FloatType }); new THREE.CubeCamera(0.1, 100, t).update(r, new RoomEnvironment());
+  const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.FloatType });
+  const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { t: { value: t.texture } }, vertexShader: 'varying vec2 u; void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'varying vec2 u; uniform samplerCube t; void main(){ float a=(u.x-.5)*6.2831853, b=(u.y-.5)*3.14159265; vec3 d=vec3(sin(a)*cos(b), sin(b), -cos(a)*cos(b)); gl_FragColor=vec4(textureCube(t, vec3(-d.x,d.yz)).rgb,1.); }' }));
+  const s = new THREE.Scene(); s.add(q); r.setRenderTarget(rt); r.render(s, new THREE.OrthographicCamera(-1, 1, 1, -1, -1, 1)); const f = new Float32Array(W * H * 4); r.readRenderTargetPixels(rt, 0, 0, W, H, f); return b64(f.buffer); };
+const RATE = 44100;
+window.bakeMusic = async (theme) => { const c = new OfflineAudioContext(1, RATE * 70, RATE), m = createMusic(); let at = 0; for (let i = 0; i < 16; i++) at = m(c, c.destination, at, theme); const d = (await c.startRendering()).getChannelData(0), n = Math.round(at * RATE), out = d.slice(0, n); for (let i = n; i < d.length; i++) out[(i - n) % n] += d[i]; return b64(out.buffer); };
+// The effects of theatre/sound.ts, written down as notes: freq, to, time, wave, volume, wait.
+const S = [523, 587, 659, 784, 880, 1047, 1175], beat = (w = 0) => [130, 45, 0.18, 'sine', 0.28, w];
+const HIT = { pastoral: (f) => [[f, f, 0.35, 'triangle', 0.2, 0], [f * 2, f * 2, 0.2, 'sine', 0.06, 0]], disco: (f) => [beat(), [f, f, 0.16, 'sawtooth', 0.05, 0], [f * 1.5, f * 1.5, 0.2, 'square', 0.025, 0.09]], space: (f) => [0, 0.2, 0.4].map((w, i) => [f, f, 0.7, 'sine', 0.16 / (i * 2 + 1), w]), underwater: (f) => [[f * 0.5, f, 0.14, 'sine', 0.24, 0], [f * 0.75, f * 1.5, 0.1, 'sine', 0.1, 0.1]] };
+const party = [0, 2, 4, 5, 4, 5].map((s, i) => [S[s], S[s], 0.4, 'triangle', 0.16, i * 0.12]);
+const FX = { miss: [[190, 150, 0.12, 'sine', 0.14, 0]], party, party_disco: [...[0, 1, 2, 3].map((i) => beat(i * 0.24)), ...party] };
+for (const t in HIT) S.forEach((f, i) => { FX[`hit_${t}_${i}`] = HIT[t](f); });
+window.bakeEffects = async () => { const res = {}; for (const [name, notes] of Object.entries(FX)) { const end = Math.max(...notes.map((n) => n[2] + n[5])) + 0.02, c = new OfflineAudioContext(1, Math.ceil(end * RATE), RATE);
+  for (const [freq, to, time, type, vol, t] of notes) { const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(to, t + time); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + time); o.connect(g).connect(c.destination); o.start(t); o.stop(t + time); }
+  res[name] = b64((await c.startRendering()).getChannelData(0).slice().buffer); } return res; };
+window.ready = true;
+</script>
