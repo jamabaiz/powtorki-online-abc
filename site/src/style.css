@@ -4,7 +4,8 @@
 @font-face { font-family: Fredoka; font-weight: 600; src: url('@abc/assets/letters/marks.otf') format('opentype'); unicode-range: U+0104-0107, U+0118-0119, U+0143-0144, U+015A-015B, U+0179-017C; }
 :root { --ink: #2b1a5a; --strip: #17605f; color-scheme: light; font: 600 16px/1.2 Fredoka, sans-serif; color: var(--ink); }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #c4e9e4; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+/* Two fingers do not zoom the page. Panning stays, so nothing is out of reach when a browser gives the page a wrong height. */
+html, body { margin: 0; height: 100%; overflow: hidden; background: #c4e9e4; user-select: none; -webkit-user-select: none; touch-action: pan-x pan-y; }
 button { font: inherit; color: inherit; border: 0; padding: 0; background: none; cursor: pointer; }
 :focus-visible { outline: 4px solid #ffc94d; outline-offset: 3px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
