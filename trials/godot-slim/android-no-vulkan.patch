@@ -1,0 +1,15 @@
+Without Vulkan the Android version of Godot 4.8 does not link: this call has no function behind it then.
+
+--- a/platform/android/display_server_android.cpp
++++ b/platform/android/display_server_android.cpp
+@@ -880,8 +880,10 @@
+ #if defined(RD_ENABLED)
+ 	memdelete(rendering_device);
+ 
++#ifdef VULKAN_ENABLED
+ 	free_vulkan_global_context();
+ #endif
++#endif
+ }
+ 
+ void DisplayServerAndroid::process_accelerometer(const Vector3 &p_accelerometer) {

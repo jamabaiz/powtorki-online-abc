@@ -10,34 +10,37 @@ The engine of the two trials, built from the sources of Godot 4.8 without what t
 
 Leaving 3D out of the engine saves only 0.07 MB once the unused classes are gone.
 
-| File | What it is for |
-|---|---|
-| `flags` | Options of the build |
-| `classes.gd`, `profile.py` | List the classes that are left out |
-| `pack.py`, `unpack.js` | Pack an export with Brotli, and unpack it in the browser. With `?pomiar` in the address the game shows its speed, and `?pomiar&bez-limitu` starts it without the limit of 60 pictures |
-
 ## Build
 
-    godot --headless -s classes.gd -- classes.txt
-    python3 profile.py classes.txt 3d 3d.gdbuild        # or 2d
-    # in the sources of Godot 4.8-stable, with Emscripten 6.0.12 and the Python modules scons and zstandard:
-    scons $(cat flags) build_profile=3d.gdbuild         # for 2d also: disable_3d=yes
+On Linux, with `curl`, `python3`, `patch`, `unzip` and `xz`, and Java 17 or newer for Android:
 
-Put the zip from `bin/` into `build/3d.zip` or `build/2d.zip` here; the export presets of the trials look for it there. After the export:
+    ./build.sh web        # the engine for browsers, about 10 minutes on four cores
+    ./build.sh game       # the balloons on that engine, ready for a hosting: build/site
+    ./build.sh android    # the engine for Android, about 12 minutes
 
-    python3 pack.py ../godot-balloons/build/web <folder of the npm package brotli-dec-wasm> <result>
+The script fetches Godot, Emscripten and the Android tools in fixed versions, builds, and leaves the result in `build/`, where the export presets of the trials look for it. With `2d` as a second word it does the same for the engine without 3D.
 
-`pack.py` needs the Python module brotli. Browsers that cannot unpack Brotli themselves load a 0.1 MB unpacker first.
+For the Android app, after `./build.sh android`: open `../godot-balloons` in the editor of Godot 4.8 and choose Project > Export > Android. The editor has to know where the Android SDK and a signing key are (Editor Settings > Export > Android).
 
-## Android
+## Change
 
-    scons platform=android arch=arm64 swappy=no vulkan=no build_profile=3d.gdbuild <flags without the web ones>
-    cd platform/android/java && ./gradlew generateGodotTemplates    # needs scons on the PATH
+| To | Edit |
+|---|---|
+| put something back into the engine, such as physics | `flags`, each option has a comment. New kinds of nodes also go into the list in `profile.py`, or the game stops with an unknown class |
+| take a newer Godot | the versions and checksums at the top of `build.sh`. The release page of Godot has the checksums, `SHA512-SUMS.txt`. The versions of the Android tools stand in `platform/android/java/app/config.gradle` in the sources |
+| use it for another game | `project` in `build.sh`, and `custom_template/release` in the export preset of that game |
 
-Put `bin/android_release.apk` into `build/3d.apk` or `build/2d.apk` here. The app takes 10.5 MB in both versions, and 32.3 MB with the official engine.
+| File | What it is for |
+|---|---|
+| `build.sh` | All steps |
+| `flags` | Options of the engine |
+| `classes.gd`, `profile.py` | List the classes that are left out |
+| `android-no-vulkan.patch` | The only change to the sources of Godot |
+| `pack.py`, `unpack.js` | Pack an export with Brotli, and unpack it in the browser. With `?pomiar` in the address the game shows its speed, and `?pomiar&bez-limitu` starts it without the limit of 60 pictures |
+
+The hosting sends `.wasm` and `.pck` files as they are, so `pack.py` stores them packed. Browsers that cannot unpack Brotli themselves load a 0.1 MB unpacker first. The app for Android takes 10.5 MB, and 32.3 MB with the official engine.
 
 ## Good to know
 
 - `brotli=no` means no WOFF2 fonts and no default font: fonts must be real TTF files, and `gui/theme/custom_font` must be set.
 - With `disable_3d`, QuadMesh and the other ready-made meshes are gone.
-- For Android, `vulkan=no` needs a one-line fix: in `display_server_android.cpp`, `free_vulkan_global_context()` must stand inside `#ifdef VULKAN_ENABLED`.

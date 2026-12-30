@@ -1,4 +1,41 @@
-platform=web target=template_release production=yes optimize=size_extra lto=full debug_symbols=no threads=no use_closure_compiler=yes javascript_eval=no
-deprecated=no vulkan=no use_volk=no minizip=no brotli=no accesskit=no sdl=no disable_overrides=yes disable_advanced_gui=yes
-disable_physics_2d=yes disable_physics_3d=yes disable_navigation_2d=yes disable_navigation_3d=yes disable_xr=yes
-modules_enabled_by_default=no module_gdscript_enabled=yes module_text_server_fb_enabled=yes module_freetype_enabled=yes module_webp_enabled=yes module_ogg_enabled=yes module_vorbis_enabled=yes module_mp3_enabled=yes
+# What goes into the engine. build.sh hands every line to scons. All options: `scons --help` in the sources of Godot.
+
+# As small as possible, even where that costs a little speed.
+target=template_release
+production=yes
+optimize=size_extra
+lto=full
+debug_symbols=no
+
+# Old names from Godot 3, and an override.cfg next to the game.
+deprecated=no
+disable_overrides=yes
+
+# Other ways to draw. OpenGL stays, and WebGL in browsers.
+vulkan=no
+use_volk=no
+
+# Zip files, WOFF2 fonts, screen readers and game pads.
+minizip=no
+brotli=no
+accesskit=no
+sdl=no
+
+# Physics, finding ways, VR, and the larger parts of the interface such as text fields with formatting.
+# A game with physics needs disable_physics_2d or disable_physics_3d taken out.
+disable_physics_2d=yes
+disable_physics_3d=yes
+disable_navigation_2d=yes
+disable_navigation_3d=yes
+disable_xr=yes
+disable_advanced_gui=yes
+
+# Of the modules only these: scripts, plain text (no Arabic or Hindi), TTF fonts, WebP pictures, OGG and MP3 sound.
+modules_enabled_by_default=no
+module_gdscript_enabled=yes
+module_text_server_fb_enabled=yes
+module_freetype_enabled=yes
+module_webp_enabled=yes
+module_ogg_enabled=yes
+module_vorbis_enabled=yes
+module_mp3_enabled=yes

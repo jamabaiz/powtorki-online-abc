@@ -23,7 +23,7 @@ The first time, run `godot --headless --import`. The check plays 45 hits with th
 
 ## Export
 
-The web export uses a small engine built for it, see [../godot-slim](../godot-slim/README.md).
+The web and Android exports use a small engine built for them: run `../godot-slim/build.sh` first, see [../godot-slim](../godot-slim/README.md).
 
     godot --headless --export-release Web build/web/index.html
     godot --headless --export-release Android build/literki-godot-test.apk
