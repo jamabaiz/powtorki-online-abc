@@ -35,6 +35,18 @@ const toShape = ([outer, ...holes]: Ring[]) => {
   return shape;
 };
 
+/**
+ * Makes the two faces of a solid flat for the light. Smoothing also bends the light at their rims, and the long triangles
+ * between the rims carry that across the face, where it looks like splinters.
+ */
+function flatten(geometry: THREE.BufferGeometry, back: number, front: number) {
+  const { position, normal } = geometry.attributes as Record<'position' | 'normal', THREE.BufferAttribute>;
+  for (let i = 0; i < position.count; i++) {
+    const z = position.getZ(i), side = Math.abs(z - front) < 1e-4 ? 1 : Math.abs(z - back) < 1e-4 ? -1 : 0;
+    if (side) normal.setXYZ(i, 0, 0, side);
+  }
+}
+
 export function layerGeometry(ch: string, layer: Layer, font = FREDOKA): THREE.BufferGeometry {
   const key = `${font.name}:${ch}:${layer}`;
   let geometry = cache.get(key);
@@ -49,6 +61,7 @@ export function layerGeometry(ch: string, layer: Layer, font = FREDOKA): THREE.B
     raw.deleteAttribute('normal');
     // Smooths curves and keeps only real edges sharp.
     geometry = toCreasedNormals(mergeVertices(raw, 1e-5), THREE.MathUtils.degToRad(40));
+    flatten(geometry, back, front);
     cache.set(key, geometry);
   }
   return geometry;

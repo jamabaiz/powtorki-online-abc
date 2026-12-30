@@ -16,6 +16,7 @@
 
  "house": "🏠", "castle": "🏰", "circus": "🎪", "bed": "🛏️", "key": "🔑", "clock": "⏰", "shoe": "👟", "crown": "👑",
  "ball": "⚽", "balloon": "🎈", "guitar": "🎸", "piano": "🎹", "microphone": "🎤", "note": "🎵",
+ "school": "🏫", "backpack": "🎒", "books": "📚", "pencil": "✏️",
  "car": "🚗", "bus": "🚌", "bike": "🚲", "plane": "✈️", "rocket": "🚀", "ufo": "🛸",
 
  "forest": ["pine", "tree", "pine"],

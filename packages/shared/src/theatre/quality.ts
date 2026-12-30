@@ -14,7 +14,7 @@ const HELPS = 0.92;
  */
 export function createQuality(pixelRatio: number, apply: (settings: Settings) => void) {
   let settings: Settings = { pixelRatio, shadows: true };
-  let trials: Partial<Settings>[] = [...[1.25, 1, 0.75].filter((r) => r < pixelRatio).map((r) => ({ pixelRatio: r })), { shadows: false }];
+  let trials: Partial<Settings>[] = [...[1.5, 1.25, 1, 0.75].filter((r) => r < pixelRatio).map((r) => ({ pixelRatio: r })), { shadows: false }];
   let before: { settings: Settings; time: number } | null = null;
   let times: number[] = [];
   const change = (next: Settings) => { settings = next; apply(next); };

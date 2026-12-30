@@ -27,7 +27,9 @@ camera.position.z = 14;
 export const view = { w: 1, h: 2 * 14 * Math.tan(THREE.MathUtils.degToRad(17.5)), raised: 0 };
 const onResize: (() => void)[] = [];
 export const whenResized = (f: () => void) => { onResize.push(f); };
-const quality = createQuality(Math.min(devicePixelRatio, 1.5), ({ pixelRatio, shadows }) => {
+/** Dots of the picture for one of the page. A phone is looked at closely and has few of them, so it gets more. A picture as fine as the screen would only heat it. */
+const SHARPNESS = innerWidth * innerHeight < 500_000 ? 2 : 1.5;
+const quality = createQuality(Math.min(devicePixelRatio, SHARPNESS), ({ pixelRatio, shadows }) => {
   sunLight.castShadow = shadows;
   renderer.setPixelRatio(pixelRatio);
 });

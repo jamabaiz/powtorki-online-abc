@@ -20,6 +20,10 @@ test('resolution goes down only as far as needed, and shadows stay', () => {
   const { settings } = run(1.5, ({ pixelRatio }) => 20 * pixelRatio ** 2);
   assert.deepEqual(settings, { pixelRatio: 1, shadows: true });
 });
+test('a phone with a sharper picture gives up the extra dots first', () => {
+  const { settings } = run(2, ({ pixelRatio }) => 8 * pixelRatio ** 2);
+  assert.deepEqual(settings, { pixelRatio: 1.5, shadows: true });
+});
 test('shadows go when a low resolution is not enough', () => {
   const { settings } = run(1.5, ({ pixelRatio, shadows }) => 25 * pixelRatio + (shadows ? 25 : 0));
   assert.deepEqual(settings, { pixelRatio: 0.75, shadows: false });
