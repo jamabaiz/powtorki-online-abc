@@ -26,7 +26,7 @@ const sample = (seconds) => page.evaluate((time) => new Promise((done) => {
   });
 }), seconds);
 const show = ({ typical, slow }) => `${typical.toFixed(1)} ms (95 % under ${slow.toFixed(1)} ms)`;
-for (const theme of ['Słoneczny dzień', 'Bal', 'Kosmos', 'Pod wodą', 'Szkoła', 'Słodkości']) {
+for (const theme of ['Słoneczny dzień', 'Bal', 'Kosmos', 'Pod wodą', 'Szkoła', 'Słodkości', 'Las', 'Zima', 'Plac zabaw', 'Farma', 'Jesienny sad']) {
   await page.evaluate((name) => game.demos[name](), theme);
   await page.waitForTimeout(2000);
   const play = await sample(3);

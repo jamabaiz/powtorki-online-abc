@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -100 120 102">
+ <path class="handle" fill="#ffffff" d="M-40-62C-40-106 40-106 40-62H32C32-94-32-94-32-62Z"/>
+ <path class="bucket" fill="#ef4d5a" d="M-42-66H42L32 0H-32Z"/>
+ <path class="rim" fill="#ff8f8f" d="M-46-70H46V-56H-46Z"/>
+ <path class="star" fill="#ffd34a" d="M0-48L6-34L21-33L9-23L13-9L0-17L-13-9L-9-23L-21-33L-6-34Z"/>
+</svg>

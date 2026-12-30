@@ -112,4 +112,4 @@ export function removeFromStage(o: THREE.Object3D) {
   });
 }
 /** For tests and measurements. */
-export const stageInfo = () => ({ objects: scene.children.length, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, quality: quality.settings });
+export const stageInfo = () => ({ objects: scene.children.length, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, quality: quality.settings });

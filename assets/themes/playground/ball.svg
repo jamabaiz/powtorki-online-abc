@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -100 100 102">
+ <circle class="white" fill="#ffffff" cx="0" cy="-50" r="48"/>
+ <path class="red" fill="#ef4d5a" d="M0-98C-14-84-20-66-20-50C-20-34-14-16 0-2C-30-2-48-24-48-50C-48-76-30-98 0-98Z"/>
+ <path class="blue" fill="#3fa9f0" d="M0-98C14-84 20-66 20-50C20-34 14-16 0-2C30-2 48-24 48-50C48-76 30-98 0-98ZM10-96C34-90 44-68 44-50C44-32 34-10 10-4C24-16 30-34 30-50C30-66 24-84 10-96Z" fill-rule="evenodd"/>
+ <circle class="cap" fill="#ffc93c" cx="0" cy="-94" r="9"/>
+</svg>

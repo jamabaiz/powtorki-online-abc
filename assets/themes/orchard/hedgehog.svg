@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 102">
+ <path class="spikes" fill="#7a5238" d="M-84-6L-96-20L-80-26L-92-44L-72-46L-76-66L-56-64L-54-84L-36-76L-26-94L-12-80L4-94L12-76L30-82L32-62L48-60L46-40L58-30L50-6Z"/>
+ <path class="back" fill="#94694a" d="M-74-6C-74-46-40-72-8-70C26-68 46-40 46-6Z"/>
+ <path class="face" fill="#f1d6a8" d="M30-6C22-34 34-50 48-48C64-42 78-28 94-20C96-10 86-6 76-6Z"/>
+ <path class="foot" fill="#d9b483" d="M-52-8H-30V0H-52ZM22-8H44V0H22Z"/>
+ <circle class="nose" fill="#2a2340" cx="92" cy="-19" r="6"/>
+ <circle class="eye" fill="#2a2340" cx="58" cy="-30" r="5"/>
+ <path class="ear" fill="#d9b483" d="M32-42C28-54 42-60 48-50C50-42 40-36 32-42Z"/>
+</svg>

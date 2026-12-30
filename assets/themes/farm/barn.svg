@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-170 -270 340 272">
+ <path class="wall" fill="#c8453b" d="M-130 0V-150L-92-216L0-258L92-216L130-150V0Z"/>
+ <path class="plank" fill="#a93831" d="M-100 0H-95V-200L-100-192ZM-66 0H-61V-228H-66ZM61 0H66V-228H61ZM95 0H100V-192L95-200Z"/>
+ <path class="roof" fill="#6a4a5a" d="M-150-138L-104-226L0-272L104-226L150-138L136-131L93-212L0-253L-93-212L-136-131Z"/>
+ <path class="frame" fill="#fff4dd" d="M-60 0V-112H60V0ZM-26-206H26V-154H-26Z"/>
+ <path class="door" fill="#a93831" d="M-52 0V-104H-4V0ZM4 0V-104H52V0Z"/>
+ <path class="cross" fill="#fff4dd" d="M-52-104H-42L-4-10V0H-14L-52-94ZM-4-104V-94L-42 0H-52V-10L-14-104ZM4-104H14L52-10V0H42L4-94ZM52-104V-94L14 0H4V-10L42-104Z"/>
+ <path class="hay" fill="#ffd34a" d="M-19-161V-178C-10-192 10-192 19-178V-161Z"/>
+</svg>

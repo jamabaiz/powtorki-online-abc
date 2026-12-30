@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-115 -140 230 420">
+ <path class="string" fill="#fff" d="M-2 120C-18 160 18 190-2 230C-12 250-6 262 0 274L4 272C0 262-6 252 4 232C24 190-12 160 4 120Z"/>
+ <path class="bow" fill="#ffd34a" d="M0 158L-24 146V172ZM0 158L24 146V172ZM0 204L-22 192V218ZM0 204L22 192V218Z"/>
+ <path class="paper" fill="#ff7a59" d="M0-134C6-134 106-24 106-14C106-4 12 128 0 128C-12 128-106-4-106-14C-106-24-6-134 0-134Z"/>
+ <path class="fold" fill="#ffffff" d="M0-134C6-134 106-24 106-14H0ZM-106-14H0V128C-12 128-106-4-106-14Z" fill-opacity=".28"/>
+</svg>

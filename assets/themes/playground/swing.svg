@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -10 100 240">
+ <path class="rope" fill="#fff4dd" d="M-34 0H-29V200H-34ZM29 0H34V200H29Z"/>
+ <path class="seat" fill="#3fbf8f" d="M-46 196H46V212H-46Z"/>
+ <path class="teddy" fill="#b9793f" d="M-22 128a10 10 0 1 1 18-6H4a10 10 0 1 1 18 6C28 142 24 152 16 158C28 168 30 186 24 196H-24C-30 186-28 168-16 158C-24 152-28 142-22 128Z"/>
+ <path class="teddy" fill="#b9793f" d="M-20 164C-34 158-40 146-38 136L-28 134C-28 144-22 150-14 154ZM20 164C34 158 40 146 38 136L28 134C28 144 22 150 14 154ZM-24 190C-32 206-30 220-22 224C-12 226-6 212-6 196ZM24 190C32 206 30 220 22 224C12 226 6 212 6 196Z"/>
+ <path class="belly" fill="#f1d6a8" d="M0 162C12 162 16 172 15 182C13 192-13 192-15 182C-16 172-12 162 0 162Z"/>
+ <ellipse class="muzzle" fill="#f1d6a8" cx="0" cy="145" rx="11" ry="8"/>
+ <path class="face" fill="#2a2340" d="M-13 134a3 3 0 1 0 6 0a3 3 0 1 0-6 0ZM7 134a3 3 0 1 0 6 0a3 3 0 1 0-6 0ZM-4 141H4L0 147Z"/>
+</svg>

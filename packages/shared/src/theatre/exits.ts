@@ -6,7 +6,7 @@ import { colorsOf, type Actor } from './actor.ts';
 import { scene } from './engine.ts';
 import { after, ease, rand, tween } from './motion.ts';
 import { polygon } from './paper.ts';
-import { prop } from './prop.ts';
+import { prop, solid } from './prop.ts';
 import { GROUND } from './scenes.ts';
 import { burst } from './scraps.ts';
 
@@ -132,14 +132,12 @@ export type Exit = keyof typeof EXITS;
 export const CLEARS: Record<Exit, number> = { leap: 0.5, puzzle: 0.75, confetti: 0.35, balloon: 1.15, flip: 0.75 };
 export const EXIT_NAMES = Object.keys(EXITS) as Exit[];
 
+/** What carries a letter through the air: a drawing, and its size beside that of a plain balloon. The parts "paper" get the colour, one of `colors` if there are any, and the parts "pale" a lighter one. */
+export interface Carrier { drawing: string; size: number; colors?: readonly string[] }
+export function carrier({ drawing, size, colors }: Carrier, turn: number, r: number) {
+  const paper = colors ? colors[turn % colors.length]! : colorsOf(turn)[0], pale = `#${new THREE.Color(paper).lerp(new THREE.Color('#ffffff'), 0.22).getHexString()}`, g = solid(drawing, { paper, pale }, 0.04);
+  g.scale.set(r * size, r * size, 1);
+  return g;
+}
 /** `r` is about half of its width. */
 export function paperBalloon(color: string, r: number) { const g = prop('modes/balloons/balloon', { paper: color }); g.scale.set(r, r, 1); return g; }
-/** A balloon like a small blackboard. */
-export function slateBalloon(color: string, r: number) { const g = prop('themes/school/balloon', { rim: color }); g.scale.set(r, r, 1); return g; }
-/** What carries a letter underwater instead of a balloon. */
-export function paperBubble(r: number) { const g = prop('modes/balloons/bubble', {}, 0.04); g.scale.set(r, r, 1); return g; }
-/** A lollipop. */
-export function lollipop(color: string, r: number) { const g = prop('themes/sweets/balloon', { candy: color, swirl: `#${new THREE.Color(color).lerp(new THREE.Color('#ffffff'), 0.22).getHexString()}` }); g.scale.set(r, r, 1); return g; }
-/** What carries a letter in the balloon mode, and its size for a letter of size 1. */
-export const CARRIERS = { balloon: [paperBalloon, 0.92], bubble: [(_: string, r: number) => paperBubble(r), 1.05], slate: [slateBalloon, 0.96], lollipop: [lollipop, 0.94] } as const satisfies Record<string, readonly [(color: string, r: number) => THREE.Group, number]>;
-export type Carrier = keyof typeof CARRIERS;

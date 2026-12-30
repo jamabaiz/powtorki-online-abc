@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-140 -170 280 172">
+ <path class="pipe" fill="#4a4f66" d="M66-150H78V-96H66Z"/>
+ <path class="glass" fill="#bfe8ff" d="M-66-150H12V-88H-66Z"/>
+ <path class="cab" fill="#2f9e55" d="M-78-160H20V-146H-78ZM-70-150H-58V-80H-70ZM4-150H16V-80H4Z"/>
+ <path class="body" fill="#3cb866" d="M-92-92H4L16-104H104C116-104 122-92 122-78V-40H-92Z"/>
+ <path class="grille" fill="#ffd34a" d="M104-92H118V-62H104Z"/>
+ <path class="band" fill="#2f9e55" d="M22-80H96V-70H22ZM22-62H96V-52H22Z"/>
+</svg>

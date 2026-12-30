@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-170 -80 340 82">
+ <path class="sand" fill="#ffe09a" d="M-150-24C-110-36-84-66-56-66C-28-66-10-34 24-34C70-34 110-32 150-24V0H-150Z"/>
+ <path class="wood" fill="#d9853b" d="M-166-28H166V0H-166Z"/>
+ <path class="plank" fill="#f0a45a" d="M-166-28H166V-18H-166Z"/>
+ <path class="post" fill="#a85f24" d="M-170-36H-150V0H-170ZM150-36H170V0H150Z"/>
+</svg>

@@ -54,7 +54,7 @@ A browser that still keeps the old page finds out by itself: the game reads `ver
 | `pictures` | What words, counting and albums show, by name: `cat.svg`. `catalog.json` lists them with the emoji each comes from. A picture of your own is a file there and a line with `null` in the catalog. A list, such as `forest`, puts three pictures together |
 | `scenes` | The landscapes behind the letters, in the menu and in the albums |
 | `modes/<mode>` | What belongs to a mode: the train, the balloon |
-| `themes/<theme>` | What lives in a theme: fish and seaweed, the rocket and the planet, the bell and the desk |
+| `themes/<theme>` | What lives in a theme: fish and seaweed, the rocket and the planet, the bell and the desk, the owl and the snowman |
 | `letters` | The shapes of letters and digits, made from fonts |
 | `icons` | The buttons of the page |
 
@@ -115,7 +115,7 @@ Everything in the repository is in English: files, code, branches, commits, issu
 | **hint** | Help after a pause or repeated misses. In `numbers` it first shows how to count, then the key |
 | **album**, **tile** | The finished pictures of a mode, or of the whole numbers game, and a piece of paper that hides a part of one |
 | **celebration** | The show after a finished picture. In free play, after every tenth task |
-| **theme** | How a mode looks, moves and sounds: `pastoral`, `disco`, `space`, `underwater`, `school`, `sweets` |
+| **theme** | How a mode looks, moves and sounds: `pastoral`, `disco`, `space`, `underwater`, `school`, `sweets`, `forest`, `winter`, `playground`, `farm`, `orchard` |
 | **voice beat** | The pause after a finished word, where its recording plays |
 
 ## Licences

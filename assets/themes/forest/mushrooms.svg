@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-90 -120 180 122">
+ <path class="stem" fill="#fbeed4" d="M-34-64H8C8-40 14-16 20 0H-46C-40-16-34-40-34-64Z"/>
+ <path class="under" fill="#e3cda6" d="M-74-58C-50-44 24-44 48-58L40-66H-66Z"/>
+ <path class="cap" fill="#a9643a" d="M-13-118C28-118 56-88 50-58C30-66-56-66-76-58C-82-88-54-118-13-118Z"/>
+ <path class="shine" fill="#c98455" d="M-50-92C-42-104-28-109-16-108C-22-98-36-88-50-84Z"/>
+ <path class="stem" fill="#fbeed4" d="M44-34H66C66-20 70-8 74 0H38C42-8 44-20 44-34Z"/>
+ <path class="cap" fill="#c37a48" d="M55-66C76-66 90-50 86-32C74-37 36-37 24-32C20-50 34-66 55-66Z"/>
+</svg>
