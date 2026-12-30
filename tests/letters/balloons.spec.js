@@ -32,7 +32,7 @@ test('every theme has its own letters and its own way of leaving', async ({ page
     await pop(page, 1);
     expect(await page.evaluate(() => game.lastExit()), name).toBe(exit);
   }
-  // Two lights, the sky, three kinds of scraps, the scenery and five balloons: nothing stays behind.
+  // Two lights, the sky, two kinds of scraps, the powder, the scenery and five balloons: nothing stays behind.
   await expect.poll(() => page.evaluate(() => game.stage().objects)).toBe(12);
 });
 test('ten hits bring the next theme, and no balloon is left over', async ({ page }) => {
