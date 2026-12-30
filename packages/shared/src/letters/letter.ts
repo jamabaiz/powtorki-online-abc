@@ -68,7 +68,7 @@ export function layerGeometry(ch: string, layer: Layer, font = FREDOKA): THREE.B
 }
 
 /** What a letter is made of. The game teaches with enamel, each balloon theme has its own. */
-interface Material { body: THREE.MeshPhysicalMaterialParameters; shade?: number; glow?: number; chalk?: boolean; rim?: (light: string) => THREE.Material }
+interface Material { body: THREE.MeshPhysicalMaterialParameters; shade?: number; glow?: number; chalk?: boolean; stripes?: boolean; rim?: (light: string) => THREE.Material }
 const gloss = { roughness: 0.38, clearcoat: 0.5, clearcoatRoughness: 0.25 };
 const FINISHES = {
   enamel: { body: gloss },
@@ -76,6 +76,8 @@ const FINISHES = {
   neon: { body: { ...gloss, clearcoat: 1 }, shade: 0.5, glow: 0.25, rim: (light) => new THREE.MeshBasicMaterial({ color: light }) },
   metal: { body: { metalness: 0.8, roughness: 0.2, envMapIntensity: 2.2 }, glow: 0.18 },
   jelly: { body: { roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true, opacity: 0.8 }, glow: 0.22 },
+  /** Hard candy with white stripes. */
+  candy: { body: { roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05 }, glow: 0.12, stripes: true },
   /** Drawn on a slate: no plates, matte, with the grain of the board in it. */
   chalk: { body: { roughness: 1, transparent: true }, glow: 0.3, chalk: true },
 } satisfies Record<string, Material>;
@@ -86,7 +88,7 @@ export interface Dress { font?: Font; finish?: Finish }
 const navy = new THREE.MeshStandardMaterial({ color: '#2b1a5a', roughness: 0.6 });
 const white = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.6 });
 
-function bodyMaterial([light, dark]: [string, string], { body, shade = 1, glow = 0, chalk = false }: Material) {
+function bodyMaterial([light, dark]: [string, string], { body, shade = 1, glow = 0, chalk = false, stripes = false }: Material) {
   const m = new THREE.MeshPhysicalMaterial(body);
   // The gradient lives in the shader so all colours share one geometry.
   m.onBeforeCompile = (s) => {
@@ -99,6 +101,18 @@ function bodyMaterial([light, dark]: [string, string], { body, shade = 1, glow =
       .replace('#include <color_fragment>', 'diffuseColor.rgb = mix(uDark, uLight, smoothstep(-0.5, 0.5, vH));')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * uGlow;');
   };
+  if (stripes) {
+    const enamel = m.onBeforeCompile;
+    m.onBeforeCompile = (s, r) => {
+      enamel(s, r);
+      s.vertexShader = s.vertexShader.replace('varying float vH;', 'varying float vH, vStripe;').replace('vH = position.y;', 'vH = position.y; vStripe = (position.x + position.y) * 3.1;');
+      s.fragmentShader = s.fragmentShader.replace('varying float vH;', 'varying float vH, vStripe;')
+        .replace('smoothstep(-0.5, 0.5, vH));', `smoothstep(-0.5, 0.5, vH));
+float wave = abs(fract(vStripe) - 0.5), soft = fwidth(vStripe);
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), 0.8 * smoothstep(0.34 - soft, 0.34 + soft, wave));`);
+    };
+    m.customProgramCacheKey = () => 'candy';
+  }
   if (chalk) {
     const enamel = m.onBeforeCompile;
     m.onBeforeCompile = (s, r) => {

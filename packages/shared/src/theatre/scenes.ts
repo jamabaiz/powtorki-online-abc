@@ -34,6 +34,8 @@ const THEMED: Record<Theme, (s: Scene) => Scene> = {
   disco: (s) => ({ ...dark(s, { sky: '#2c1f63', sun: '#d9d4ff', strip: '#140c36' }, ['#443089', '#352374', '#241758']), lines: NEON }),
   space: (s) => dark(s, { sky: '#141b4d', sun: '#ff9a5e', strip: '#0c1033' }, ['#6f6bb3', '#524f96', '#383775'], 'stars'),
   underwater: (s) => dark(s, { sky: '#43b4d3', sun: '#d8f6ff', strip: '#b98a4e' }, ['#2f95bd', '#2179a3', '#175f87']),
+  /** Vanilla, caramel and chocolate under a raspberry sky. The front sheet is a bar of chocolate. */
+  sweets: (s) => ({ ...dark(s, { sky: '#f58fb4', sun: '#b05fd0', strip: '#5e3222' }, ['#ffcf96', '#dd9250', '#8a4f35'], 'clouds'), front: read('themes/sweets/chocolate').parts.find((p) => p.name === 'bar')!.shapes }),
   // The front sheet is the top of a desk, so it is straight.
   school: (s) => ({ ...dark(s, { sky: '#2f6f59', sun: '#f2b134', strip: '#c48a4f' }, ['#33755e', '#2d6a55', '#28604d']), drawn: true, lines: CHALK, front: read('themes/school/desk').parts.find((p) => p.name === 'desk')!.shapes }),
 };

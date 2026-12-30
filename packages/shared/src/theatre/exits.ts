@@ -138,3 +138,8 @@ export function paperBalloon(color: string, r: number) { const g = prop('modes/b
 export function slateBalloon(color: string, r: number) { const g = prop('themes/school/balloon', { rim: color }); g.scale.set(r, r, 1); return g; }
 /** What carries a letter underwater instead of a balloon. */
 export function paperBubble(r: number) { const g = prop('modes/balloons/bubble', {}, 0.04); g.scale.set(r, r, 1); return g; }
+/** A lollipop. */
+export function lollipop(color: string, r: number) { const g = prop('themes/sweets/balloon', { candy: color, swirl: `#${new THREE.Color(color).lerp(new THREE.Color('#ffffff'), 0.22).getHexString()}` }); g.scale.set(r, r, 1); return g; }
+/** What carries a letter in the balloon mode, and its size for a letter of size 1. */
+export const CARRIERS = { balloon: [paperBalloon, 0.92], bubble: [(_: string, r: number) => paperBubble(r), 1.05], slate: [slateBalloon, 0.96], lollipop: [lollipop, 0.94] } as const satisfies Record<string, readonly [(color: string, r: number) => THREE.Group, number]>;
+export type Carrier = keyof typeof CARRIERS;

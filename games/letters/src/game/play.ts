@@ -15,7 +15,7 @@ import { offerMarks, showKeys } from '@abc/shared/page/keys.ts';
 import { settings } from '@abc/shared/page/storage.ts';
 import { createVisits } from '@abc/shared/page/visit.ts';
 import { voices } from '@abc/shared/page/voices.ts';
-import { Actor, CLEARS, EXITS, EXIT_NAMES, FEET, GROUND, LoadedTrain, addToStage, after, burst, colorsOf, cut, ease, evenWidths, frame, lineUp, look, lying, onPhone, paperBalloon, paperBubble, play, polygon, removeFromStage, showScene, slateBalloon, sound, standing, sticker, tween, view, whenResized, type Exit } from '@abc/shared/theatre/index.ts';
+import { Actor, CARRIERS, CLEARS, EXITS, EXIT_NAMES, FEET, GROUND, LoadedTrain, addToStage, after, burst, colorsOf, cut, ease, evenWidths, frame, lineUp, look, lying, onPhone, play, polygon, removeFromStage, showScene, sound, standing, sticker, tween, view, whenResized, type Exit } from '@abc/shared/theatre/index.ts';
 import type { Mode } from '../core/modes.ts';
 import { createSession, type Session } from '../core/session.ts';
 import { tasks } from '../core/tasks.ts';
@@ -216,7 +216,7 @@ function floatUp(slot: number, wait: number, again = false) {
     const size = Math.min(1.35, view.w / 5 / 1.9), { balloons } = look(), dress = { font: fontNamed(balloons.font), finish: balloons.finish }, actor = new Actor(ch, hue++, true, dress);
     // A wide letter is made smaller, so it stays inside its balloon.
     const letterSize = size * Math.min(1, 1.1 / letterWidth(ch, dress.font));
-    const balloon = balloons.slate ? slateBalloon(colorsOf(hue + 2)[0], size * 0.96) : balloons.bubble ? paperBubble(size * 1.05) : paperBalloon(colorsOf(hue + 2)[0], size * 0.92);
+    const [carry, wide] = CARRIERS[balloons.carrier ?? 'balloon'], balloon = carry(colorsOf(hue + 2)[0], size * wide);
     balloon.position.set(0, letterSize * 0.55, -0.3);
     actor.root.add(balloon);
     actor.place(0, -7, letterSize);
