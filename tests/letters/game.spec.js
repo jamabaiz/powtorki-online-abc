@@ -130,7 +130,7 @@ test('every theme can be played', async ({ page }) => {
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto('/?review');
   await page.locator('#tickets [data-mode=letters]').click();
-  for (const theme of ['Bal', 'Kosmos', 'Pod wodą', 'Szkoła', 'Słoneczny dzień']) {
+  for (const theme of ['Bal', 'Kosmos', 'Pod wodą', 'Szkoła', 'Słodkości', 'Słoneczny dzień']) {
     await page.waitForFunction(() => game.wanted());
     await page.evaluate((name) => game.demos[name](), theme);
     const solved = await page.evaluate(() => game.solved());
@@ -141,7 +141,7 @@ test('every theme can be played', async ({ page }) => {
 });
 
 /** Two lights, the sky, the scraps, the scenery and one letter. */
-const AT_REST = 8;
+const AT_REST = 9;
 test('every exit clears the stage and frees its memory', async ({ page }) => {
   await page.goto('/?review');
   await page.locator('#tickets [data-mode=letters]').click();

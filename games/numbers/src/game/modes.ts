@@ -21,7 +21,7 @@ export const LOOKS: Readonly<Record<Mode, Look>> = {
   ten: { scene: 'sky', ticket: () => text('7+?', 'pair') },
 };
 
-/** One album for the whole game, so a child can change modes and still uncover the same picture. The first four bring themes. */
+/** One album for the whole game, so a child can change modes and still uncover the same picture. The first five bring themes. */
 export const ALBUM = 'numbers';
 const PICTURES: AlbumPicture[] = [
   { scene: 'orchard', theme: 'disco', items: [['frog', -0.7, 0.7, 3.2], ['note', 2.4, -0.4, 1.3], ['balloon', -3, -0.5, 1.4]] },
