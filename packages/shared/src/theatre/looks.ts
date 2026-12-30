@@ -152,8 +152,8 @@ function school(add: Add, s: Scene, x: number, drifting: THREE.Object3D[]): Ligh
 interface Look {
   /** Adds what lives in the scene. Returns what changes with time. */
   decorate: (add: Add, scene: Scene, sunX: number, drifting: THREE.Object3D[]) => Lights;
-  /** How scraps fly and which colours join those of the letter. Bubbles replace them underwater, in these colours only, and chalk dust at school. */
-  scraps: { gravity: number; colors: string[]; as?: 'bubbles' | 'dust' };
+  /** How scraps fly and which colours join those of the letter. Bubbles replace them underwater, in these colours only, and powder of chalk at school. */
+  scraps: { gravity: number; colors: string[]; as?: 'bubbles' | 'powder' };
   /** The balloon mode: the font, the material and the exit of its letters, how fast and how far they sway, and what carries them. */
   balloons: { font: FontName; finish: Finish; exit: Exit; pace: number; sway: number; bubble?: boolean; slate?: boolean };
   /** What the scenery does in a celebration. */
@@ -185,7 +185,7 @@ export const LOOKS: Record<Theme, Look> = {
     idle: { still: 1.2, every: 4, move: (t) => { const k = t / 2.8; return { y: pow(sin(k * PI), 2) * 0.16, lean: sin(k * PI * 2) * 0.07 }; } },
   },
   school: {
-    decorate: school, scraps: { gravity: 0.6, colors: ['#ffffff', '#fff6dc'], as: 'dust' },
+    decorate: school, scraps: { gravity: 7, colors: ['#ffffff', '#fff6dc'], as: 'powder' },
     balloons: { font: 'fredoka', finish: 'chalk', exit: 'confetti', pace: 0.9, sway: 1.1, slate: true },
     cheer: () => ring(),
     /** Stands on its toes twice, like a child who knows the answer. */

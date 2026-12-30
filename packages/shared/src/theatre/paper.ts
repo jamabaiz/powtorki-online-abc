@@ -97,14 +97,6 @@ export function smudges() {
   m.userData.own = true;
   return m;
 }
-/** A puff of chalk dust, thick in the middle and without an edge. */
-export function dustMaterial() {
-  const c = document.createElement('canvas'), x = c.getContext('2d')!, r = x.createRadialGradient(32, 32, 0, 32, 32, 32);
-  c.width = c.height = 64;
-  for (let i = 0; i <= 8; i++) r.addColorStop(i / 8, `rgba(255,255,255,${(1 - i / 8) ** 2})`);
-  x.fillStyle = r; x.fillRect(0, 0, 64, 64);
-  return new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity: 0.8, depthWrite: false });
-}
 /** A soft round spot of light. */
 let spotMap: THREE.Texture | undefined;
 export function spot(opacity = 0.4) {
