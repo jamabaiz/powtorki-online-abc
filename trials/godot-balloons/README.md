@@ -8,6 +8,7 @@ What is in it: five balloons with Polish letters, the four themes with their fon
 |---|---|
 | `game.gd` | Rules, balloons and the stage |
 | `letter.gd` | A letter: its material and the ways it leaves |
+| `letter_set.gd` | Makes the solid letters from outlines, a tenth of the data of finished meshes |
 | `scenery.gd`, `paper.gd`, `scraps.gd` | The paper scene and what flies in it |
 | `looks.gd` | Colours and numbers of the themes |
 | `keys.gd`, `sounds.gd` | The screen keyboard, and everything heard |
@@ -21,6 +22,8 @@ What is in it: five balloons with Polish letters, the four themes with their fon
 The first time, run `godot --headless --import`. The check plays 45 hits with the rules of the game. `res://tools/shots.tscn` saves pictures of every theme: give it `--fixed-fps 60` and, after `--`, a folder.
 
 ## Export
+
+The web export uses a small engine built for it, see [../godot-slim](../godot-slim/README.md).
 
     godot --headless --export-release Web build/web/index.html
     godot --headless --export-release Android build/literki-godot-test.apk

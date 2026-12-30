@@ -1,0 +1,12 @@
+.godot/
+build/
+*.uid
+# From shared.sh:
+looks.gd
+keys.gd
+sounds.gd
+sounds/
+voice/
+ui/
+data/room.res
+data/OFL.txt

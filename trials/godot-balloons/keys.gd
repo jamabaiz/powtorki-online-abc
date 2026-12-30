@@ -7,7 +7,7 @@ signal theme_pressed
 
 const INK := Color("#2b1a5a")
 const HINT := Color("#ffc94d")
-var font: FontFile = load("res://ui/fredoka.woff2")
+var font: FontFile = load("res://ui/fredoka.ttf")
 var icons := { theme = load("res://ui/theme.svg"), sound = load("res://ui/sound_on.svg"), mute = load("res://ui/sound_off.svg") }
 var touch := DisplayServer.is_touchscreen_available()
 ## The area of every key and button.

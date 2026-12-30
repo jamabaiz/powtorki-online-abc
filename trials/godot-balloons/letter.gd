@@ -47,7 +47,7 @@ var clock := randf() * 0.4
 var shake := 0.0
 
 static func font(name: String) -> LetterSet:
-	if not fonts.has(name): fonts[name] = load("res://data/%s.res" % name)
+	if not fonts.has(name): fonts[name] = load("res://data/%s.res" % name).read()
 	return fonts[name]
 
 static func material(finish: Dictionary, light: Color, dark: Color) -> ShaderMaterial:
@@ -80,7 +80,7 @@ func _init(letter: String, colour: int, theme: Dictionary) -> void:
 	ch = letter
 	color = colour
 	look = theme
-	body.mesh = font(look.font).meshes[ch]
+	body.mesh = font(look.font).mesh(ch)
 	var set := dress(look.finish, color)
 	for i in 3: body.set_surface_override_material(i, set[i])
 	body.position.y = 0.5 + FEET
@@ -121,13 +121,13 @@ func _puzzle() -> void:
 	body.hide()
 	var set := dress(look.finish, color)
 	var parts: Array = []
-	for piece in font(look.font).pieces[ch]:
+	for piece in font(look.font).pieces(ch):
 		var c: Vector2 = piece[0]
 		var root := Node3D.new()
 		var m := MeshInstance3D.new()
 		m.mesh = piece[1]
 		m.layers = 2
-		for i in piece[2].size(): m.set_surface_override_material(i, set[["navy", "white", "body"].find(piece[2][i])])
+		for i in piece[2].size(): m.set_surface_override_material(i, set[piece[2][i]])
 		m.position = Vector3(-c.x, -c.y, 0)
 		root.scale = Vector3.ONE * size
 		root.add_child(m)

@@ -2,19 +2,23 @@
 <!-- Belongs into site/ of the web game, next to index.html. Exports shapes, light, music and effects for the Godot trial. -->
 <script type="module">
 import * as THREE from 'three';
-import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { layerGeometry, letterWidth, FREDOKA } from '@abc/shared/letters/letter.ts';
+import { letterWidth, FREDOKA } from '@abc/shared/letters/letter.ts';
 import { fetchFonts, fontNamed } from '@abc/shared/letters/fonts.ts';
 import { pieces } from '@abc/shared/theatre/exits.ts';
 import { createMusic } from '@abc/shared/theatre/music.ts';
 const LETTERS = [...'ABCDEFGHIJKLMNOPRSTUWYZ'];
 const b64 = (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
-const dump = (g) => { g = mergeVertices(g, 1e-5); return { p: b64(new Float32Array(g.attributes.position.array).buffer), n: b64(new Float32Array(g.attributes.normal.array).buffer), i: b64(new Int32Array(g.index.array).buffer), v: g.attributes.position.count }; };
-window.bakeFont = async (name) => { fetchFonts(); for (let i = 0; i < 100 && name !== 'fredoka' && fontNamed(name).name !== name; i++) await new Promise((r) => setTimeout(r, 50));
+// The outlines of a shape and the triangles of its front. The game builds the solid letter from them, which is a tenth of the data.
+const flat = (shapes) => shapes.map((s) => { const { shape, holes } = s.extractPoints(1); const same = (a, b) => a.x === b.x && a.y === b.y;
+  const rings = [shape, ...holes].map((r) => (same(r[0], r.at(-1)) ? r.slice(0, -1) : r));
+  // The body of a letter lies to the left of its edge.
+  rings.forEach((r, i) => { if (THREE.ShapeUtils.isClockWise(r) !== i > 0) r.reverse(); });
+  return { rings: rings.map((r) => r.map((p) => [p.x, p.y])), tris: THREE.ShapeUtils.triangulateShape(rings[0], rings.slice(1)).flat() }; });
+window.bakeOutlines = async (name) => { fetchFonts(); for (let i = 0; i < 100 && name !== 'fredoka' && fontNamed(name).name !== name; i++) await new Promise((r) => setTimeout(r, 50));
   const font = fontNamed(name); if (font.name !== name) throw name;
-  return Object.fromEntries(LETTERS.map((ch) => [ch, { width: letterWidth(ch, font), ...Object.fromEntries(['navy', 'white', 'body'].map((l) => [l, dump(layerGeometry(ch, l, font))])) }])); };
-window.bakePieces = () => Object.fromEntries(LETTERS.map((ch) => [ch, pieces(ch, FREDOKA).map((p) => ({ c: [p.center.x, p.center.y], parts: Object.fromEntries(p.parts.filter((q) => q.geometry.attributes.position?.count).map((q) => { const g = q.geometry.clone(); g.deleteAttribute('uv'); return [q.layer, dump(g)]; })) }))]));
+  return Object.fromEntries(LETTERS.map((ch) => [ch, { width: letterWidth(ch, font), layers: ['navy', 'white', 'body'].map((l) => flat(font.letters[ch][l].map(([o, ...h]) => { const pt = (r) => r.map(([x, y]) => new THREE.Vector2(x, y)), s = new THREE.Shape(pt(o)); s.holes.push(...h.map((q) => new THREE.Path(pt(q)))); return s; }))),
+    ...(name === 'fredoka' && { pieces: pieces(ch, font).map((p) => ({ c: [p.center.x, p.center.y], layers: ['navy', 'white', 'body'].map((l) => flat([p.parts.find((q) => q.layer === l)?.geometry.parameters.shapes ?? []].flat())) })) }) }])); };
 window.bakeRoom = () => { const W = 256, H = 128, r = new THREE.WebGLRenderer(); const t = new THREE.WebGLCubeRenderTarget(256, { type: THREE.FloatType }); new THREE.CubeCamera(0.1, 100, t).update(r, new RoomEnvironment());
   const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.FloatType });
   const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { t: { value: t.texture } }, vertexShader: 'varying vec2 u; void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'varying vec2 u; uniform samplerCube t; void main(){ float a=(u.x-.5)*6.2831853, b=(u.y-.5)*3.14159265; vec3 d=vec3(sin(a)*cos(b), sin(b), -cos(a)*cos(b)); gl_FragColor=vec4(textureCube(t, vec3(-d.x,d.yz)).rgb,1.); }' }));

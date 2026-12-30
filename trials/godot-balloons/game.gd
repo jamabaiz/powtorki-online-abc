@@ -60,7 +60,6 @@ func _ready() -> void:
 	measure()
 	camera.position.y = -raised
 	start_theme(theme, 0.7)
-	for name in ["block", "slab", "plump"]: ResourceLoader.load_threaded_request("res://data/%s.res" % name)
 
 func _light() -> void:
 	# One light for the letters, and one for the shadows on the paper. See Paper.SHADER.
@@ -222,11 +221,18 @@ func show_keys() -> void:
 	var shown := SERIES if solved and solved % SERIES == 0 and floating.is_empty() else solved % SERIES
 	keys.show_state(floating[0].letter.ch if floating else "", help, shown, not sounds.on)
 
+## Makes the solid letters ahead of time, one in a while, so no balloon has to wait for its own.
+func _prepare() -> void:
+	if Engine.get_process_frames() % 4: return
+	for i in 2:
+		if Letter.font(Looks.LOOKS[theme if i == 0 else Looks.next(theme)].font).prepare(): return
+
 func _process(dt: float) -> void:
 	dt = minf(dt, 0.1)
 	if floating: quiet += dt
 	show_keys()
 	var look: Dictionary = Looks.LOOKS[theme]
+	_prepare()
 	# Changes gently, so letters in the air do not jump when the theme does.
 	sway += (look.sway - sway) * (1 - exp(-dt * 1.5))
 	for b in floating:
