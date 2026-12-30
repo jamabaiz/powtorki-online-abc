@@ -26,12 +26,12 @@ const pop = async (page, count) => {
 const theme = (page) => page.evaluate(() => game.balloonTheme());
 const dresses = (page) => page.evaluate(() => game.dresses());
 
-test('every theme has its own letters and its own way of leaving', async ({ page }) => {
+// In two halves: a machine without a graphics card needs minutes for all of them, and before the tenth hit five balloons are always up.
+for (const half of [Object.entries(SETS).slice(0, 5), Object.entries(SETS).slice(5)]) test(`letters of their own and a way of leaving: ${half.map(([name]) => name).join(', ')}`, async ({ page }) => {
   await open(page);
-  // Near the tenth hit fewer balloons go up.
-  for (const [i, [name, [dress, exit]]] of Object.entries(SETS).entries()) {
+  for (const [name, [dress, exit]] of half) {
     if (name !== 'pastoral') await page.evaluate((label) => game.demos[label](), { disco: 'Balony: Bal', space: 'Balony: Kosmos', underwater: 'Balony: Pod wodą', school: 'Balony: Szkoła', forest: 'Balony: Las', winter: 'Balony: Zima', playground: 'Balony: Plac zabaw', farm: 'Balony: Farma', orchard: 'Balony: Jesienny sad' }[name]);
-    await expect.poll(() => dresses(page), name).toEqual(Array(Math.min(5, 10 - i)).fill(dress));
+    await expect.poll(() => dresses(page), name).toEqual(Array(5).fill(dress));
     await pop(page, 1);
     expect(await page.evaluate(() => game.lastExit()), name).toBe(exit);
   }
