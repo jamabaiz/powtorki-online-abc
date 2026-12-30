@@ -34,7 +34,13 @@ export function burst(at: THREE.Vector3, count: number, colors: string[], speed:
   (bubble ? bubbles : paper).instanceColor!.needsUpdate = true;
 }
 const m4 = new THREE.Matrix4(), quat = new THREE.Quaternion(), upright = new THREE.Quaternion(), none = new THREE.Matrix4().makeScale(0, 0, 0), size = new THREE.Vector3();
+/** Whether any scrap flies, and whether one flew in the pass before. */
+let flying = true;
 onFrame((dt) => {
+  const flew = flying;
+  flying = scraps.some((c) => c.life > 0);
+  // Most of the time nothing flies, and then the graphics card needs no news. The last pass of a flight clears it away.
+  if (!flying && !flew) return;
   scraps.forEach((c, i) => {
     if (c.life > 0) {
       c.life -= dt;
