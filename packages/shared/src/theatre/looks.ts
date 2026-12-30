@@ -6,7 +6,7 @@ import type { Finish } from '../letters/letter.ts';
 import type { Exit } from './exits.ts';
 import { view } from './engine.ts';
 import { rand } from './motion.ts';
-import { edgeGeometry, polygon, spot } from './paper.ts';
+import { chalkLine, cut, edgeGeometry, polygon, smudges, spot, topOf } from './paper.ts';
 import { prop } from './prop.ts';
 import { GROUND, NEON, type Scene } from './scenes.ts';
 
@@ -89,13 +89,67 @@ function underwater(add: Add, s: Scene, _x: number, drifting: THREE.Object3D[]):
   return lights;
 }
 
+/** A blackboard with the landscape in chalk, a bell, a paper plane, and things on the desk. Never letters: a child would take them for the task. */
+function school(add: Add, s: Scene, x: number, drifting: THREE.Object3D[]): Lights {
+  const lights: Lights = [], side = Math.sign(x);
+  /** On a narrow screen everything is smaller, so the board stays calm. */
+  const k = Math.min(1, view.w / 13), hung = 0.5 + k / 2;
+  const wiped = smudges();
+  wiped.position.z = -6.9;
+  add(wiped, 0, 0);
+  s.layers.forEach((l, i) => {
+    const line = chalkLine(topOf(l.shapes), [0.085, 0.09, 0.09][i]!, ['#bfe3ff', '#d9f2c8', '#ffffff'][i]!, [0.5, 0.55, 0.5][i]!);
+    line.position.z = l.z + 0.07;
+    add(line, 0.12 + i * 0.1);
+  });
+  const sun = new THREE.Group(), circle = (r: number) => Array.from({ length: 49 }, (_, i) => [cos((i / 48) * PI * 2) * r * (1 + 0.02 * sin(i)), sin((i / 48) * PI * 2) * r] as [number, number]);
+  sun.add(chalkLine(circle(0.6), 0.09, '#ffe28a', 0.8));
+  for (let i = 0; i < 10; i++) { const a = (i / 10) * PI * 2, d = i % 2 ? 1.12 : 1.24; sun.add(chalkLine([[cos(a) * 0.82, sin(a) * 0.82], [cos(a) * d, sin(a) * d]], 0.09, '#ffe28a', 0.8)); }
+  sun.position.set(-x * 1.02, 2.9, -6.6); sun.scale.setScalar(hung);
+  add(sun, 0.2);
+  lights.push((t) => { sun.rotation.z = sin(t * 0.25) * 0.12; });
+  const bell = prop('themes/school/bell');
+  bell.scale.setScalar(0.85 * hung); bell.position.set(x, 3.75, -5.4);
+  add(bell, 0.3, 8);
+  // It swings for a moment and rests again.
+  lights.push((t) => { const k = t % 9; bell.rotation.z = k < 3 ? sin(k * 6) * 0.2 * (1 - k / 3) : 0; });
+  const ledge = cut(polygon([[-21, -1.78], [21, -1.78], [21, -4], [-21, -4]]), '#9a6234', 0.1);
+  ledge.position.z = -1.9;
+  add(ledge, 0.15);
+  const chalks = prop('themes/school/chalks');
+  chalks.position.set(side * -0.2 * view.w, -1.78, -1.75); chalks.scale.set(k, k, 1);
+  add(chalks, 0.3);
+  const lip = cut(polygon([[-21, GROUND - 0.13], [21, GROUND - 0.13], [21, GROUND], [-21, GROUND]]), '#e2ae74', 0.05);
+  lip.position.z = 0.78;
+  add(lip, 0);
+  const stand = (path: string, u: number, y: number, size: number, turn = 0) => {
+    const thing = prop(`themes/school/${path}`);
+    thing.scale.set(size * k, size * k, 1); thing.rotation.z = turn; thing.position.set(u * view.w * 1.04, GROUND + y * k, -1);
+    add(thing, 0.35);
+  };
+  stand('books', -0.43, -0.05, 0.95); stand('apple', -0.435, 0.92, 0.62); stand('pencils', 0.445, -0.05, 0.85);
+  const plane = prop('themes/school/plane');
+  plane.position.set(-3.4, 1.9, -5); plane.scale.setScalar(0.62);
+  drifting.push(plane); add(plane, 0.4);
+  lights.push((t) => { plane.rotation.z = 0.14 + sin(t * 0.8) * 0.09; });
+  for (let i = 0; i < 16; i++) {
+    const m = spot(0.5), a = rand(0, 9), at = -8 + i * 1.07;
+    m.scale.setScalar(rand(0.05, 0.12));
+    const wrap = new THREE.Group().add(m);
+    wrap.position.z = -4.4;
+    add(wrap, 0.4);
+    lights.push((t) => m.position.set(at + sin(t * 0.3 + a) * 0.5, 4 - ((t * 0.12 + a) % 6), 0));
+  }
+  return lights;
+}
+
 interface Look {
   /** Adds what lives in the scene. Returns what changes with time. */
   decorate: (add: Add, scene: Scene, sunX: number, drifting: THREE.Object3D[]) => Lights;
   /** How scraps fly and which colours join those of the letter. Bubbles replace them underwater, in these colours only. */
-  scraps: { gravity: number; colors: string[]; bubbles?: boolean };
+  scraps: { gravity: number; colors: string[]; bubbles?: boolean; dust?: boolean };
   /** The balloon mode: the font, the material and the exit of its letters, how fast and how far they sway, and what carries them. */
-  balloons: { font: FontName; finish: Finish; exit: Exit; pace: number; sway: number; bubble?: boolean };
+  balloons: { font: FontName; finish: Finish; exit: Exit; pace: number; sway: number; bubble?: boolean; slate?: boolean };
   /** The move of the awaited letter: how long it stands still, how often it moves and how, `t` seconds after it began. */
   idle: { still: number; every: number; move: (t: number) => { y?: number; sq?: number; lean?: number } };
 }
@@ -121,6 +175,12 @@ export const LOOKS: Record<Theme, Look> = {
     balloons: { font: 'slab', finish: 'metal', exit: 'flip', pace: 0.5, sway: 1.9 },
     /** Floats up as if it weighed nothing and comes down slowly. */
     idle: { still: 1.2, every: 4, move: (t) => { const k = t / 2.8; return { y: pow(sin(k * PI), 2) * 0.16, lean: sin(k * PI * 2) * 0.07 }; } },
+  },
+  school: {
+    decorate: school, scraps: { gravity: 0.6, colors: ['#ffffff', '#fff6dc'], dust: true },
+    balloons: { font: 'fredoka', finish: 'chalk', exit: 'confetti', pace: 0.9, sway: 1.1, slate: true },
+    /** Stands on its toes twice, like a child who knows the answer. */
+    idle: { still: 1.6, every: 2.9, move: (t) => { const k = t / 1.1; return k < 1 ? { y: Math.abs(sin(k * PI * 2)) * 0.09, sq: -Math.abs(sin(k * PI * 2)) * 0.05, lean: sin(k * PI) * 0.05 } : {}; } },
   },
   underwater: {
     decorate: underwater, scraps: { gravity: -5, colors: ['#ffffff', '#d8f6ff', '#ffffff'], bubbles: true },

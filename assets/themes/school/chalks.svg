@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-130 -45 260 48">
+ <rect class="felt" fill="#5b6b8c" x="-120" y="-16" width="96" height="16" rx="3"/>
+ <rect class="block" fill="#d9a066" x="-120" y="-38" width="96" height="24" rx="6"/>
+ <rect class="yellow" fill="#ffe28a" x="10" y="-14" width="54" height="14" rx="5"/>
+ <rect class="pink" fill="#ffb3c7" x="74" y="-14" width="42" height="14" rx="5"/>
+</svg>

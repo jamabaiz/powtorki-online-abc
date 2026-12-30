@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -125 220 395">
+ <path class="string" fill="#fff" d="M-1.500 135H1.500V265H-1.500Z"/>
+ <path class="rim" fill="#ff7a59" d="M0 110L-16 142H16Z"/>
+ <path class="rim" fill="#ff7a59" d="M0 120C-75 80-105 20-102-20C-98-85-50-120 0-120C50-120 98-85 102-20C105 20 75 80 0 120Z"/>
+ <path class="board" fill="#2f3d46" d="M0 104C-66 67-92 16-89-20C-85-76-43-107 0-107C43-107 85-76 89-20C92 16 66 67 0 104Z"/>
+</svg>

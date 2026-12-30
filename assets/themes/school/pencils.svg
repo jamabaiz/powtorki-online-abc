@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 -240 160 245">
+ <path class="pencil" fill="#ffc93c" d="M-46-70L-62-176L-38-180L-22-70Z"/><path class="wood" fill="#ffe3bd" d="M-62-176L-54-206L-38-180Z"/><path class="lead" fill="#3a3a4a" d="M-57.500-193L-54-206L-47-194.500Z"/>
+ <path class="pencil" fill="#4aa8ff" d="M20-70L38-160L62-155L44-70Z"/><path class="wood" fill="#ffe3bd" d="M38-160L56-186L62-155Z"/><path class="lead" fill="#1560f0" d="M48-174.500L56-186L58.700-172Z"/>
+ <path class="pencil" fill="#ff6b6b" d="M-13-70V-196H13V-70Z"/><path class="wood" fill="#ffe3bd" d="M-13-196L0-226L13-196Z"/><path class="lead" fill="#c9184a" d="M-5.600-213L0-226L5.600-213Z"/>
+ <path class="cup" fill="#3fbfa8" d="M-54-104H54L46 0H-46Z"/>
+ <path class="stripe" fill="#8fe3d3" d="M-51.700-74H51.700L50-52H-50Z"/>
+</svg>

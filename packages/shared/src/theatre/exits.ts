@@ -134,5 +134,7 @@ export const EXIT_NAMES = Object.keys(EXITS) as Exit[];
 
 /** `r` is about half of its width. */
 export function paperBalloon(color: string, r: number) { const g = prop('modes/balloons/balloon', { paper: color }); g.scale.set(r, r, 1); return g; }
+/** A balloon like a small blackboard. */
+export function slateBalloon(color: string, r: number) { const g = prop('themes/school/balloon', { rim: color }); g.scale.set(r, r, 1); return g; }
 /** What carries a letter underwater instead of a balloon. */
 export function paperBubble(r: number) { const g = prop('modes/balloons/bubble', {}, 0.04); g.scale.set(r, r, 1); return g; }
