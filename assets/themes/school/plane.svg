@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -60 220 110">
+ <path class="far" fill="#c9d6e6" d="M100-14L-62-52L-34-12Z"/>
+ <path class="keel" fill="#a9bbd1" d="M100-14L-34-12L-22 34Z"/>
+ <path class="near" fill="#ffffff" d="M100-14L-34-12L-100 14Z"/>
+</svg>

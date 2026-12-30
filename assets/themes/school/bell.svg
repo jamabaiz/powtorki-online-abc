@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -20 220 250">
+ <path class="cord" fill="#7a4a26" d="M-5-600H5V12H-5Z"/>
+ <circle class="clapper" fill="#a8611a" cy="192" r="21"/>
+ <path class="bell" fill="#f2b134" d="M0 4C16 4 24 14 25 26C58 38 66 74 69 112C71 138 80 152 96 164H-96C-80 152-71 138-69 112C-66 74-58 38-25 26C-24 14-16 4 0 4Z"/>
+ <path class="band" fill="#ffd36b" d="M-46 52C-54 70-57 92-59 116C-60 128-63 138-67 146H-47C-43 138-41 128-40 116C-38 92-36 70-29 46C-36 46-42 47-46 52Z"/>
+ <rect class="lip" fill="#d98f1e" x="-104" y="158" width="208" height="20" rx="10"/>
+</svg>

@@ -5,7 +5,7 @@ test.use({ viewport: { width: 640, height: 400 } });
 /** What each theme brings: its letters and the way they leave. */
 const SETS = {
   pastoral: ['fredoka enamel', 'puzzle'], disco: ['block neon', 'confetti'],
-  space: ['slab metal', 'flip'], underwater: ['plump jelly', 'leap'],
+  space: ['slab metal', 'flip'], underwater: ['plump jelly', 'leap'], school: ['fredoka chalk', 'confetti'],
 };
 const open = async (page) => {
   await page.goto('/?review');
@@ -27,13 +27,13 @@ const dresses = (page) => page.evaluate(() => game.dresses());
 test('every theme has its own letters and its own way of leaving', async ({ page }) => {
   await open(page);
   for (const [name, [dress, exit]] of Object.entries(SETS)) {
-    if (name !== 'pastoral') await page.evaluate((label) => game.demos[label](), { disco: 'Balony: Bal', space: 'Balony: Kosmos', underwater: 'Balony: Pod wodą' }[name]);
+    if (name !== 'pastoral') await page.evaluate((label) => game.demos[label](), { disco: 'Balony: Bal', space: 'Balony: Kosmos', underwater: 'Balony: Pod wodą', school: 'Balony: Szkoła' }[name]);
     await expect.poll(() => dresses(page), name).toEqual(Array(5).fill(dress));
     await pop(page, 1);
     expect(await page.evaluate(() => game.lastExit()), name).toBe(exit);
   }
-  // Two lights, the sky, two kinds of scraps, the scenery and five balloons: nothing stays behind.
-  await expect.poll(() => page.evaluate(() => game.stage().objects)).toBe(11);
+  // Two lights, the sky, three kinds of scraps, the scenery and five balloons: nothing stays behind.
+  await expect.poll(() => page.evaluate(() => game.stage().objects)).toBe(12);
 });
 test('ten hits bring the next theme, and no balloon is left over', async ({ page }) => {
   await open(page);

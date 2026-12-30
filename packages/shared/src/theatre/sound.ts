@@ -21,10 +21,13 @@ export function mix() {
 }
 /** Disco: a soft beat under a brighter synthesiser. The tune stays the same. */
 const disco = () => sound.theme === 'disco';
-/** Space: long, soft notes with an echo. Underwater: bubbles that slide up. */
+/** A school bell from far away: the tones of a bell are no multiples of the lowest one. */
+const bell = (wait = 0) => [[1, 1.1, 0.09], [2.76, 0.6, 0.035], [5.4, 0.25, 0.015]].forEach(([k, time, volume]) => note(784 * k!, 784 * k!, time!, 'sine', volume!, wait));
+/** Space: long, soft notes with an echo. Underwater: bubbles that slide up. School: a tap of chalk and a wooden note. */
 const soft = (f: number) => {
   if (sound.theme === 'space') { [0, 0.2, 0.4].forEach((w, i) => note(f, f, 0.7, 'sine', 0.16 / (i * 2 + 1), w)); return true; }
   if (sound.theme === 'underwater') { note(f * 0.5, f, 0.14, 'sine', 0.24); note(f * 0.75, f * 1.5, 0.1, 'sine', 0.1, 0.1); return true; }
+  if (sound.theme === 'school') { puff(0, 0.12, 2600, 0.05); note(f, f, 0.22, 'triangle', 0.18); note(f * 4, f * 4, 0.05, 'sine', 0.05); return true; }
   return false;
 };
 const beat = (wait = 0) => note(130, 45, 0.18, 'sine', 0.28, wait);
@@ -71,18 +74,18 @@ export function speak(voice: AudioBuffer, wait = 0) {
   hush.gain.setTargetAtTime(1, Math.max(...speaking.map((s) => s.end)), 0.5);
 }
 let hiss: AudioBuffer | undefined;
-/** One puff of a steam engine: a short breath of noise. */
-function puff(wait: number, volume: number) {
+/** A short breath of noise around a pitch: a puff of a steam engine, or chalk that touches a board. */
+function puff(wait: number, volume: number, pitch = 700, length = 0.14) {
   if (!audible('effects') || !ctx) return;
   if (!hiss) { hiss = ctx.createBuffer(1, ctx.sampleRate * 0.2, ctx.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
   const t = ctx.currentTime + wait, source = ctx.createBufferSource(), band = ctx.createBiquadFilter(), g = ctx.createGain();
   source.buffer = hiss;
-  band.type = 'bandpass'; band.frequency.value = 700; band.Q.value = 0.8;
+  band.type = 'bandpass'; band.frequency.value = pitch; band.Q.value = 0.8;
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(volume, t + 0.015);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+  g.gain.exponentialRampToValueAtTime(volume, t + Math.min(0.015, length / 4));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + length);
   source.connect(band).connect(g).connect(out.effects);
-  source.start(t); source.stop(t + 0.16);
+  source.start(t); source.stop(t + length + 0.02);
 }
 const music = createMusic();
 /** Turns the music down while a voice speaks. */
@@ -119,5 +122,5 @@ export const play = {
   /** The puffs of an engine at the given seconds, each quieter than the last. */
   steam(at: readonly number[]) { at.forEach((wait, i) => puff(wait, 0.17 - i * 0.013)); },
   tile() { [1, 3, 6].forEach((s, i) => note(SCALE[s]!, SCALE[s]!, 0.3, 'triangle', 0.12, i * 0.09)); },
-  party() { if (disco()) [0, 1, 2, 3].forEach((i) => beat(i * 0.24)); [0, 2, 4, 5, 4, 5].forEach((s, i) => note(SCALE[s]!, SCALE[s]!, 0.4, 'triangle', 0.16, i * 0.12)); },
+  party() { if (sound.theme === 'school') [0, 0.29, 0.58, 0.87].forEach((wait) => bell(wait)); if (disco()) [0, 1, 2, 3].forEach((i) => beat(i * 0.24)); [0, 2, 4, 5, 4, 5].forEach((s, i) => note(SCALE[s]!, SCALE[s]!, 0.4, 'triangle', 0.16, i * 0.12)); },
 };

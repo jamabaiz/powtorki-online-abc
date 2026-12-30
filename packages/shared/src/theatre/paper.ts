@@ -57,9 +57,57 @@ export function edgeGeometry(layer: THREE.Shape[], width: number) {
     return shape!;
   }));
 }
+let chalkGrain: THREE.CanvasTexture | undefined;
+/** Chalk catches only the bumps of a board, so what it draws has small gaps. */
+function grainOfChalk() {
+  if (chalkGrain) return chalkGrain;
+  const n = 256, c = document.createElement('canvas'), g = c.getContext('2d')!, d = g.createImageData(n, n);
+  c.width = c.height = n;
+  for (let i = 0; i < d.data.length; i += 4) { const v = 95 + Math.random() * 230; d.data.set([v, v, v, 255], i); }
+  g.putImageData(d, 0, 0);
+  chalkGrain = new THREE.CanvasTexture(c);
+  chalkGrain.wrapS = chalkGrain.wrapT = THREE.RepeatWrapping;
+  chalkGrain.repeat.set(0.32, 0.32);
+  return chalkGrain;
+}
+/** A flat shape as if drawn with chalk. */
+export function chalk(shape: THREE.ShapeGeometry, color: string, opacity: number) {
+  const m = new THREE.Mesh(shape, new THREE.MeshBasicMaterial({ color, alphaMap: grainOfChalk(), transparent: true, opacity, depthWrite: false }));
+  m.userData.own = true;
+  return m;
+}
+let wiped: THREE.CanvasTexture | undefined;
+/** Where a sponge has gone over a board: broad, very faint arcs. */
+export function smudges() {
+  if (!wiped) {
+    const c = document.createElement('canvas'), g = c.getContext('2d')!, { random } = Math;
+    c.width = 1024; c.height = 512;
+    g.lineCap = 'round';
+    // Many thin layers instead of a blur, which Safari does not have on a canvas.
+    for (let i = 0; i < 24; i++) {
+      const w = 60 + random() * 90, x = w + 70 + random() * (884 - 2 * w), y = 140 + random() * 260, wide = 40 + random() * 40, strength = 0.005 + random() * 0.007;
+      for (let k = 1; k <= 8; k++) {
+        g.strokeStyle = `rgba(255,255,255,${strength})`; g.lineWidth = (wide * k) / 8;
+        g.beginPath(); g.moveTo(x - w, y + 30); g.quadraticCurveTo(x, y - 60, x + w, y + 20); g.stroke();
+      }
+    }
+    wiped = new THREE.CanvasTexture(c);
+  }
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(44, 19), new THREE.MeshBasicMaterial({ map: wiped, transparent: true, depthWrite: false }));
+  m.userData.own = true;
+  return m;
+}
+/** A puff of chalk dust, thick in the middle and without an edge. */
+export function dustMaterial() {
+  const c = document.createElement('canvas'), x = c.getContext('2d')!, r = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  c.width = c.height = 64;
+  for (let i = 0; i <= 8; i++) r.addColorStop(i / 8, `rgba(255,255,255,${(1 - i / 8) ** 2})`);
+  x.fillStyle = r; x.fillRect(0, 0, 64, 64);
+  return new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity: 0.8, depthWrite: false });
+}
 /** A soft round spot of light. */
 let spotMap: THREE.Texture | undefined;
-export function spot() {
+export function spot(opacity = 0.4) {
   if (!spotMap) {
     const c = document.createElement('canvas'); c.width = c.height = 128;
     const x = c.getContext('2d')!, r = x.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -67,5 +115,5 @@ export function spot() {
     x.fillStyle = r; x.fillRect(0, 0, 128, 128);
     spotMap = new THREE.CanvasTexture(c);
   }
-  return new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: spotMap, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false }));
+  return new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: spotMap, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false }));
 }

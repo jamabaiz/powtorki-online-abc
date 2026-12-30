@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -110 100 112">
+ <path class="stem" fill="#7a4a26" d="M-4-70C-4-86 0-96 8-104L15-99C8-92 5-84 5-70Z"/>
+ <path class="apple" fill="#e5383b" d="M0-74C14-86 46-82 46-46C46-20 28 0 14 0C8 0 5-3 0-3C-5-3-8 0-14 0C-28 0-46-20-46-46C-46-82-14-86 0-74Z"/>
+ <path class="leaf" fill="#6cc24a" d="M6-82C14-102 34-104 46-98C40-84 24-76 6-82Z"/>
+ <ellipse class="shine" fill="#ff8a80" cx="-24" cy="-54" rx="7" ry="12"/>
+</svg>

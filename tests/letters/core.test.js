@@ -210,7 +210,7 @@ test('finished pictures unlock their themes and the first theme is always there'
   assert.deepEqual(unlockedThemes(pictures, 3), ['pastoral', 'disco']);
 });
 test('balloons go through all themes and start again', () => {
-  assert.deepEqual(['pastoral', 'disco', 'space', 'underwater'].map(nextTheme), ['disco', 'space', 'underwater', 'pastoral']);
+  assert.deepEqual(['pastoral', 'disco', 'space', 'underwater', 'school'].map(nextTheme), ['disco', 'space', 'underwater', 'school', 'pastoral']);
 });
 
 test('the keys follow the alphabet for letters and a keyboard for words, unless the parent chose otherwise', () => {

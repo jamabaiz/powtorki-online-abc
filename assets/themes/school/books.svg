@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -130 220 135">
+ <rect class="low" fill="#3f7fd6" x="-100" y="-38" width="200" height="38" rx="6"/>
+ <rect class="pages" fill="#fff4dd" x="-84" y="-31" width="184" height="24"/>
+ <rect class="middle" fill="#e8574f" x="-86" y="-72" width="172" height="34" rx="6"/>
+ <rect class="pages" fill="#fff4dd" x="-86" y="-66" width="156" height="22"/>
+ <rect class="high" fill="#f4b63f" x="-80" y="-102" width="150" height="30" rx="6"/>
+ <rect class="pages" fill="#fff4dd" x="-66" y="-96" width="136" height="18"/>
+</svg>

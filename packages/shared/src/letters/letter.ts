@@ -68,7 +68,7 @@ export function layerGeometry(ch: string, layer: Layer, font = FREDOKA): THREE.B
 }
 
 /** What a letter is made of. The game teaches with enamel, each balloon theme has its own. */
-interface Material { body: THREE.MeshPhysicalMaterialParameters; shade?: number; glow?: number; rim?: (light: string) => THREE.Material }
+interface Material { body: THREE.MeshPhysicalMaterialParameters; shade?: number; glow?: number; chalk?: boolean; rim?: (light: string) => THREE.Material }
 const gloss = { roughness: 0.38, clearcoat: 0.5, clearcoatRoughness: 0.25 };
 const FINISHES = {
   enamel: { body: gloss },
@@ -76,6 +76,8 @@ const FINISHES = {
   neon: { body: { ...gloss, clearcoat: 1 }, shade: 0.5, glow: 0.25, rim: (light) => new THREE.MeshBasicMaterial({ color: light }) },
   metal: { body: { metalness: 0.8, roughness: 0.2, envMapIntensity: 2.2 }, glow: 0.18 },
   jelly: { body: { roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true, opacity: 0.8 }, glow: 0.22 },
+  /** Drawn on a slate: no plates, matte, with the grain of the board in it. */
+  chalk: { body: { roughness: 1, transparent: true }, glow: 0.3, chalk: true },
 } satisfies Record<string, Material>;
 export type Finish = keyof typeof FINISHES;
 /** The font and the material of a letter. */
@@ -84,7 +86,7 @@ export interface Dress { font?: Font; finish?: Finish }
 const navy = new THREE.MeshStandardMaterial({ color: '#2b1a5a', roughness: 0.6 });
 const white = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.6 });
 
-function bodyMaterial([light, dark]: [string, string], { body, shade = 1, glow = 0 }: Material) {
+function bodyMaterial([light, dark]: [string, string], { body, shade = 1, glow = 0, chalk = false }: Material) {
   const m = new THREE.MeshPhysicalMaterial(body);
   // The gradient lives in the shader so all colours share one geometry.
   m.onBeforeCompile = (s) => {
@@ -97,15 +99,33 @@ function bodyMaterial([light, dark]: [string, string], { body, shade = 1, glow =
       .replace('#include <color_fragment>', 'diffuseColor.rgb = mix(uDark, uLight, smoothstep(-0.5, 0.5, vH));')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * uGlow;');
   };
+  if (chalk) {
+    const enamel = m.onBeforeCompile;
+    m.onBeforeCompile = (s, r) => {
+      enamel(s, r);
+      s.vertexShader = s.vertexShader.replace('varying float vH;', 'varying float vH;\nvarying vec2 vAt;').replace('vH = position.y;', 'vH = position.y; vAt = position.xy;');
+      s.fragmentShader = s.fragmentShader.replace('varying float vH;', `varying float vH;
+varying vec2 vAt;
+float dot1(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float cloudy(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(dot1(i), dot1(i + vec2(1, 0)), f.x), mix(dot1(i + vec2(0, 1)), dot1(i + 1.0), f.x), f.y); }`)
+        .replace('smoothstep(-0.5, 0.5, vH));', `smoothstep(-0.5, 0.5, vH));
+vec2 along = mat2(0.82, 0.57, -0.57, 0.82) * vAt;
+float strokes = cloudy(along * vec2(5.0, 38.0)), grain = cloudy(vAt * 75.0);
+diffuseColor.rgb = mix(uLight, vec3(1.0), 0.22);
+diffuseColor.a = mix(0.72, 1.0, smoothstep(0.2, 0.52, strokes * 0.6 + grain * 0.4));`);
+    };
+    m.customProgramCacheKey = () => 'chalk';
+  }
   return m;
 }
+const nothing = new THREE.MeshBasicMaterial({ visible: false });
 const materials = new Map<string, Record<Layer, THREE.Material>>();
 function materialsOf(color: number, finish: Finish) {
   const index = color % PALETTE.length, key = `${finish}:${index}`;
   let set = materials.get(key);
   if (!set) {
     const made: Material = FINISHES[finish], pair = PALETTE[index]!;
-    materials.set(key, set = { navy, white: made.rim?.(pair[0]) ?? white, body: bodyMaterial(pair, made) });
+    materials.set(key, set = { navy: made.chalk ? nothing : navy, white: made.chalk ? nothing : made.rim?.(pair[0]) ?? white, body: bodyMaterial(pair, made) });
   }
   return set;
 }
@@ -122,7 +142,7 @@ export function makeLetter(ch: string, color: number, { font = FREDOKA, finish =
   const group = new THREE.Group(), made = materialsOf(color, finish);
   for (const layer of Object.keys(LAYERS) as Layer[]) {
     const mesh = new THREE.Mesh(layerGeometry(ch, layer, font), made[layer]);
-    mesh.castShadow = layer === 'navy';
+    mesh.castShadow = layer === 'navy' && finish !== 'chalk';
     group.add(mesh);
   }
   return group;

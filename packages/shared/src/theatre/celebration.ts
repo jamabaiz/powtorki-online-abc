@@ -4,6 +4,7 @@ import { colorsOf } from './actor.ts';
 import { removeFromStage, scene, view } from './engine.ts';
 import { after, ease, tween } from './motion.ts';
 import { cut, polygon } from './paper.ts';
+import { look } from './scenery.ts';
 import { GROUND } from './scenes.ts';
 import { burst } from './scraps.ts';
 
@@ -18,6 +19,7 @@ export function celebrate() {
     g.add(f);
   }
   scene.add(g);
+  look().cheer?.();
   tween(0.6, (k) => { g.position.y = 2.5 * (1 - ease.back(k)); });
   tween(0.4, (k) => { g.position.y = 2.5 * ease.in(k); }, () => removeFromStage(g), 3);
   const colors = PALETTE.flat();
