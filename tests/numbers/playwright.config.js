@@ -18,6 +18,8 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:4180',
     viewport: { width: 1280, height: 720 },
+    // Otherwise every test would download the whole game in the background. The tests of the package allow it.
+    serviceWorkers: 'block',
     launchOptions: { executablePath: process.env.CHROMIUM || undefined, args: gpu },
   },
   webServer: { command: 'npm run preview -w @abc/site -- --port 4180 --strictPort', cwd: '../..', port: 4180 },

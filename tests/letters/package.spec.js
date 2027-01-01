@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json', '.json': 'application/json' };
 const FOLDER = '/games/abc/';
 
-/** Serves the built game from a folder. `change` can alter a file or its headers on the way. */
+/** Serves the built game from a folder. `change` can alter a file or its headers on the way, or fail as if the file were not there. */
 async function host(change = (file, body) => ({ body })) {
   const missing = [];
   const server = createServer(async (request, response) => {
@@ -14,7 +14,8 @@ async function host(change = (file, body) => ({ body })) {
     try {
       if (!path.startsWith(FOLDER)) throw new Error('outside the folder');
       const file = path.slice(FOLDER.length) || 'index.html';
-      const { body, headers } = change(file, await readFile(new URL(`../../site/dist/${file}`, import.meta.url)));
+      const { body, headers } = await change(file, await readFile(new URL(`../../site/dist/${file}`, import.meta.url)).catch(() => null));
+      if (body === null) throw new Error('no such file');
       response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', ...headers }).end(body);
     } catch { missing.push(path); response.writeHead(404).end(); }
   });
@@ -87,4 +88,86 @@ test('a new version replaces the page that a browser keeps, but never during a g
     await page.locator('#tickets [data-mode=letters]').click();
     await expect(page.locator('body')).not.toHaveClass('in-menu');
   } finally { stop(); }
+});
+
+test.describe('without a network', () => {
+  test.use({ serviceWorkers: 'allow' });
+  const shown = (page) => page.evaluate(() => document.querySelector('meta[name=version]').content);
+  /** Waits until the browser has the whole game. */
+  const kept = (page) => page.waitForFunction(() => navigator.serviceWorker.controller);
+
+  test('the game starts and speaks after one visit, and leaves the rest of the website alone', async ({ page, context }) => {
+    let slow = false;
+    const { address, stop } = await host(async (file, body) => { if (slow && file === 'index.html') await new Promise(() => {}); return { body }; });
+    try {
+      await page.goto(address);
+      await kept(page);
+      expect((await page.goto(`${address}gallery.html`)).fromServiceWorker()).toBe(false);
+      expect(await page.evaluate(async () => (await fetch('godot/')).status)).toBe(404);
+      // A network that is there but does not answer.
+      slow = true;
+      await page.goto(address);
+      await expect(page.locator('#tickets button').first()).toBeVisible();
+    } finally { stop(); }
+    const offline = await context.newPage();
+    const failed = [];
+    offline.on('requestfailed', (r) => failed.push(r.url()));
+    await offline.goto(`${address}?review`).catch(() => { /* the panel is not kept, the page is */ });
+    await offline.goto(address);
+    failed.length = 0;
+    await offline.locator('#tickets [data-mode=words]').click();
+    await expect(offline.locator('#goal')).toBeVisible();
+    await expect.poll(() => offline.evaluate(() => performance.getEntriesByType('resource').filter((r) => r.name.endsWith('.svg') && r.responseStatus === 200).length)).toBeGreaterThan(50);
+    await expect.poll(() => offline.evaluate(() => performance.getEntriesByType('resource').filter((r) => r.name.endsWith('.mp3') && r.responseStatus === 200).length)).toBeGreaterThan(0);
+    // Only the question about a new version has no answer.
+    expect(failed.filter((url) => !url.includes('version.json'))).toEqual([]);
+  });
+
+  test('a new version replaces the kept one, but only when all of it is uploaded', async ({ page }) => {
+    const NEW = 'aaaaaaaaaaaa';
+    let uploaded = [], old;
+    const { address, stop } = await host((file, body) => {
+      if (file === 'version.json') old ??= JSON.parse(body).version;
+      // The new build differs in its version. Its last file to arrive is a picture that the old build does not have.
+      if (file === 'assets/new.svg') { if (!uploaded.includes(file)) throw new Error('not uploaded yet'); return { body: '<svg/>' }; }
+      if (!uploaded.includes(file)) return { body };
+      const text = String(body).replaceAll(old, NEW);
+      return { body: file === 'service-worker.js' ? text.replace(/BUILD = "[^"]+"/, 'BUILD = "new"').replace('FILES = {', 'FILES = {"assets/new.svg":6,') : text };
+    });
+    const caches = () => page.evaluate(async () => (await window.caches.keys()).map((name) => name.split(' ').at(-1)));
+    const install = () => page.evaluate(async () => {
+      const registration = await navigator.serviceWorker.ready;
+      await registration.update().catch(() => {});
+      const worker = registration.installing ?? registration.waiting;
+      if (worker) await new Promise((done) => { const look = () => { if (['activated', 'redundant'].includes(worker.state)) done(); }; worker.addEventListener('statechange', look); look(); });
+      return worker?.state;
+    });
+    try {
+      await page.goto(address);
+      await kept(page);
+      const [first] = await caches();
+      expect(await shown(page)).toBe(old);
+      await page.locator('#tickets [data-mode=letters]').click();
+      // First only the service worker is new, then a file is still missing.
+      uploaded = ['service-worker.js'];
+      expect(await install()).toBe('redundant');
+      uploaded = ['service-worker.js', 'index.html', 'version.json'];
+      expect(await install()).toBe('redundant');
+      expect(await page.evaluate(() => navigator.serviceWorker.controller.state)).toBe('activated');
+      expect(await caches()).toContain(first);
+      await expect(page.locator('body')).not.toHaveClass('in-menu');
+      uploaded.push('assets/new.svg');
+      expect(await install()).toBe('activated');
+      expect(await caches()).toEqual(['new']);
+      // The game that was going on is not disturbed. The menu brings the new page.
+      expect(await shown(page)).toBe(old);
+      await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+      await page.waitForTimeout(500);
+      await page.keyboard.press('Escape');
+      await expect.poll(() => shown(page).catch(() => 'loading')).toBe(NEW);
+    } finally { stop(); }
+    await page.reload();
+    expect(await shown(page)).toBe(NEW);
+    await expect(page.locator('#tickets button').first()).toBeVisible();
+  });
 });
