@@ -236,6 +236,19 @@ for (const [name, viewport] of Object.entries(PHONES)) test.describe(`on a phone
       expect(await solved(page)).toBe(round + 1);
     }
   });
+  test('help leaves the counting to a child who has begun', async ({ page }) => {
+    await open(page, 'count');
+    while ((await task(page)).n < 3) await type(page);
+    await skip(page, 2);
+    const numbered = () => page.evaluate(() => numbers.things().map((t) => t.number).filter(Boolean).sort());
+    const things = await page.evaluate(() => numbers.things());
+    await page.touchscreen.tap(...things[0].at);
+    await skip(page, 20);
+    expect(await numbered()).toEqual([1]);
+    await expect(page.locator('#keys .next')).toHaveCount(0);
+    await page.touchscreen.tap(...things[1].at);
+    expect(await numbered()).toEqual([1, 2]);
+  });
   test('an animal is fed by touch', async ({ page }) => {
     await open(page, 'feed');
     await skip(page, 2);

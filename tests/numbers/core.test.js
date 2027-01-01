@@ -102,6 +102,23 @@ test('after the first picture help never shows a digit key', () => {
   assert.equal(last('words'), 2);
   assert.equal(last('feed'), 2);
 });
+test('help does not count for a child who has begun to count by touch', () => {
+  for (const mode of ['count', 'find']) for (const beginner of [true, false]) {
+    const session = open(mode, { beginner });
+    while (session.task.n < 2) { solve(session); session.next(); }
+    const { things, wanted } = session.task, [first, ...others] = things.flatMap((t, i) => (t === wanted ? [i] : []));
+    assert.equal(session.touch(first), 1);
+    for (let i = 0; i < 4; i++) session.wait(HINT.afterSeconds);
+    for (let i = 0; i < 4; i++) session.press(String((session.task.n + 1) % 10));
+    assert.equal(session.hint, 0);
+    // The child goes on where it stopped. With everything counted a beginner may still look for the digit.
+    assert.deepEqual(others.map((i) => session.touch(i)), others.map((_, i) => i + 2));
+    session.wait(HINT.afterSeconds);
+    assert.equal(session.hint, beginner ? 2 : 0);
+    solve(session); session.next(); session.wait(HINT.afterSeconds);
+    assert.equal(session.hint, 1);
+  }
+});
 test('E counts for Ę and a key that is no digit is no miss', () => {
   const word = open('words');
   for (let n = 1; n < 5; n++) { solve(word); word.next(); }

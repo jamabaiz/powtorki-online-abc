@@ -67,7 +67,9 @@ export function createSession(mode: Mode, language: Language, choice: Choice, be
   const showsKey = () => beginner() || mode === 'words' || mode === 'feed';
   const help = () => {
     calmDown();
-    if (hint === 0 && countable(task, choice)) hint = 1;
+    // A child who has begun to count by touch finishes alone. After that only the key may be missing.
+    if (counted.size && counted.size < task.n) return;
+    if (hint === 0 && !counted.size && countable(task, choice)) hint = 1;
     else if (showsKey()) hint = 2;
     if (hint) helped = true;
   };
