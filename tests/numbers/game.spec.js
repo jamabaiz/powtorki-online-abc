@@ -68,7 +68,10 @@ test('the menu shows both games and opens with the last one', async ({ page }) =
   await expect(page.locator('#tabs [data-game=numbers]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#tickets button')).toHaveCount(9);
 });
-test('the game counts and says numbers in the language that is learned', async ({ page }) => {
+/** Puts finished pictures and tasks in the album before the page opens. */
+const progress = (page, pictures, tasks) => page.addInitScript((numbers) => localStorage.setItem('numbers.albums', JSON.stringify({ version: 1, albums: { numbers } })), { pictures, tasks });
+/** Keeps what is said, and waits until the recordings are there. */
+async function listen(page, mode) {
   // Keeps the length of everything that is played for longer than a note.
   await page.addInitScript(() => {
     window.said = [];
@@ -80,12 +83,41 @@ test('the game counts and says numbers in the language that is learned', async (
     window.fetch = (url, ...more) => { if (/\.mp3$/.test(url)) asked++; return get(url, ...more); };
     OfflineAudioContext.prototype.decodeAudioData = async function (...data) { const voice = await decode.apply(this, data); setTimeout(() => decoded++); return voice; };
   });
-  await open(page, 'count');
+  await open(page, mode);
   await page.waitForFunction(() => asked > 0 && decoded === asked);
+}
+const said = (page) => page.evaluate(() => window.said.length);
+test('the game counts and says numbers in the language that is learned', async ({ page }) => {
+  await listen(page, 'count');
   const { n } = await task(page);
   await type(page);
   await skip(page, 12);
-  expect(await page.evaluate(() => said.length)).toBe(n);
+  expect(await said(page)).toBe(n);
+});
+for (const mode of ['digits', 'count', 'sums', 'feed', 'ten']) test(`${mode}: after the first picture only the result is said`, async ({ page }) => {
+  await progress(page, 1, 0);
+  await listen(page, mode);
+  // With one thing both ways would sound alike.
+  while (((now) => now.n < 2)(await task(page))) { await type(page); await skip(page, 12); }
+  await task(page);
+  const before = await said(page);
+  await type(page);
+  await skip(page, 12);
+  expect(await said(page)).toBe(before + 1);
+});
+test('after the first picture help shows what to count, but neither numbers nor the key', async ({ page }) => {
+  // The picture is finished during play, so the change comes with the next task.
+  await progress(page, 0, 19);
+  await open(page, 'count');
+  await skip(page, 13);
+  await expect(page.locator('#keys .next')).toHaveCount(1);
+  await type(page);
+  await task(page);
+  await skip(page, 30);
+  expect(await page.evaluate(() => numbers.hint())).toBe(1);
+  expect(await page.evaluate(() => numbers.things().filter((t) => t.number).length)).toBe(0);
+  await expect(page.locator('#keys .next')).toHaveCount(0);
+  await expect(page.locator('#keys')).not.toHaveClass(/on/);
 });
 test('all modes uncover the same picture, and it is still there after a reload', async ({ page }) => {
   await open(page, 'digits');

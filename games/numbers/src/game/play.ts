@@ -24,6 +24,8 @@ let board: Board | null = null, leaving: Board[] = [];
 /** The child can act. It is false while a task comes, is counted or leaves. */
 let open = false;
 let hue = 0;
+/** The first picture is still hidden. Until then the game counts one by one and shows the digit keys. */
+let beginner = true;
 const { later, leave: leaveVisit } = createVisits();
 const goal = createGoal({ albums, later, useTheme: (theme) => useTheme(theme), next: () => next() });
 
@@ -43,7 +45,7 @@ export function stopMode() {
 export function startMode(m: Mode) {
   stopMode();
   mode = m;
-  session = createSession(m, settings.language, choice);
+  session = createSession(m, settings.language, choice, () => beginner);
   offerMarks(new Set(m === 'words' ? numberWords(settings.language).flatMap((word) => [...word]).filter((ch) => ch !== baseLetter(ch)) : []));
   goal.open(ALBUM);
   if (m === 'feed') fillPad(pad(''));
@@ -58,8 +60,9 @@ function next() { session.next(); bring(); }
 function bring() {
   const { task } = session;
   hue += 2;
+  beginner = !goal.album!.progress.pictures;
   if (task.mode === 'feed') { fillPad(pad(task.food)); void loadPicture(task.food); }
-  board = boardOf(task, { later, hue, say: (n, wait = 0) => voices.say(voiceOf(settings.language, n), wait), length: (n) => voices.length(voiceOf(settings.language, n)) }, choice.pictures);
+  board = boardOf(task, { later, hue, beginner, say: (n, wait = 0) => voices.say(voiceOf(settings.language, n), wait), length: (n) => voices.length(voiceOf(settings.language, n)) }, choice.pictures);
   board.fit();
   board.enter();
   open = true;
@@ -113,7 +116,7 @@ export function tap(x: number, y: number) {
   if (!open || !board) return;
   if (board.given.length) { if (under(x, y, board.given.map((t) => t.mesh)) >= 0) press('Backspace'); return; }
   // While help numbers the things, touches would mix two ways of counting.
-  if (session.hint) return;
+  if (beginner && session.hint) return;
   const index = under(x, y, board.things.map((t) => t.mesh));
   if (index >= 0) board.touched(index, session.touch(index));
 }

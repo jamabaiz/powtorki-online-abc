@@ -25,7 +25,7 @@ export interface Session {
   readonly position: number;
   /** The key that is right now. For an animal: a space gives, Backspace takes and Enter ends. Null after the answer. */
   readonly wanted: string | null;
-  /** Help comes in two steps: 1 shows how to count, 2 shows the key. */
+  /** Help comes in two steps: 1 shows what to count, 2 shows the key. Only a beginner is shown a digit key. */
   readonly hint: 0 | 1 | 2;
   /** How much food the animal has. */
   readonly given: number;
@@ -49,7 +49,8 @@ const countable = (task: Task, choice: Choice) => {
   }
 };
 
-export function createSession(mode: Mode, language: Language, choice: Choice, random?: Random): Session {
+/** `beginner` tells whether the child has yet to finish the first picture. It may change between tasks. */
+export function createSession(mode: Mode, language: Language, choice: Choice, beginner = () => true, random?: Random): Session {
   const make = createTasks(mode, language, choice, random);
   let task: Task, position: number, given: number, hint: 0 | 1 | 2, misses: number, quiet: number, done: boolean, helped: boolean, counted: Map<number, number>;
   /** Only trains get harder. */
@@ -62,7 +63,14 @@ export function createSession(mode: Mode, language: Language, choice: Choice, ra
     return task;
   };
   const calmDown = () => { misses = quiet = 0; };
-  const help = () => { calmDown(); if (hint < 2) hint = hint === 0 && countable(task, choice) ? 1 : 2; helped = true; };
+  /** Letters of a word and the pad of an animal are no digits, so their keys are shown to everyone. */
+  const showsKey = () => beginner() || mode === 'words' || mode === 'feed';
+  const help = () => {
+    calmDown();
+    if (hint === 0 && countable(task, choice)) hint = 1;
+    else if (showsKey()) hint = 2;
+    if (hint) helped = true;
+  };
   const miss = (more: { given?: number } = {}): Result => { quiet = 0; if (++misses >= HINT.afterMisses) help(); return { type: 'miss', ...more }; };
   const hit = (index: number, finished: boolean): Result => {
     calmDown();
