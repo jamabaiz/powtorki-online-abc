@@ -15,8 +15,8 @@ test.afterEach(() => expect(errors).toEqual([]));
 const skip = (page, seconds) => page.evaluate((s) => numbers.skip(s), seconds);
 async function open(page, mode) {
   await page.goto('/?review');
-  await page.waitForFunction(() => window.numbers);
-  // The review panel of the letters lies over the stage.
+  // The review panel of the letters lies over the stage. It may open after the numbers are there, and only then it can be hidden for good.
+  await page.waitForFunction(() => window.numbers && !document.querySelector('#review').hidden);
   await page.evaluate(() => { document.querySelector('#review').hidden = true; });
   await page.locator(`#tickets [data-mode=${mode}]`).click();
   await task(page);
@@ -235,6 +235,19 @@ for (const [name, viewport] of Object.entries(PHONES)) test.describe(`on a phone
       await page.locator(`#keys .digits [data-ch="${n}"]`).tap();
       expect(await solved(page)).toBe(round + 1);
     }
+  });
+  test('help leaves the counting to a child who has begun', async ({ page }) => {
+    await open(page, 'count');
+    while ((await task(page)).n < 3) await type(page);
+    await skip(page, 2);
+    const numbered = () => page.evaluate(() => numbers.things().map((t) => t.number).filter(Boolean).sort());
+    const things = await page.evaluate(() => numbers.things());
+    await page.touchscreen.tap(...things[0].at);
+    await skip(page, 20);
+    expect(await numbered()).toEqual([1]);
+    await expect(page.locator('#keys .next')).toHaveCount(0);
+    await page.touchscreen.tap(...things[1].at);
+    expect(await numbered()).toEqual([1, 2]);
   });
   test('an animal is fed by touch', async ({ page }) => {
     await open(page, 'feed');

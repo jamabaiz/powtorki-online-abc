@@ -114,7 +114,7 @@ Everything in the repository is in English: files, code, branches, commits, issu
 | **deck** | A shuffled set that repeats nothing until it runs out |
 | **scene**, **stage strip** | The scenery of a mode, and its front sheet that letters rise from |
 | **entrance**, **idle**, **hit**, **miss**, **exit** | The five moments of a letter |
-| **hint** | Help after a pause or repeated misses. In `numbers` it first shows what to count, then the key. A digit key is shown only to a beginner |
+| **hint** | Help after a pause or repeated misses. In `numbers` it first shows what to count, then the key. A digit key is shown only to a beginner, and nothing is counted for a child who has begun to count by touch |
 | **beginner** | In `numbers`: a child who has not finished the first picture yet. The game counts one by one for a beginner, and later says only how many there are |
 | **album**, **tile** | The pictures that the modes of a game uncover together, and a piece of paper that hides a part of one. In free play (`balloons`) there is no picture |
 | **celebration** | The show after a finished picture. In free play, after every tenth task |
