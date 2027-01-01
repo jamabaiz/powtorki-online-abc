@@ -3,6 +3,7 @@
 import { loadPicture, pictureUrl } from '@abc/assets/pictures.ts';
 import { baseLetter, keyOrder } from '@abc/shared/core/input.ts';
 import type { Theme } from '@abc/shared/core/themes.ts';
+import { chooseTheme, themeNow } from '@abc/shared/page/albums.ts';
 import { createGoal } from '@abc/shared/page/goal.ts';
 import { fillPad, offerMarks, showKeys } from '@abc/shared/page/keys.ts';
 import { settings } from '@abc/shared/page/storage.ts';
@@ -13,7 +14,7 @@ import { numberWords, numbers, voiceOf } from '../core/numbers.ts';
 import { MOST_FOOD, createSession, type Session } from '../core/session.ts';
 import type { Mode } from '../core/tasks.ts';
 import { Feed, boardOf, type Board } from './boards.ts';
-import { ALBUM, LOOKS, albums } from './modes.ts';
+import { LOOKS, shelf } from './modes.ts';
 import { choice } from './storage.ts';
 import { ui } from './text.ts';
 
@@ -27,7 +28,7 @@ let hue = 0;
 /** The first picture is still hidden. Until then the game counts one by one and shows the digit keys. */
 let beginner = true;
 const { later, leave: leaveVisit } = createVisits();
-const goal = createGoal({ albums, later, useTheme: (theme) => useTheme(theme), next: () => next() });
+const goal = createGoal({ shelf, later, useTheme: (theme) => useTheme(theme), next: () => next() });
 
 export const currentMode = () => mode;
 export const wanted = () => (mode && open ? session.wanted : null);
@@ -47,10 +48,10 @@ export function startMode(m: Mode) {
   mode = m;
   session = createSession(m, settings.language, choice, () => beginner);
   offerMarks(new Set(m === 'words' ? numberWords(settings.language).flatMap((word) => [...word]).filter((ch) => ch !== baseLetter(ch)) : []));
-  goal.open(ALBUM);
+  goal.open();
   if (m === 'feed') fillPad(pad(''));
   keys();
-  sound.theme = albums.themeOf(ALBUM);
+  sound.theme = themeNow();
   showScene(LOOKS[m].scene, sound.theme);
   later(0.75, () => bring());
   // Every mode may say any number, and all of them together are small.
@@ -60,7 +61,7 @@ function next() { session.next(); bring(); }
 function bring() {
   const { task } = session;
   hue += 2;
-  beginner = !goal.album!.progress.pictures;
+  beginner = !goal.album!.progress.finished.length;
   if (task.mode === 'feed') { fillPad(pad(task.food)); void loadPicture(task.food); }
   board = boardOf(task, { later, hue, beginner, say: (n, wait = 0) => voices.say(voiceOf(settings.language, n), wait), length: (n) => voices.length(voiceOf(settings.language, n)) }, choice.pictures);
   board.fit();
@@ -85,7 +86,7 @@ function finish() {
 }
 export function useTheme(theme: Theme) {
   if (!mode || theme === sound.theme) return;
-  albums.chooseTheme(ALBUM, theme);
+  chooseTheme(theme);
   sound.theme = theme;
   showScene(LOOKS[mode].scene, theme);
 }

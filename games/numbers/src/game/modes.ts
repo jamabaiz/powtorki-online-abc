@@ -1,6 +1,6 @@
 // How each mode looks: its landscape and its ticket in the menu, and the pictures that all of them uncover. What a mode asks
 // is in core/tasks.ts, what stands on the stage in boards.ts, and its name in text.ts.
-import { createAlbums } from '@abc/shared/page/albums.ts';
+import { createShelf } from '@abc/shared/page/albums.ts';
 import { picture, text, together, train } from '@abc/shared/page/art.ts';
 import type { AlbumPicture } from '@abc/shared/page/pictures.ts';
 import type { SceneName } from '@abc/shared/theatre/index.ts';
@@ -21,8 +21,7 @@ export const LOOKS: Readonly<Record<Mode, Look>> = {
   ten: { scene: 'sky', ticket: () => text('7+?', 'pair') },
 };
 
-/** One album for the whole game, so a child can change modes and still uncover the same picture. Pictures with themes come first, so every further theme costs one picture. A new one goes after the last theme. */
-export const ALBUM = 'numbers';
+/** One album for the whole game, so a child can change modes and still uncover the same picture. What is saved are places in this list, so a new picture goes to the end. */
 const PICTURES: AlbumPicture[] = [
   { scene: 'orchard', theme: 'disco', items: [['frog', -0.7, 0.7, 3.2], ['note', 2.4, -0.4, 1.3], ['balloon', -3, -0.5, 1.4]] },
   { scene: 'reef', theme: 'space', items: [['ufo', -1.2, -0.5, 2.6], ['monkey', 1.7, 1.3, 2.4], ['star', -3, 1.2, 1]] },
@@ -38,4 +37,4 @@ const PICTURES: AlbumPicture[] = [
   { scene: 'town', title: ui.titles.town, items: [['car', -1.2, 1.4, 2.6], ['dog', 1.9, 1, 2.4], ['bone', 0.5, 2.2, 1]] },
   { scene: 'night', title: ui.titles.night, items: [['rocket', -1.2, 0, 3], ['cat', 2, 1.4, 2.1], ['shining-star', 2.6, -1.7, 1.1]] },
 ];
-export const albums = createAlbums('numbers', { [ALBUM]: { title: ui.album, cover: 'orchard', pictures: PICTURES } });
+export const shelf = createShelf('numbers', { title: ui.album, cover: 'orchard', pictures: PICTURES, old: { numbers: (finished) => [...PICTURES.keys()].slice(0, finished) } });

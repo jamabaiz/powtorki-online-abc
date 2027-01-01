@@ -6,7 +6,7 @@ import { dropTile, party } from '@abc/shared/page/goal.ts';
 import { common } from '@abc/shared/page/text.ts';
 import { CLEARS, EXIT_NAMES, GROUND, pieces, play, screenX, screenY, sound, stageInfo, type Actor } from '@abc/shared/theatre/index.ts';
 import type { Mode } from '../core/modes.ts';
-import { albums } from './modes.ts';
+import { shelf } from './modes.ts';
 import { backstage as b, useTheme } from './play.ts';
 import { ui } from './text.ts';
 
@@ -19,7 +19,7 @@ const demos: Record<string, () => void> = {
   ...Object.fromEntries(THEMES.map((t) => [common.themes[t], () => { if (!b.mode) startGame('letters'); useTheme(t); }])),
   [ui.tile]: () => skip(false),
   [ui.picture]: () => skip(true),
-  [ui.forget]: () => { albums.forget(); leaveGame(); },
+  [ui.forget]: () => { shelf.forget(); leaveGame(); },
 };
 /** Finishes tasks at once, up to the next tile or to the end of the picture. */
 function skip(whole: boolean) {
@@ -29,7 +29,7 @@ function skip(whole: boolean) {
   b.goal.save();
   if (step.picture === undefined) return b.goal.uncover(step.tile!);
   b.drop();
-  b.goal.finishPicture(step.tile!, step.picture);
+  b.goal.finishPicture(step);
 }
 function demo(act: (a: Actor) => void, gone = 0) {
   const a = b.round?.actors[0];
