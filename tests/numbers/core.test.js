@@ -9,7 +9,7 @@ import { HINT, MOST_FOOD, createSession } from '../../games/numbers/src/core/ses
 import { MODES, MOST_THINGS, sums } from '../../games/numbers/src/core/tasks.ts';
 import { THINGS, MEALS } from '../../games/numbers/src/core/things.ts';
 
-const open = (mode, { language = 'pl', choice = USUAL, seed = 1 } = {}) => createSession(mode, language, choice, seeded(seed));
+const open = (mode, { language = 'pl', choice = USUAL, seed = 1, beginner = true } = {}) => createSession(mode, language, choice, () => beginner, seeded(seed));
 /** Does what the session asks for until the task is finished. */
 function solve(session) {
   for (let i = 0; session.wanted !== null; i++) { assert.ok(i < 40); assert.notEqual(session.press(session.wanted).type, 'miss'); }
@@ -88,6 +88,19 @@ test('without anything to count help shows the key at once', () => {
     session.wait(HINT.afterSeconds);
     assert.equal(session.hint, 2, mode);
   }
+});
+test('after the first picture help never shows a digit key', () => {
+  const last = (mode, choice = USUAL) => {
+    const session = open(mode, { choice, beginner: false });
+    for (let i = 0; i < 4; i++) session.wait(HINT.afterSeconds);
+    return session.hint;
+  };
+  for (const mode of ['count', 'find', 'sums', 'train', 'ten']) assert.equal(last(mode), 1, mode);
+  assert.equal(last('digits'), 0);
+  assert.equal(last('sums', { ...USUAL, pictures: false }), 0);
+  // These keys are letters and food.
+  assert.equal(last('words'), 2);
+  assert.equal(last('feed'), 2);
 });
 test('E counts for Ę and a key that is no digit is no miss', () => {
   const word = open('words');
