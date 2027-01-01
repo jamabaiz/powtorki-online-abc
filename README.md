@@ -42,7 +42,9 @@ Tests run in pull requests. Every merge to `main` that changes a game becomes a 
 
 Unpack all of it, with the `assets` folder, into the folder of the website.
 
-A browser that still keeps the old page finds out by itself: the game reads `version.json` when it starts and when it returns to the front, and opens the new version from the menu. It helps if the host also says what may be kept. For nginx:
+A browser that still keeps the old page finds out by itself: the game reads `version.json` when it starts and when it returns to the front, and opens the new version from the menu. `service-worker.js` keeps the whole game (about 4 MB) after the first visit, so it can be installed on a phone and starts without a network. With a network the page is always the newest one. A new version is kept only once all its files are on the website, so a half-finished upload never stays on a phone. The service worker needs `https` and touches only the files of the game: other folders on the same website work as before.
+
+It helps if the host also says what may be kept. For nginx:
 
     location / { add_header Cache-Control "no-cache"; }
     location /assets/ { add_header Cache-Control "public, max-age=31536000, immutable"; }

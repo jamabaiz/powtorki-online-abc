@@ -7,6 +7,7 @@ import { common } from '@abc/shared/page/text.ts';
 import { mix, play, sound, start } from '@abc/shared/theatre/index.ts';
 import { game } from './games.ts';
 import { leaveGame, showMenu, startGame } from './menu.ts';
+import './offline.ts';
 import './parent.ts';
 import { updateTitle } from './title.ts';
 
