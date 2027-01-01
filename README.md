@@ -114,9 +114,9 @@ Everything in the repository is in English: files, code, branches, commits, issu
 | **entrance**, **idle**, **hit**, **miss**, **exit** | The five moments of a letter |
 | **hint** | Help after a pause or repeated misses. In `numbers` it first shows what to count, then the key. A digit key is shown only to a beginner, and nothing is counted for a child who has begun to count by touch |
 | **beginner** | In `numbers`: a child who has not finished the first picture yet. The game counts one by one for a beginner, and later says only how many there are |
-| **album**, **tile** | The finished pictures of a mode, or of the whole numbers game, and a piece of paper that hides a part of one |
+| **album**, **tile** | The pictures that the modes of a game uncover together, and a piece of paper that hides a part of one. In free play (`balloons`) there is no picture |
 | **celebration** | The show after a finished picture. In free play, after every tenth task |
-| **theme** | How a mode looks, moves and sounds: `pastoral`, `disco`, `space`, `underwater`, `school`, `sweets`, `forest`, `winter`, `playground`, `farm`, `orchard` |
+| **theme** | How all games look, move and sound. A picture brings one, which then works in every mode of every game: `pastoral`, `disco`, `space`, `underwater`, `school`, `sweets`, `forest`, `winter`, `playground`, `farm`, `orchard` |
 | **voice beat** | The pause after a finished word, where its recording plays |
 
 ## Licences

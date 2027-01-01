@@ -1,6 +1,6 @@
 import type { Theme } from '../core/themes.ts';
 import type { SceneName } from '../theatre/index.ts';
-import type { Albums } from './albums.ts';
+import type { Shelf } from './albums.ts';
 
 /** The way into a mode, drawn as a paper ticket. `art` is HTML. */
 export interface Ticket { mode: string; scene: SceneName; art: string; label: string }
@@ -27,9 +27,10 @@ export interface Game {
   /** The letters that a key on the screen may type now. */
   targets(): string[];
   update(dt: number): void;
-  albums: Albums;
-  /** The album that the mode in play fills, or null in the menu and in free play. */
-  readonly album: string | null;
+  /** Its album. */
+  shelf: Shelf;
+  /** A mode is in play where the child may choose a theme. In free play the themes change by themselves. */
+  readonly themed: boolean;
   useTheme(theme: Theme): void;
   /** Says something, so that a parent hears how loud the voice is. */
   say(): void;
