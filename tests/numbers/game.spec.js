@@ -15,8 +15,8 @@ test.afterEach(() => expect(errors).toEqual([]));
 const skip = (page, seconds) => page.evaluate((s) => numbers.skip(s), seconds);
 async function open(page, mode) {
   await page.goto('/?review');
-  await page.waitForFunction(() => window.numbers);
-  // The review panel of the letters lies over the stage.
+  // The review panel of the letters lies over the stage. It may open after the numbers are there, and only then it can be hidden for good.
+  await page.waitForFunction(() => window.numbers && !document.querySelector('#review').hidden);
   await page.evaluate(() => { document.querySelector('#review').hidden = true; });
   await page.locator(`#tickets [data-mode=${mode}]`).click();
   await task(page);
