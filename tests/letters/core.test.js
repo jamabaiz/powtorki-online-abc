@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PICTURE_SIZES, TASKS_PER_CELEBRATION, createAlbum, readAlbums, writeAlbums } from '@abc/shared/core/album.ts';
+import { PICTURE_SIZES, TASKS_PER_CELEBRATION, createAlbum, readOldAlbums, readProgress, writeProgress } from '@abc/shared/core/album.ts';
 import { MAX_OWN_WORD, readChoices, readWord, writeChoices } from '../../games/letters/src/core/choices.ts';
 import { deck } from '@abc/shared/core/deck.ts';
 import { keyOrder, letterOf, matches } from '@abc/shared/core/input.ts';
@@ -9,7 +9,7 @@ import { HARDER_AFTER } from '@abc/shared/core/level.ts';
 import { modesOf } from '../../games/letters/src/core/modes.ts';
 import { BALLOONS, HINT, OWN_WORD_EVERY, createSession } from '../../games/letters/src/core/session.ts';
 import { MIN_SYLLABLES, WAGONS, tasks } from '../../games/letters/src/core/tasks.ts';
-import { nextTheme, unlockedThemes } from '@abc/shared/core/themes.ts';
+import { THEMES, nextTheme } from '@abc/shared/core/themes.ts';
 
 /** Repeatable random numbers. */
 const seeded = (seed) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -168,46 +168,77 @@ const finishPicture = (album) => {
     const step = album.advance();
     if (step.tile !== undefined) tiles.push(step.tile);
     assert.equal(step.celebration, step.picture !== undefined, 'only a finished picture brings a celebration');
-    if (step.celebration) return { count, tiles, picture: step.picture };
+    if (step.celebration) return { count, tiles, picture: step.picture, theme: step.theme };
   }
 };
-test('pictures grow, uncover tile by tile and end with a celebration', () => {
-  const album = createAlbum(5);
-  for (let picture = 0; picture < 5; picture++) {
+/** As many pictures as there are themes, each with its own, and two without. */
+const PICTURES = [...THEMES.slice(1).map((theme) => ({ theme })), {}, {}];
+const places = (n) => [...Array(n).keys()];
+test('pictures grow, uncover tile by tile, bring their themes and end with a celebration', () => {
+  const album = createAlbum(PICTURES);
+  PICTURES.forEach(({ theme }, picture) => {
     const { tiles, tasksPerTile } = PICTURE_SIZES[Math.min(picture, PICTURE_SIZES.length - 1)];
-    assert.deepEqual(album.current, { picture, tiles, uncovered: 0, tasksToNextTile: tasksPerTile });
-    assert.deepEqual(finishPicture(album), { count: tiles * tasksPerTile, tiles: [...Array(tiles).keys()], picture });
-  }
+    assert.deepEqual(album.current, { picture, tiles, tasksPerTile, uncovered: 0, tasksToNextTile: tasksPerTile });
+    assert.deepEqual(finishPicture(album), { count: tiles * tasksPerTile, tiles: places(tiles), picture, theme });
+  });
   assert.equal(album.current, null);
 });
-test('every picture takes at least as many tasks as the one before', () => {
+test('every picture takes at least as many tasks as the one before, and never more than 60', () => {
   const totals = PICTURE_SIZES.map((s) => s.tiles * s.tasksPerTile);
-  totals.forEach((total, i) => assert.ok(total >= (totals[i - 1] ?? 1)));
+  totals.forEach((total, i) => assert.ok(total >= (totals[i - 1] ?? 1) && total <= 60));
 });
 test('free play and a full album celebrate every tenth task', () => {
-  for (const album of [createAlbum(0), createAlbum(2, { pictures: 2, tasks: 0 })]) {
+  for (const album of [createAlbum([]), createAlbum([{}, {}], { finished: [1, 0], current: 0, tasks: 0 })]) {
     for (let i = 1; i <= 2 * TASKS_PER_CELEBRATION; i++) assert.deepEqual(album.advance(), { celebration: i % TASKS_PER_CELEBRATION === 0 });
   }
 });
+test('a theme from another game works here, and the next picture brings a new one', () => {
+  const next = (elsewhere, saved) => createAlbum(PICTURES, saved, { earned: [], begun: [], ...elsewhere }).current.picture;
+  assert.equal(next({ earned: ['disco', 'space'] }), 2);
+  assert.equal(next({ earned: ['disco'], begun: ['space'] }), 2, 'the other game is about to bring space');
+  assert.equal(next({ earned: THEMES.slice(1, -1), begun: THEMES.slice(-1) }), 9, 'the last theme may come from either game');
+  assert.equal(next({ earned: THEMES }), 0, 'then the pictures that are left');
+  const begun = { finished: [], current: 0, tasks: 19 };
+  assert.equal(next({ earned: ['disco'] }, begun), 0, 'a picture that is begun stays');
+  assert.equal(createAlbum(PICTURES, begun, { earned: ['disco'], begun: [] }).advance().theme, undefined, 'but its theme is not new');
+});
 test('an unfinished picture waits for the next visit', () => {
-  const album = createAlbum(3);
+  const album = createAlbum(PICTURES);
   for (let i = 0; i < 27; i++) album.advance();
-  const saved = readAlbums(writeAlbums({ words: album.progress }), ['words']);
-  assert.deepEqual(saved, { words: { pictures: 1, tasks: 7 } });
-  assert.deepEqual(createAlbum(3, saved.words).current, album.current);
+  const saved = readProgress(writeProgress(album.progress), PICTURES);
+  assert.deepEqual(saved, { finished: [0], current: 1, tasks: 7 });
+  assert.deepEqual(createAlbum(PICTURES, saved).current, album.current);
 });
 test('damaged or outdated saves never break the game', () => {
-  for (const text of [null, '', '{', 'null', '7', '{"version":99}', '{"version":1}', '{"version":1,"albums":{"words":{"pictures":-1,"tasks":2},"letters":null}}']) assert.deepEqual(readAlbums(text, ['letters', 'words']), {});
-  const album = createAlbum(1, { pictures: 0, tasks: 9999 });
+  for (const text of [null, '', '{', 'null', '7', '{"version":99}', '{"version":2}', '{"version":2,"finished":[0],"current":-1,"tasks":2}']) assert.equal(readProgress(text, PICTURES), null);
+  assert.deepEqual(readProgress('{"version":2,"finished":[3,3,-1,99,null],"current":3,"tasks":2}', PICTURES), { finished: [3], current: 3, tasks: 2 });
+  const album = createAlbum(PICTURES, { finished: [], current: 99, tasks: 9999 });
   assert.equal(album.current.uncovered, PICTURE_SIZES[0].tiles - 1);
   assert.equal(album.advance().celebration, true);
-  assert.equal(createAlbum(1, { pictures: 50, tasks: 3 }).current, null);
 });
-test('finished pictures unlock their themes and the first theme is always there', () => {
-  const pictures = [{ theme: 'disco' }, {}, { theme: 'disco' }];
-  assert.deepEqual(unlockedThemes(pictures, 0), ['pastoral']);
-  assert.deepEqual(unlockedThemes(pictures, 1), ['pastoral', 'disco']);
-  assert.deepEqual(unlockedThemes(pictures, 3), ['pastoral', 'disco']);
+
+/** Two old albums with the same themes: `a` is at the even places of the new list and `b` at the odd ones. */
+const TWO = THEMES.slice(1).flatMap((theme) => [{ theme }, { theme }]);
+const OLD = { a: (n) => places(Math.min(n, 10)).map((i) => 2 * i), b: (n) => places(Math.min(n, 10)).map((i) => 2 * i + 1) };
+const old = (albums) => readOldAlbums(JSON.stringify({ version: 1, albums }), TWO, OLD);
+test('the tasks of old albums are added up', () => {
+  assert.deepEqual(old({ a: { pictures: 0, tasks: 7 }, b: { pictures: 0, tasks: 8 } }), { finished: [], current: 0, tasks: 15 });
+  assert.deepEqual(old({ a: { pictures: 0, tasks: 12 }, b: { pictures: 0, tasks: 12 } }), { finished: [0], current: 2, tasks: 4 });
+  // 20 + 20 tasks paid for one theme and 20 tasks of the next picture, but both pictures stay.
+  assert.deepEqual(old({ a: { pictures: 1, tasks: 0 }, b: { pictures: 1, tasks: 0 } }), { finished: [0, 1], current: 2, tasks: 20 });
+  for (const text of [null, '', '{', 'null', '{"version":1}', '{"version":1,"albums":{"a":{"pictures":-1,"tasks":2},"b":null}}']) assert.deepEqual(readOldAlbums(text, TWO, OLD).finished, []);
+});
+test('no picture, theme or task of an old album is lost', () => {
+  const themes = (which) => new Set(which.map((i) => TWO[i].theme)), tasksOf = [20, 30, 64, ...Array(7).fill(120), 1];
+  for (let a = 0; a <= 10; a++) for (let b = 0; b <= 10; b++) for (const part of [0, 0.5, 0.99]) {
+    const now = old({ a: { pictures: a, tasks: Math.floor(tasksOf[a] * part) }, b: { pictures: b, tasks: Math.floor(tasksOf[b] * part) } });
+    for (const had of [...OLD.a(a), ...OLD.b(b)]) assert.ok(now.finished.includes(had));
+    assert.ok(unique(now.finished));
+    assert.ok(themes(now.finished).size >= Math.max(a, b));
+    const album = createAlbum(TWO, now);
+    assert.equal(album.progress.tasks, now.tasks, 'the tasks fit in the next picture');
+    if (album.current && themes(now.finished).size < 10) assert.ok(!themes(now.finished).has(TWO[album.current.picture].theme));
+  }
 });
 test('balloons go through all themes and start again', () => {
   assert.deepEqual(['pastoral', 'disco', 'space', 'underwater', 'school', 'sweets', 'forest', 'winter', 'playground', 'farm', 'orchard'].map(nextTheme), ['disco', 'space', 'underwater', 'school', 'sweets', 'forest', 'winter', 'playground', 'farm', 'orchard', 'pastoral']);

@@ -9,6 +9,7 @@ import { baseLetter, keyOrder, letterOf, matches } from '@abc/shared/core/input.
 import { FIRST_THEME, nextTheme, type Theme } from '@abc/shared/core/themes.ts';
 import { fetchFonts, fontNamed } from '@abc/shared/letters/fonts.ts';
 import { letterWidth } from '@abc/shared/letters/letter.ts';
+import { chooseTheme, themeNow } from '@abc/shared/page/albums.ts';
 import { freeArea, halfway, heightOf } from '@abc/shared/page/area.ts';
 import { createGoal, party } from '@abc/shared/page/goal.ts';
 import { offerMarks, showKeys } from '@abc/shared/page/keys.ts';
@@ -19,7 +20,7 @@ import { Actor, CLEARS, EXITS, EXIT_NAMES, FEET, GROUND, LoadedTrain, addToStage
 import type { Mode } from '../core/modes.ts';
 import { createSession, type Session } from '../core/session.ts';
 import { tasks } from '../core/tasks.ts';
-import { LOOKS, albums } from './modes.ts';
+import { LOOKS, shelf } from './modes.ts';
 import { choiceFor } from './storage.ts';
 
 let mode: Mode | null = null;
@@ -35,7 +36,7 @@ let hue = 0;
 let lastExit: Exit | undefined;
 const exits = deck(EXIT_NAMES);
 const { later, leave: leaveVisit } = createVisits();
-const goal = createGoal({ albums, later, useTheme: (theme) => useTheme(theme), next: () => next() });
+const goal = createGoal({ shelf, later, useTheme: (theme) => useTheme(theme), next: () => next() });
 
 export const currentMode = () => mode;
 /** The letters that a key may type now. */
@@ -88,9 +89,9 @@ export function startMode(m: Mode) {
   const choice = choiceFor(settings.language), all = tasks(m, settings.language, choice);
   session = createSession(m, settings.language, undefined, choice);
   offerMarks(new Set(all.flatMap((t) => [...t.text]).filter((ch) => ch !== baseLetter(ch))));
-  goal.open(m); keyboard();
+  goal.open(m === 'balloons'); keyboard();
   balloonTheme = FIRST_THEME;
-  const theme = m === 'balloons' ? balloonTheme : albums.themeOf(m);
+  const theme = m === 'balloons' ? balloonTheme : themeNow();
   sound.theme = theme;
   showScene(LOOKS[m].scene, theme);
   if (m === 'balloons') { fetchFonts(); sendUp(0.7); } else later(0.75, next);
@@ -139,7 +140,7 @@ function leave(a: Actor, exit: Exit) { lastExit = exit; a.mood = 'away'; finishi
 export function useTheme(theme: Theme) {
   if (mode === 'balloons') return changeBalloons(theme);
   if (!mode || theme === sound.theme) return;
-  albums.chooseTheme(mode, theme);
+  chooseTheme(theme);
   sound.theme = theme;
   showScene(LOOKS[mode].scene, theme);
 }

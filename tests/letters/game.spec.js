@@ -86,10 +86,11 @@ test('a finished picture moves to the album, brings its theme and survives a rel
   await expect(page.locator('#goal .tiles i')).toHaveCount(6);
   await page.reload();
   await page.locator('#open-album').click();
-  await expect(page.locator('#album section').first().locator('.picture')).toHaveCount(10);
-  await expect(page.locator('#album section').first().locator('.tiles').first().locator('i')).toHaveCount(0);
+  await expect(page.locator('#album section')).toHaveCount(1);
+  await expect(page.locator('#album .picture')).toHaveCount(50);
+  await expect(page.locator('#album .tiles').first().locator('i')).toHaveCount(0);
   // Only a finished picture can be enlarged, and any touch puts it back.
-  const small = page.locator('#album section').first().locator('button[data-picture]');
+  const small = page.locator('#album button[data-picture]');
   await expect(small).toHaveCount(1);
   const before = await small.boundingBox();
   await small.click();
@@ -103,8 +104,8 @@ test('a finished picture moves to the album, brings its theme and survives a rel
   await expect(page.locator('#album .shelf .title')).toHaveText(['Bal']);
   await expect(page.locator('#album .themes')).toHaveCount(0);
   await page.locator('#album > button').click();
-  // The first picture switched on its theme, and the mode starts in it. During play the first theme can be chosen again.
-  await page.locator('#tickets [data-mode=letters]').click();
+  // The first picture switched on its theme, and every mode starts in it. During play the first theme can be chosen again.
+  await page.locator('#tickets [data-mode=words]').click();
   expect(await page.evaluate(() => game.theme())).toBe('disco');
   await page.locator('#open-album').click();
   const themes = page.locator('#album .themes button');
@@ -117,6 +118,35 @@ test('a finished picture moves to the album, brings its theme and survives a rel
   await expect(themes.nth(0)).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
   await expect(page.locator('#album')).not.toBeVisible();
+});
+test('albums of single modes become one, and its themes work in every mode of both games', async ({ page }) => {
+  // What a page from before January 2027 left: a finished picture in two modes, and 15 tasks in the next ones.
+  await page.addInitScript(() => {
+    localStorage.setItem('letters.albums', JSON.stringify({ version: 1, albums: { letters: { pictures: 1, tasks: 3 }, words: { pictures: 1, tasks: 12 } } }));
+    localStorage.setItem('letters.themes', JSON.stringify({ words: 'disco' }));
+  });
+  await page.goto('/?review');
+  await page.locator('#open-album').click();
+  await expect(page.locator('#album .shelf .title')).toHaveText(['Bal', 'Bal', 'Kosmos']);
+  await expect(page.locator('#album .tiles .off')).toHaveCount(1);
+  await page.locator('#album > button').click();
+  for (const mode of ['train', 'syllables']) {
+    await page.locator(`#tickets [data-mode=${mode}]`).click();
+    await expect(page.locator('#goal .tiles i')).toHaveCount(12);
+    await expect(page.locator('#goal .tiles .off')).toHaveCount(1);
+    expect(await page.evaluate(() => game.theme())).toBe('disco');
+    if (mode === 'train') await page.locator('#home').click();
+  }
+  await page.locator('#open-album').click();
+  await page.locator('#album [data-theme=space]').click();
+  await page.locator('#home').click();
+  await page.locator('#tabs [data-game=numbers]').click();
+  await page.locator('#tickets [data-mode=digits]').click();
+  expect(await page.evaluate(() => game.theme())).toBe('space');
+  await expect(page.locator('#goal .tiles i')).toHaveCount(4);
+  await page.locator('#open-album').click();
+  await expect(page.locator('#album .themes button')).toHaveText(['Słoneczny dzień', 'Bal', 'Kosmos']);
+  await expect(page.locator('#album button[data-picture]')).toHaveCount(0);
 });
 test('balloons are free play without a picture', async ({ page }) => {
   await page.goto('/?review');
