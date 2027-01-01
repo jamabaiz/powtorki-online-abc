@@ -96,7 +96,7 @@ test.describe('without a network', () => {
   /** Waits until the browser has the whole game. */
   const kept = (page) => page.waitForFunction(() => navigator.serviceWorker.controller);
 
-  test('the game starts and speaks after one visit, and leaves the rest of the website alone', async ({ page, context }) => {
+  test('the game starts and speaks after one visit, and leaves the rest of the website alone', async ({ page }) => {
     let slow = false;
     const { address, stop } = await host(async (file, body) => { if (slow && file === 'index.html') await new Promise(() => {}); return { body }; });
     try {
@@ -109,16 +109,15 @@ test.describe('without a network', () => {
       await page.goto(address);
       await expect(page.locator('#tickets button').first()).toBeVisible();
     } finally { stop(); }
-    const offline = await context.newPage();
+    // The same tab goes on: two games drawn at once without a graphics card can stop the browser for minutes.
     const failed = [];
-    offline.on('requestfailed', (r) => failed.push(r.url()));
-    await offline.goto(`${address}?review`).catch(() => { /* the panel is not kept, the page is */ });
-    await offline.goto(address);
-    failed.length = 0;
-    await offline.locator('#tickets [data-mode=words]').click();
-    await expect(offline.locator('#goal')).toBeVisible();
-    await expect.poll(() => offline.evaluate(() => performance.getEntriesByType('resource').filter((r) => r.name.endsWith('.svg') && r.responseStatus === 200).length)).toBeGreaterThan(50);
-    await expect.poll(() => offline.evaluate(() => performance.getEntriesByType('resource').filter((r) => r.name.endsWith('.mp3') && r.responseStatus === 200).length)).toBeGreaterThan(0);
+    // What the page before was still loading is only given up.
+    page.on('requestfailed', (r) => { if (r.failure().errorText !== 'net::ERR_ABORTED') failed.push(r.url()); });
+    await page.goto(address);
+    await page.locator('#tickets [data-mode=words]').click();
+    await expect(page.locator('#goal')).toBeVisible();
+    await expect.poll(() => page.evaluate(() => performance.getEntriesByType('resource').filter((r) => r.name.endsWith('.svg') && r.responseStatus === 200).length)).toBeGreaterThan(50);
+    await expect.poll(() => page.evaluate(() => performance.getEntriesByType('resource').filter((r) => r.name.endsWith('.mp3') && r.responseStatus === 200).length)).toBeGreaterThan(0);
     // Only the question about a new version has no answer.
     expect(failed.filter((url) => !url.includes('version.json'))).toEqual([]);
   });
